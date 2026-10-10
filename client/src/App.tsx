@@ -1,73 +1,87 @@
+import { useState, useEffect } from "react";
+import "./App.css";
 
-import { useState } from 'react'
-import './App.css'
-
-type Anime = {
-  id: number
-  title: string
-  description: string
-  year: number
-  genres: string[]
-  accent: string
-}
-
-const featuredAnime: Anime[] = [
-  {
-    id: 1,
-    title: 'Frieren: Beyond Journey’s End',
-    description: 'An elf mage reflects on friendship, time, and the meaning of a journey.',
-    year: 2023,
-    genres: ['Fantasy', 'Adventure'],
-    accent: 'frieren',
-  },
-  {
-    id: 2,
-    title: 'Solo Leveling',
-    description: 'A hunter rises from the weakest rank to face a dangerous new world.',
-    year: 2024,
-    genres: ['Action', 'Fantasy'],
-    accent: 'solo',
-  },
-  {
-    id: 3,
-    title: 'Violet Evergarden',
-    description: 'A former soldier discovers human emotions through the letters she writes.',
-    year: 2018,
-    genres: ['Drama', 'Fantasy'],
-    accent: 'violet',
-  },
-  {
-    id: 4,
-    title: 'The Apothecary Diaries',
-    description: 'A curious apothecary solves mysteries inside the imperial palace.',
-    year: 2023,
-    genres: ['Mystery', 'Drama'],
-    accent: 'apothecary',
-  },
-]
+type AniListAnime = {
+  id: number;
+  title: {
+    romaji: string;
+    english: string | null;
+  };
+  coverImage: {
+    large: string;
+  };
+};
 
 function App() {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState("");
+  const [anime, setAnime] = useState<AniListAnime[]>([]);
 
-  const filteredAnime = featuredAnime.filter((anime) =>
-    anime.title.toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  async function getAnime() {
+    const response = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        query: `
+          query {
+            Page(perPage: 10) {
+              media(search: "Frieren", type: ANIME) {
+                id
+                title {
+                  romaji
+                  english
+                }
+                coverImage {
+                  large
+                }
+              }
+            }
+          }
+        `,
+      }),
+    });
+
+    const result = await response.json();
+    const animeResults = result.data.Page.media;
+    setAnime(animeResults);
+  }
+
+  useEffect(() => {
+    async function loadAnime() {
+      await getAnime();
+    }
+    loadAnime();
+  }, []);
+
+  const filteredAnime = anime.filter((item) =>
+    (item.title.english ?? item.title.romaji)
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
 
   return (
     <div className="app">
       <header className="site-header">
         <a className="brand" href="#" aria-label="Boxime Home">
           <span className="brand-mark">B</span>
-          <span>Box<span className="brand-light">ime</span></span>
+          <span>
+            Box<span className="brand-light">ime</span>
+          </span>
         </a>
 
         <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-active" href="#discover">Discover</a>
+          <a className="nav-active" href="#discover">
+            Discover
+          </a>
           <a href="#featured">Explore</a>
           <a href="#about">About</a>
         </nav>
 
-        <a className="sign-in" href="#about">Your journey starts here ↗</a>
+        <a className="sign-in" href="#about">
+          Your journey starts here ↗
+        </a>
       </header>
 
       <main>
@@ -85,8 +99,8 @@ function App() {
             </h1>
 
             <p className="hero-description">
-              Discover anime, explore new worlds, and start keeping track
-              of the stories that stay with you.
+              Discover anime, explore new worlds, and start keeping track of the
+              stories that stay with you.
             </p>
 
             <form
@@ -94,7 +108,9 @@ function App() {
               onSubmit={(event) => event.preventDefault()}
               role="search"
             >
-              <span className="search-icon" aria-hidden="true">⌕</span>
+              <span className="search-icon" aria-hidden="true">
+                ⌕
+              </span>
               <input
                 type="search"
                 value={query}
@@ -106,7 +122,7 @@ function App() {
                 <button
                   className="clear-search"
                   type="button"
-                  onClick={() => setQuery('')}
+                  onClick={() => setQuery("")}
                   aria-label="Clear search"
                 >
                   x
@@ -135,38 +151,27 @@ function App() {
           <div className="section-heading">
             <div>
               <p className="section-kicker">A FEW PLACES TO BEGIN</p>
-              <h2>{query ? 'Search results' : 'Stories worth discovering'}</h2>
+              <h2>{query ? "Search results" : "Stories worth discovering"}</h2>
             </div>
             <span className="result-count">
-              {filteredAnime.length} {filteredAnime.length === 1 ? 'title' : 'titles'}
+              {filteredAnime.length}{" "}
+              {filteredAnime.length === 1 ? "title" : "titles"}
             </span>
           </div>
 
           {filteredAnime.length > 0 ? (
             <div className="anime-grid">
-              {filteredAnime.map((anime) => (
-                <article className="anime-card" key={anime.id}>
-                  <div className={`anime-poster poster-${anime.accent}`}>
-                    <span className="poster-index">
-                      {String(anime.id).padStart(2, '0')}
-                    </span>
-                    <span className="poster-symbol" aria-hidden="true">
-                      {anime.id === 1 && '✳'}
-                      {anime.id === 2 && '◈'}
-                      {anime.id === 3 && '❋'}
-                      {anime.id === 4 && '❀'}
-                    </span>
-                    <span className="poster-caption">A STORY AWAITS</span>
+              {filteredAnime.map((item) => (
+                <article className="anime-card" key={item.id}>
+                  <div className="anime-poster">
+                    <img
+                      src={item.coverImage.large}
+                      alt={`Cover of ${item.title.english ?? item.title.romaji}`}
+                    />
                   </div>
 
                   <div className="anime-details">
-                    <div className="anime-meta">
-                      <span>{anime.year}</span>
-                      <span className="meta-dot">·</span>
-                      <span>{anime.genres.join(' | ')}</span>
-                    </div>
-                    <h3>{anime.title}</h3>
-                    <p>{anime.description}</p>
+                    <h3>{item.title.english ?? item.title.romaji}</h3>
                   </div>
                 </article>
               ))}
@@ -178,7 +183,7 @@ function App() {
               <p>Try a different anime title.</p>
               <button
                 className="reset-button"
-                onClick={() => setQuery('')}
+                onClick={() => setQuery("")}
                 type="button"
               >
                 Show all titles
@@ -198,7 +203,7 @@ function App() {
         <span>Made for the stories that stay with you.</span>
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
