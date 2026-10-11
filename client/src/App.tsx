@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import "./App.css";
 
 type AniListAnime = {
@@ -9,10 +12,12 @@ type AniListAnime = {
   };
   coverImage: {
     large: string;
+    extraLarge: string;
   };
   seasonYear: number | null;
   averageScore: number | null;
   genres: string[];
+  description: string | null;
 };
 
 type AniListResponse = {
@@ -35,6 +40,7 @@ function App() {
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
   const [anime, setAnime] = useState<AniListAnime[]>([]);
+  const [selectedAnime, setSelectedAnime] = useState<AniListAnime | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -51,9 +57,9 @@ function App() {
         },
         body: JSON.stringify({
           query: `
-          query {
+          query ($searchTerm: String) {
             Page(perPage: 10) {
-              media(search: "${searchTerm}", type: ANIME) {
+              media(search: $searchTerm, type: ANIME) {
                 id
                 title {
                   romaji
@@ -61,15 +67,20 @@ function App() {
                 }
                 coverImage {
                   large
+                  extraLarge
                 }
                 seasonYear
                 averageScore
                 genres
+                description(asHtml: false)
             
               }
             }
           }
         `,
+          variables: {
+            searchTerm,
+          },
         }),
       });
 
@@ -85,6 +96,8 @@ function App() {
       }
       const animeResults = result.data.Page.media;
       setAnime(animeResults);
+      setCurrentPage(1);
+      setHasNextPage(false);
       setDisplayedQuery(searchTerm);
     } catch {
       setError("Failed to fetch anime data. Please try again later.");
@@ -123,10 +136,12 @@ function App() {
                 }
                 coverImage {
                   large
+                  extraLarge
                 }
                 seasonYear
                 averageScore
                 genres
+                description(asHtml: false)
               }
             }
           }
@@ -187,10 +202,12 @@ function App() {
                 }
                 coverImage {
                   large
+                  extraLarge
                 }
                 seasonYear
                 averageScore
                 genres
+                description(asHtml: false)
               }
             }
           }
@@ -287,8 +304,19 @@ function App() {
                 if (!searchTerm || isLoading) {
                   return;
                 }
+
+                const localResults = anime.filter((item) => {
+                  const title = item.title.english ?? item.title.romaji;
+
+                  return title.toLowerCase().includes(searchTerm.toLowerCase());
+                });
+
                 setSubmittedQuery(searchTerm);
                 setDisplayedQuery(searchTerm);
+
+                if (localResults.length === 0) {
+                  getAnime(searchTerm);
+                }
               }}
               role="search"
             >
@@ -310,6 +338,7 @@ function App() {
                     setQuery("");
                     setSubmittedQuery("");
                     setDisplayedQuery("");
+                    getPopularAnime();
                   }}
                   aria-label="Clear search"
                 >
@@ -367,7 +396,11 @@ function App() {
             <>
               <div className="anime-grid">
                 {filteredAnime.map((item) => (
-                  <article className="anime-card" key={item.id}>
+                  <article
+                    className="anime-card"
+                    key={item.id}
+                    onClick={() => setSelectedAnime(item)}
+                  >
                     <div className="anime-poster">
                       <img
                         src={item.coverImage.large}
@@ -439,6 +472,74 @@ function App() {
         <span>BOXIME</span>
         <span>Made for the stories that stay with you.</span>
       </footer>
+      {selectedAnime && (
+        <div className="anime-modal-overlay">
+          <div className="anime-modal">
+            <button
+              className="modal-close"
+              type="button"
+              onClick={() => setSelectedAnime(null)}
+              aria-label="Close anime details"
+            >
+              &times;
+            </button>
+
+            <img
+              className="modal-poster"
+              src={
+                selectedAnime.coverImage.extraLarge
+                  ? selectedAnime.coverImage.extraLarge
+                  : selectedAnime.coverImage.large
+              }
+              alt={`Cover of ${
+                selectedAnime.title.english ?? selectedAnime.title.romaji
+              }`}
+              onLoad={(event) => {
+                console.log("Loaded image URL:", event.currentTarget.src);
+                console.log("Image dimensions:", {
+                  width: event.currentTarget.naturalWidth,
+                  height: event.currentTarget.naturalHeight,
+                });
+                console.log("large: ", selectedAnime.coverImage.large);
+                console.log(
+                  "extraLarge: ",
+                  selectedAnime.coverImage.extraLarge,
+                );
+              }}
+              onError={(event) => {
+                console.log("Image failed to load:", event.currentTarget.src);
+              }}
+            />
+
+            <div className="modal-details">
+              <h2>
+                {selectedAnime.title.english ?? selectedAnime.title.romaji}
+              </h2>
+
+              <p>
+                {selectedAnime.seasonYear ?? "Year unknown"}
+                {" · "}
+                {selectedAnime.averageScore !== null
+                  ? `★ ${(selectedAnime.averageScore / 10).toFixed(1)}`
+                  : "No score"}
+              </p>
+
+              <div className="anime-genres">
+                {selectedAnime.genres.join(" · ")}
+              </div>
+              <div className="modal-description">
+                {selectedAnime.description ? (
+                  <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+                    {selectedAnime.description}
+                  </ReactMarkdown>
+                ) : (
+                  <p>No synopsis available.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
