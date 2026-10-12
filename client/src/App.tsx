@@ -15,6 +15,11 @@ type AniListAnime = {
     extraLarge: string;
   };
   seasonYear: number | null;
+  startDate: {
+    year: number | null;
+    month: number | null;
+    day: number | null;
+  } | null;
   averageScore: number | null;
   genres: string[];
   description: string | null;
@@ -93,6 +98,11 @@ function App() {
                   extraLarge
                 }
                 seasonYear
+                startDate {
+                  year
+                  month
+                  day
+                }
                 averageScore
                 genres
                 description(asHtml: false)
@@ -140,9 +150,9 @@ function App() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          variables: { page: 1 },
+          variables: { page: 1, sort: apiSortOptions[sortBy] },
           query: `
-          query ($page: Int) {
+          query ($page: Int, $sort: [MediaSort]) {
             Page(page: $page, perPage: 50) {
 
               pageInfo {
@@ -150,7 +160,7 @@ function App() {
                 currentPage
               }
 
-              media(type: ANIME, sort: SCORE_DESC) {
+              media(type: ANIME, sort: $sort) {
               
                 id
                 title {
@@ -162,6 +172,11 @@ function App() {
                   extraLarge
                 }
                 seasonYear
+                startDate {
+                  year
+                 month
+                  day
+                }
                 averageScore
                 genres
                 description(asHtml: false)
@@ -182,6 +197,13 @@ function App() {
         throw new Error("AniList returned an error.");
       }
 
+      console.log(
+        result.data.Page.media.slice(0, 10).map((item) => ({
+          title: item.title.english ?? item.title.romaji,
+          seasonYear: item.seasonYear, seasonStartDate: item.startDate
+        })),
+      );
+
       setAnime(result.data.Page.media);
       setCurrentPage(result.data.Page.pageInfo.currentPage);
       setHasNextPage(result.data.Page.pageInfo.hasNextPage);
@@ -193,6 +215,11 @@ function App() {
     }
   }
 
+  const apiSortOptions: Record<string, string> = {
+    score: "SCORE_DESC",
+    year: "START_DATE_DESC",
+    title: "TITLE_ROMAJI",
+  };
   async function loadMoreAnime() {
     if (!hasNextPage || isLoading) {
       return;
@@ -211,13 +238,13 @@ function App() {
         },
         body: JSON.stringify({
           query: `
-          query ($page: Int) {
+          query ($page: Int, $sort: [MediaSort]) {
             Page(page: $page, perPage: 50) {
               pageInfo {
                 hasNextPage
                 currentPage
               }
-              media(type: ANIME, sort: SCORE_DESC) {
+              media(type: ANIME, sort: $sort) {
                 id
                 title {
                   romaji
@@ -237,6 +264,7 @@ function App() {
         `,
           variables: {
             page: nextPage,
+            sort: apiSortOptions[sortBy],
           },
         }),
       });
@@ -269,7 +297,7 @@ function App() {
       await getTopRatedAnime();
     }
     loadAnime();
-  }, []);
+  }, [sortBy]);
 
   useEffect(() => {
     if (selectedAnime === null) {
@@ -494,7 +522,7 @@ function App() {
                   : "Stories worth discovering"}
               </h2>
             </div>
-            <span className="result-count">
+            <span className="result-count" aria-live="polite">
               {filteredAnime.length}{" "}
               {filteredAnime.length === 1 ? "title" : "titles"}
             </span>
@@ -505,7 +533,11 @@ function App() {
             <select
               id="anime-sort"
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
+              onChange={(event) => {
+                setSortBy(event.target.value);
+                setCurrentPage(1);
+                setHasNextPage(true);
+              }}
             >
               <option value="score">Highest score</option>
               <option value="year">Newest first</option>
@@ -556,7 +588,9 @@ function App() {
                       <h3>{item.title.english ?? item.title.romaji}</h3>
 
                       <div className="anime-meta">
-                        <span>{item.seasonYear ?? "Year unknown"}</span>
+                        <span>
+                          {item.seasonYear ?? item.startDate?.year ?? "Unknown"}
+                        </span>
 
                         <span>
                           {item.averageScore !== null
@@ -606,13 +640,16 @@ function App() {
           )}
         </section>
 
-          {showBackToTop && (
+        {showBackToTop && (
           <button
             className="back-to-top"
             onClick={() => {
               window.scrollTo({
                 top: 0,
-                behavior: "smooth",
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                  .matches
+                  ? "instant"
+                  : "smooth",
               });
             }}
             aria-label="Back to top"
@@ -625,8 +662,6 @@ function App() {
           <span className="about-symbol">✳</span>
           <p>A home for the stories you watch, love, and remember.</p>
         </section>
-
-      
       </main>
 
       <footer className="site-footer">
