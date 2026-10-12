@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
@@ -45,6 +45,29 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
+  const [sortBy, setSortBy] = useState("score");
+  const lastFocusedCard = useRef<HTMLElement | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  const sortedAnime = anime.toSorted((a, b) => {
+    if (sortBy === "score") {
+      return (b.averageScore ?? 0) - (a.averageScore ?? 0);
+    }
+
+    if (sortBy === "year") {
+      return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
+    }
+
+    if (sortBy === "title") {
+      const titleA = a.title.english ?? a.title.romaji;
+      const titleB = b.title.english ?? b.title.romaji;
+
+      return titleA.localeCompare(titleB);
+    }
+
+    return 0;
+  });
 
   async function getAnime(searchTerm: string) {
     setIsLoading(true);
@@ -106,7 +129,7 @@ function App() {
     }
   }
 
-  async function getPopularAnime() {
+  async function getTopRatedAnime() {
     setIsLoading(true);
     setError(null);
 
@@ -127,7 +150,7 @@ function App() {
                 currentPage
               }
 
-              media(type: ANIME, sort: POPULARITY_DESC) {
+              media(type: ANIME, sort: SCORE_DESC) {
               
                 id
                 title {
@@ -194,7 +217,7 @@ function App() {
                 hasNextPage
                 currentPage
               }
-              media(type: ANIME, sort: POPULARITY_DESC) {
+              media(type: ANIME, sort: SCORE_DESC) {
                 id
                 title {
                   romaji
@@ -243,10 +266,95 @@ function App() {
 
   useEffect(() => {
     async function loadAnime() {
-      await getPopularAnime();
+      await getTopRatedAnime();
     }
     loadAnime();
   }, []);
+
+  useEffect(() => {
+    if (selectedAnime === null) {
+      lastFocusedCard.current?.focus();
+    }
+  }, [selectedAnime]);
+
+  useEffect(() => {
+    if (!selectedAnime) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSelectedAnime(null);
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const modal = modalRef.current;
+
+      if (!modal) {
+        return;
+      }
+
+      const focusableElements = modal.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      if (focusableElements.length === 1) {
+        event.preventDefault();
+        focusableElements[0].focus();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedAnime]);
+
+  useEffect(() => {
+    function handleScroll() {
+      setShowBackToTop(window.scrollY > 400);
+    }
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedAnime) {
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedAnime]);
 
   const filteredAnime = anime.filter((item) => {
     const title = item.title.english ?? item.title.romaji;
@@ -338,7 +446,7 @@ function App() {
                     setQuery("");
                     setSubmittedQuery("");
                     setDisplayedQuery("");
-                    getPopularAnime();
+                    getTopRatedAnime();
                   }}
                   aria-label="Clear search"
                 >
@@ -391,21 +499,57 @@ function App() {
               {filteredAnime.length === 1 ? "title" : "titles"}
             </span>
           </div>
+          <div className="sort-control">
+            <label htmlFor="anime-sort">Sort by:</label>
+
+            <select
+              id="anime-sort"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+            >
+              <option value="score">Highest score</option>
+              <option value="year">Newest first</option>
+              <option value="title">Title (A–Z)</option>
+            </select>
+          </div>
 
           {filteredAnime.length > 0 ? (
             <>
               <div className="anime-grid">
-                {filteredAnime.map((item) => (
+                {sortedAnime.map((item) => (
                   <article
                     className="anime-card"
                     key={item.id}
-                    onClick={() => setSelectedAnime(item)}
+                    onClick={(event) => {
+                      lastFocusedCard.current = event.currentTarget;
+                      setSelectedAnime(item);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedAnime(item);
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`View details for ${item.title.english ?? item.title.romaji}`}
                   >
                     <div className="anime-poster">
                       <img
                         src={item.coverImage.large}
                         alt={`Cover of ${item.title.english ?? item.title.romaji}`}
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                          event.currentTarget.nextElementSibling?.classList.add(
+                            "poster-fallback-visible",
+                          );
+                        }}
                       />
+
+                      <div className="poster-fallback" aria-hidden="true">
+                        <span>BOXIME</span>
+                        <span>No poster available</span>
+                      </div>
                     </div>
 
                     <div className="anime-details">
@@ -462,21 +606,50 @@ function App() {
           )}
         </section>
 
+          {showBackToTop && (
+          <button
+            className="back-to-top"
+            onClick={() => {
+              window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+              });
+            }}
+            aria-label="Back to top"
+          >
+            ↑
+          </button>
+        )}
+
         <section className="about-section" id="about">
           <span className="about-symbol">✳</span>
           <p>A home for the stories you watch, love, and remember.</p>
         </section>
+
+      
       </main>
 
       <footer className="site-footer">
         <span>BOXIME</span>
         <span>Made for the stories that stay with you.</span>
       </footer>
+      {/* modal for displaying selected anime details */}
       {selectedAnime && (
-        <div className="anime-modal-overlay">
-          <div className="anime-modal">
+        <div
+          className="anime-modal-overlay"
+          onClick={() => setSelectedAnime(null)}
+        >
+          <div
+            ref={modalRef}
+            className="anime-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <button
               className="modal-close"
+              autoFocus
               type="button"
               onClick={() => setSelectedAnime(null)}
               aria-label="Close anime details"
@@ -512,7 +685,7 @@ function App() {
             />
 
             <div className="modal-details">
-              <h2>
+              <h2 id="modal-title">
                 {selectedAnime.title.english ?? selectedAnime.title.romaji}
               </h2>
 
