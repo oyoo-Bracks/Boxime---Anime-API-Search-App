@@ -54,6 +54,7 @@ function App() {
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const latestRequestId = useRef(0);
 
   const sortedAnime = anime.toSorted((a, b) => {
     if (sortBy === "score") {
@@ -75,7 +76,9 @@ function App() {
   });
 
   async function getAnime(searchTerm: string) {
+    const requestId = ++latestRequestId.current;
     setIsLoading(true);
+    setError(null);
     try {
       const response = await fetch("https://graphql.anilist.co", {
         method: "POST",
@@ -103,6 +106,7 @@ function App() {
                   month
                   day
                 }
+                  
                 averageScore
                 genres
                 description(asHtml: false)
@@ -124,6 +128,9 @@ function App() {
       }
 
       const result: AniListResponse = await response.json();
+      if (requestId !== latestRequestId.current) {
+        return;
+      }
       if (result.errors || !result.data) {
         throw new Error("Anilist returned a GraphQL error.");
       }
@@ -133,13 +140,18 @@ function App() {
       setHasNextPage(false);
       setDisplayedQuery(searchTerm);
     } catch {
-      setError("Failed to fetch anime data. Please try again later.");
+      if (requestId === latestRequestId.current) {
+        setError("Failed to fetch anime data. Please try again later.");
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
   async function getTopRatedAnime() {
+    const requestId = ++latestRequestId.current;
     setIsLoading(true);
     setError(null);
 
@@ -192,6 +204,9 @@ function App() {
       }
 
       const result: AniListResponse = await response.json();
+      if (requestId !== latestRequestId.current) {
+        return;
+      }
 
       if (result.errors || !result.data) {
         throw new Error("AniList returned an error.");
@@ -200,7 +215,8 @@ function App() {
       console.log(
         result.data.Page.media.slice(0, 10).map((item) => ({
           title: item.title.english ?? item.title.romaji,
-          seasonYear: item.seasonYear, seasonStartDate: item.startDate
+          seasonYear: item.seasonYear,
+          seasonStartDate: item.startDate,
         })),
       );
 
@@ -209,9 +225,13 @@ function App() {
       setHasNextPage(result.data.Page.pageInfo.hasNextPage);
       setDisplayedQuery("");
     } catch {
-      setError("Failed to load anime. Please try again later.");
+      if (requestId === latestRequestId.current) {
+        setError("Failed to load anime. Please try again later.");
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -224,7 +244,7 @@ function App() {
     if (!hasNextPage || isLoading) {
       return;
     }
-
+    const requestId = ++latestRequestId.current;
     setIsLoading(true);
     setError(null);
 
@@ -274,21 +294,33 @@ function App() {
       }
 
       const result: AniListResponse = await response.json();
+      if (requestId !== latestRequestId.current) {
+        return;
+      }
 
       if (result.errors || !result.data) {
         throw new Error("AniList returned an error.");
       }
 
-      setAnime((previousAnime) => [
-        ...previousAnime,
-        ...result.data!.Page.media,
-      ]);
+      setAnime((previousAnime) => {
+        const existingIds = new Set(previousAnime.map((item) => item.id));
+
+        const newAnime = result.data!.Page.media.filter(
+          (item) => !existingIds.has(item.id),
+        );
+
+        return [...previousAnime, ...newAnime];
+      });
       setCurrentPage(result.data.Page.pageInfo.currentPage);
       setHasNextPage(result.data.Page.pageInfo.hasNextPage);
     } catch {
-      setError("Failed to load more anime. Please try again.");
+      if (requestId === latestRequestId.current) {
+        setError("Failed to load more anime. Please try again.");
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -384,7 +416,7 @@ function App() {
     };
   }, [selectedAnime]);
 
-  const filteredAnime = anime.filter((item) => {
+  const filteredAnime = sortedAnime.filter((item) => {
     const title = item.title.english ?? item.title.romaji;
     return title.toLowerCase().includes(submittedQuery.toLowerCase());
   });
@@ -462,7 +494,14 @@ function App() {
               <input
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  if (event.target.value === "") {
+                    setSubmittedQuery("");
+                    setDisplayedQuery("");
+                    getTopRatedAnime();
+                  }
+                }}
                 placeholder="Search anime by title..."
                 aria-label="Search anime by title"
               />
@@ -537,6 +576,9 @@ function App() {
                 setSortBy(event.target.value);
                 setCurrentPage(1);
                 setHasNextPage(true);
+                setQuery("");
+                setSubmittedQuery("");
+                setDisplayedQuery("");
               }}
             >
               <option value="score">Highest score</option>
@@ -548,7 +590,7 @@ function App() {
           {filteredAnime.length > 0 ? (
             <>
               <div className="anime-grid">
-                {sortedAnime.map((item) => (
+                {filteredAnime.map((item) => (
                   <article
                     className="anime-card"
                     key={item.id}
@@ -631,7 +673,12 @@ function App() {
               </p>
               <button
                 className="reset-button"
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setSubmittedQuery("");
+                  setDisplayedQuery("");
+                  getTopRatedAnime();
+                }}
                 type="button"
               >
                 Show all titles
