@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
@@ -40,6 +40,12 @@ type AniListResponse = {
   }[];
 };
 
+const apiSortOptions: Record<string, string> = {
+  score: "SCORE_DESC",
+  year: "START_DATE_DESC",
+  title: "TITLE_ROMAJI",
+};
+
 function App() {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
@@ -51,10 +57,15 @@ function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
   const [sortBy, setSortBy] = useState("score");
+  const [activeApiSearchTerm, setActiveApiSearchTerm] = useState<string | null>(
+    null,
+  );
+  const activeApiSearchTermRef = useRef<string | null>(null);
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const latestRequestId = useRef(0);
+  const [loadingMessage, setLoadingMessage] = useState("");
 
   const sortedAnime = anime.toSorted((a, b) => {
     if (sortBy === "score") {
@@ -78,8 +89,13 @@ function App() {
     return 0;
   });
 
-  async function getAnime(searchTerm: string) {
+  const getAnime = useCallback(async (searchTerm: string) => {
+    setLoadingMessage(`Searching for "${searchTerm}"...`);
     const requestId = ++latestRequestId.current;
+    activeApiSearchTermRef.current = searchTerm;
+    setActiveApiSearchTerm(searchTerm);
+    setCurrentPage(1);
+    setHasNextPage(false);
     setIsLoading(true);
     setError(null);
     try {
@@ -91,9 +107,13 @@ function App() {
         },
         body: JSON.stringify({
           query: `
-          query ($searchTerm: String) {
-            Page(perPage: 10) {
-              media(search: $searchTerm, type: ANIME) {
+          query ($searchTerm: String, $page: Int, $sort: [MediaSort]) {
+            Page(page: $page, perPage: 50) {
+              pageInfo {
+                hasNextPage
+                currentPage
+              }
+              media(search: $searchTerm, type: ANIME, sort: $sort) {
                 id
                 title {
                   romaji
@@ -120,6 +140,8 @@ function App() {
         `,
           variables: {
             searchTerm,
+            page: 1,
+            sort: apiSortOptions[sortBy],
           },
         }),
       });
@@ -139,8 +161,8 @@ function App() {
       }
       const animeResults = result.data.Page.media;
       setAnime(animeResults);
-      setCurrentPage(1);
-      setHasNextPage(false);
+      setCurrentPage(result.data.Page.pageInfo.currentPage);
+      setHasNextPage(result.data.Page.pageInfo.hasNextPage);
       setDisplayedQuery(searchTerm);
     } catch {
       if (requestId === latestRequestId.current) {
@@ -151,10 +173,13 @@ function App() {
         setIsLoading(false);
       }
     }
-  }
+  }, [sortBy]);
 
-  async function getTopRatedAnime() {
+  const getTopRatedAnime = useCallback(async () => {
     const requestId = ++latestRequestId.current;
+    activeApiSearchTermRef.current = null;
+    setActiveApiSearchTerm(null);
+    setLoadingMessage("Loading Anime...");
     setIsLoading(true);
     setError(null);
 
@@ -236,14 +261,10 @@ function App() {
         setIsLoading(false);
       }
     }
-  }
+  }, [sortBy]);
 
-  const apiSortOptions: Record<string, string> = {
-    score: "SCORE_DESC",
-    year: "START_DATE_DESC",
-    title: "TITLE_ROMAJI",
-  };
   async function loadMoreAnime() {
+    setLoadingMessage("Loading more anime...");
     if (!hasNextPage || isLoading) {
       return;
     }
@@ -261,13 +282,13 @@ function App() {
         },
         body: JSON.stringify({
           query: `
-          query ($page: Int, $sort: [MediaSort]) {
+          query ($page: Int, $sort: [MediaSort], $searchTerm: String) {
             Page(page: $page, perPage: 50) {
               pageInfo {
                 hasNextPage
                 currentPage
               }
-              media(type: ANIME, sort: $sort) {
+              media(type: ANIME, sort: $sort, search: $searchTerm) {
                 id
                 title {
                   romaji
@@ -278,6 +299,11 @@ function App() {
                   extraLarge
                 }
                 seasonYear
+                startDate {
+                  year
+                  month
+                  day
+                }
                 averageScore
                 genres
                 description(asHtml: false)
@@ -288,6 +314,7 @@ function App() {
           variables: {
             page: nextPage,
             sort: apiSortOptions[sortBy],
+            searchTerm: activeApiSearchTerm,
           },
         }),
       });
@@ -328,11 +355,14 @@ function App() {
   }
 
   useEffect(() => {
-    async function loadAnime() {
-      await getTopRatedAnime();
+    const searchTerm = activeApiSearchTermRef.current;
+
+    if (searchTerm) {
+      void getAnime(searchTerm);
+    } else {
+      void getTopRatedAnime();
     }
-    loadAnime();
-  }, [sortBy]);
+  }, [sortBy, getAnime, getTopRatedAnime]);
 
   useEffect(() => {
     if (selectedAnime === null) {
@@ -536,7 +566,7 @@ function App() {
 
             {isLoading && (
               <p className="loading-message">
-                Searching for "{submittedQuery}"...
+                {loadingMessage || "Loading..."}
               </p>
             )}
 
@@ -578,10 +608,7 @@ function App() {
               onChange={(event) => {
                 setSortBy(event.target.value);
                 setCurrentPage(1);
-                setHasNextPage(true);
-                setQuery("");
-                setSubmittedQuery("");
-                setDisplayedQuery("");
+                setHasNextPage(false);
               }}
             >
               <option value="score">Highest score</option>
@@ -659,7 +686,7 @@ function App() {
                   onClick={loadMoreAnime}
                   disabled={isLoading}
                 >
-                  {isLoading ? "Loading..." : "Load more anime"}
+                  {isLoading ? loadingMessage : "Load more"}
                 </button>
               )}
             </>
