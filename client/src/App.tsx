@@ -62,7 +62,10 @@ function App() {
     }
 
     if (sortBy === "year") {
-      return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
+      const yearA = a.seasonYear ?? a.startDate?.year ?? 0;
+      const yearB = b.seasonYear ?? b.startDate?.year ?? 0;
+
+      return yearB - yearA;
     }
 
     if (sortBy === "title") {
