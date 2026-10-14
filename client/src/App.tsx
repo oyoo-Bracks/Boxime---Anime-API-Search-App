@@ -3,6 +3,7 @@ import "./App.css";
 import type { AniListAnime, AniListResponse } from "./types/anime.ts";
 import { searchAnime } from "./api/anilist.ts";
 import { AnimeModal } from "./components/AnimeModal.tsx";
+import { AnimeCard } from "./components/AnimeCard.tsx";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -211,6 +212,11 @@ function App() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
+    lastFocusedCard.current = cardElement;
+    setSelectedAnime(anime);
   }
 
   useEffect(() => {
@@ -452,59 +458,11 @@ function App() {
             <>
               <div className="anime-grid">
                 {sortedAnime.map((item) => (
-                  <article
-                    className="anime-card"
+                  <AnimeCard
                     key={item.id}
-                    onClick={(event) => {
-                      lastFocusedCard.current = event.currentTarget;
-                      setSelectedAnime(item);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedAnime(item);
-                      }
-                    }}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`View details for ${item.title.english ?? item.title.romaji}`}
-                  >
-                    <div className="anime-poster">
-                      <img
-                        src={item.coverImage.large}
-                        alt={`Cover of ${item.title.english ?? item.title.romaji}`}
-                        onError={(event) => {
-                          event.currentTarget.style.display = "none";
-                          event.currentTarget.nextElementSibling?.classList.add(
-                            "poster-fallback-visible",
-                          );
-                        }}
-                      />
-
-                      <div className="poster-fallback" aria-hidden="true">
-                        <span>BOXIME</span>
-                        <span>No poster available</span>
-                      </div>
-                    </div>
-
-                    <div className="anime-details">
-                      <h3>{item.title.english ?? item.title.romaji}</h3>
-
-                      <div className="anime-meta">
-                        <span>{item.seasonYear ?? "Year unknown"}</span>
-
-                        <span>
-                          {item.averageScore !== null
-                            ? `★ ${(item.averageScore / 10).toFixed(1)}`
-                            : "No score"}
-                        </span>
-                      </div>
-
-                      <div className="anime-genres">
-                        {item.genres.slice(0, 2).join(" · ")}
-                      </div>
-                    </div>
-                  </article>
+                    anime={item}
+                    onSelect={handleAnimeSelect}
+                  />
                 ))}
               </div>
 
