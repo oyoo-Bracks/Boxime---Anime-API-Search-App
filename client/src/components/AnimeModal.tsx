@@ -1,0 +1,87 @@
+import type { RefObject } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import type { AniListAnime } from "../types/anime";
+
+type AnimeModalProps = {
+  anime: AniListAnime;
+  onClose: () => void;
+  modalRef: RefObject<HTMLDivElement | null>;
+};
+
+export function AnimeModal({
+  anime,
+  onClose,
+  modalRef,
+}: AnimeModalProps) {
+  return (
+    <div className="anime-modal-overlay" onClick={onClose}>
+      <div
+        ref={modalRef}
+        className="anime-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="modal-close"
+          autoFocus
+          type="button"
+          onClick={onClose}
+          aria-label="Close anime details"
+        >
+          &times;
+        </button>
+
+        <img
+          className="modal-poster"
+          src={
+            anime.coverImage.extraLarge
+              ? anime.coverImage.extraLarge
+              : anime.coverImage.large
+          }
+          alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+          onLoad={(event) => {
+            console.log("Loaded image URL:", event.currentTarget.src);
+            console.log("Image dimensions:", {
+              width: event.currentTarget.naturalWidth,
+              height: event.currentTarget.naturalHeight,
+            });
+            console.log("large: ", anime.coverImage.large);
+            console.log("extraLarge: ", anime.coverImage.extraLarge);
+          }}
+          onError={(event) => {
+            console.log("Image failed to load:", event.currentTarget.src);
+          }}
+        />
+
+        <div className="modal-details">
+          <h2 id="modal-title">
+            {anime.title.english ?? anime.title.romaji}
+          </h2>
+
+          <p>
+            {anime.seasonYear ?? "Year unknown"}
+            {" · "}
+            {anime.averageScore !== null
+              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
+              : "No score"}
+          </p>
+
+          <div className="anime-genres">{anime.genres.join(" · ")}</div>
+          <div className="modal-description">
+            {anime.description ? (
+              <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+                {anime.description}
+              </ReactMarkdown>
+            ) : (
+              <p>No synopsis available.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

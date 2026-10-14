@@ -1,10 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import ReactMarkdown from "react-markdown";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
 import "./App.css";
 import type { AniListAnime, AniListResponse } from "./types/anime.ts";
 import { searchAnime } from "./api/anilist.ts";
+import { AnimeModal } from "./components/AnimeModal.tsx";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -21,7 +19,12 @@ function App() {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  const sortedAnime = anime.toSorted((a, b) => {
+  const filteredAnime = anime.filter((item) => {
+    const title = item.title.english ?? item.title.romaji;
+    return title.toLowerCase().includes(submittedQuery.toLowerCase());
+  });
+
+  const sortedAnime = filteredAnime.toSorted((a, b) => {
     if (sortBy === "score") {
       return (b.averageScore ?? 0) - (a.averageScore ?? 0);
     }
@@ -42,16 +45,17 @@ function App() {
 
   async function getAnime(searchTerm: string) {
     setIsLoading(true);
+    setError(null);
     try {
       const result: AniListResponse = await searchAnime(searchTerm);
       if (result.errors || !result.data) {
         throw new Error("Anilist returned a GraphQL error.");
       }
-      const animeResults = result.data.Page.media;
-      console.log("Anime results: ", animeResults);
+      const page = result.data.Page;
+      const animeResults = page.media;
       setAnime(animeResults);
-      setCurrentPage(1);
-      setHasNextPage(false);
+      setCurrentPage(page.pageInfo.currentPage);
+      setHasNextPage(page.pageInfo.hasNextPage);
       setDisplayedQuery(searchTerm);
     } catch {
       setError("Failed to fetch anime data. Please try again later.");
@@ -134,6 +138,20 @@ function App() {
 
     try {
       const nextPage = currentPage + 1;
+
+      if (submittedQuery) {
+        const result = await searchAnime(submittedQuery, nextPage);
+
+        if (result.errors || !result.data) {
+          throw new Error("AniList returned an error.");
+        }
+
+        const page = result.data.Page;
+        setAnime((previousAnime) => [...previousAnime, ...page.media]);
+        setCurrentPage(page.pageInfo.currentPage);
+        setHasNextPage(page.pageInfo.hasNextPage);
+        return;
+      }
 
       const response = await fetch("https://graphql.anilist.co", {
         method: "POST",
@@ -287,11 +305,6 @@ function App() {
     };
   }, [selectedAnime]);
 
-  const filteredAnime = anime.filter((item) => {
-    const title = item.title.english ?? item.title.romaji;
-    return title.toLowerCase().includes(submittedQuery.toLowerCase());
-  });
-
   return (
     <div className="app">
       <header className="site-header">
@@ -344,18 +357,9 @@ function App() {
                   return;
                 }
 
-                const localResults = anime.filter((item) => {
-                  const title = item.title.english ?? item.title.romaji;
-
-                  return title.toLowerCase().includes(searchTerm.toLowerCase());
-                });
-
                 setSubmittedQuery(searchTerm);
                 setDisplayedQuery(searchTerm);
-
-                if (localResults.length === 0) {
-                  getAnime(searchTerm);
-                }
+                getAnime(searchTerm);
               }}
               role="search"
             >
@@ -562,85 +566,12 @@ function App() {
         <span>BOXIME</span>
         <span>Made for the stories that stay with you.</span>
       </footer>
-      {/* modal for displaying selected anime details */}
       {selectedAnime && (
-        <div
-          className="anime-modal-overlay"
-          onClick={() => setSelectedAnime(null)}
-        >
-          <div
-            ref={modalRef}
-            className="anime-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="modal-close"
-              autoFocus
-              type="button"
-              onClick={() => setSelectedAnime(null)}
-              aria-label="Close anime details"
-            >
-              &times;
-            </button>
-
-            <img
-              className="modal-poster"
-              src={
-                selectedAnime.coverImage.extraLarge
-                  ? selectedAnime.coverImage.extraLarge
-                  : selectedAnime.coverImage.large
-              }
-              alt={`Cover of ${
-                selectedAnime.title.english ?? selectedAnime.title.romaji
-              }`}
-              onLoad={(event) => {
-                console.log("Loaded image URL:", event.currentTarget.src);
-                console.log("Image dimensions:", {
-                  width: event.currentTarget.naturalWidth,
-                  height: event.currentTarget.naturalHeight,
-                });
-                console.log("large: ", selectedAnime.coverImage.large);
-                console.log(
-                  "extraLarge: ",
-                  selectedAnime.coverImage.extraLarge,
-                );
-              }}
-              onError={(event) => {
-                console.log("Image failed to load:", event.currentTarget.src);
-              }}
-            />
-
-            <div className="modal-details">
-              <h2 id="modal-title">
-                {selectedAnime.title.english ?? selectedAnime.title.romaji}
-              </h2>
-
-              <p>
-                {selectedAnime.seasonYear ?? "Year unknown"}
-                {" · "}
-                {selectedAnime.averageScore !== null
-                  ? `★ ${(selectedAnime.averageScore / 10).toFixed(1)}`
-                  : "No score"}
-              </p>
-
-              <div className="anime-genres">
-                {selectedAnime.genres.join(" · ")}
-              </div>
-              <div className="modal-description">
-                {selectedAnime.description ? (
-                  <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
-                    {selectedAnime.description}
-                  </ReactMarkdown>
-                ) : (
-                  <p>No synopsis available.</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <AnimeModal
+          anime={selectedAnime}
+          onClose={() => setSelectedAnime(null)}
+          modalRef={modalRef}
+        />
       )}
     </div>
   );
