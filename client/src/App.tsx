@@ -3,37 +3,8 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import "./App.css";
-
-type AniListAnime = {
-  id: number;
-  title: {
-    romaji: string;
-    english: string | null;
-  };
-  coverImage: {
-    large: string;
-    extraLarge: string;
-  };
-  seasonYear: number | null;
-  averageScore: number | null;
-  genres: string[];
-  description: string | null;
-};
-
-type AniListResponse = {
-  data?: {
-    Page: {
-      pageInfo: {
-        hasNextPage: boolean;
-        currentPage: number;
-      };
-      media: AniListAnime[];
-    };
-  };
-  errors?: {
-    message: string;
-  }[];
-};
+import type { AniListAnime, AniListResponse } from "./types/anime.ts";
+import { searchAnime } from "./api/anilist.ts";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -72,52 +43,12 @@ function App() {
   async function getAnime(searchTerm: string) {
     setIsLoading(true);
     try {
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          query: `
-          query ($searchTerm: String) {
-            Page(perPage: 10) {
-              media(search: $searchTerm, type: ANIME) {
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-            
-              }
-            }
-          }
-        `,
-          variables: {
-            searchTerm,
-          },
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `HTTP error: ${response.status} ${response.statusText}`,
-        );
-      }
-
-      const result: AniListResponse = await response.json();
+      const result: AniListResponse = await searchAnime(searchTerm);
       if (result.errors || !result.data) {
         throw new Error("Anilist returned a GraphQL error.");
       }
       const animeResults = result.data.Page.media;
+      console.log("Anime results: ", animeResults);
       setAnime(animeResults);
       setCurrentPage(1);
       setHasNextPage(false);
@@ -606,7 +537,7 @@ function App() {
           )}
         </section>
 
-          {showBackToTop && (
+        {showBackToTop && (
           <button
             className="back-to-top"
             onClick={() => {
@@ -625,8 +556,6 @@ function App() {
           <span className="about-symbol">✳</span>
           <p>A home for the stories you watch, love, and remember.</p>
         </section>
-
-      
       </main>
 
       <footer className="site-footer">
