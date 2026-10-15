@@ -1,22 +1,37 @@
-import type { AniListResponse } from "../types/anime";
+import type {
+  AniListResponse,
+  AnimeSortOptions,
+  AniListPage,
+} from "../types/anime";
 
-type AnimeSortOption = "score" | "year" | "title";
+type FetchAnimePageOptions = {
+  searchTerm?: string | null;
+  currentPage: number;
+  sort: AnimeSortOptions;
+};
 
-type FetchAnimeOptions = {
-  searchTerm?: string;
-  page?: number;
-  sortOption?: AnimeSortOption;
+const apiSortOptions: Record<AnimeSortOptions, string> = {
+  score: "SCORE_DESC",
+  year: "START_DATE_DESC",
+  title: "TITLE_ROMAJI",
 };
 
 const ANILIST_API_URL = "https://graphql.anilist.co";
-const REQUEST_QUERY = `
-          query ($page: Int) {
-            Page(page: $page, perPage: 50) {
+const RESULTS_PER_PAGE = 50;
+
+export async function fetchAnimePage({
+  searchTerm,
+  currentPage,
+  sort,
+}: FetchAnimePageOptions): Promise<AniListPage> {
+  const REQUEST_QUERY = `
+          query ($page: Int, $sort: [MediaSort], $searchTerm: String) {
+            Page(page: $page, perPage: ${RESULTS_PER_PAGE}) {
               pageInfo {
                 hasNextPage
                 currentPage
               }
-              media(type: ANIME, sort: SCORE_DESC) {
+              media(type: ANIME, sort: $sort, search: $searchTerm) {
                 id
                 title {
                   romaji
@@ -34,26 +49,35 @@ const REQUEST_QUERY = `
             }
           }
         `;
-const VARIABLES = {
-  page: 1,
-};
+  const VARIABLES = {
+    page: currentPage,
+    sort: apiSortOptions[sort],
+    searchTerm,
+  };
 
-export async function fetchAnime({
-  searchTerm,
-  page = 1,
-  sortOption = "score",
-}: FetchAnimeOptions): Promise<AniListResponse> {
-  
   const response = await fetch(ANILIST_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          query: REQUEST_QUERY,
-          variables: VARIABLES,
-        }),
-      });
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query: REQUEST_QUERY,
+      variables: VARIABLES,
+    }),
+  });
 
-      return response.json();
+  if (!response.ok) {
+    throw new Error(
+      `Anilist API request failed with status ${response.status}`,
+    );
+  }
+
+  const result: AniListResponse = await response.json();
+  const resultPage = result.data?.Page;
+
+  if (result.errors || !resultPage) {
+    throw new Error("Anilist API response is missing expected data");
+  }
+
+  return resultPage;
 }

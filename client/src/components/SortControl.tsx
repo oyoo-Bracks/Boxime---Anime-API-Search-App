@@ -1,6 +1,7 @@
+import type {AnimeSortOptions} from "../types/anime";
 type SortControlProps = {
-  sortOption: string;
-  onSortChange: (option: string) => void;
+  sortOption: AnimeSortOptions;
+  onSortChange: (option: AnimeSortOptions) => void;
 };
 
 export function SortControl({ sortOption, onSortChange }: SortControlProps) {
@@ -11,7 +12,7 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
       <select
         id="anime-sort"
         value={sortOption}
-        onChange={(event) => onSortChange(event.target.value)}
+        onChange={(event) => onSortChange(event.target.value as AnimeSortOptions)}
       >
         <option value="score">Highest score</option>
         <option value="year">Newest first</option>

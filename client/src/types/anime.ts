@@ -16,15 +16,19 @@ export type AniListAnime = {
 
 export type AniListResponse = {
   data?: {
-    Page: {
-      pageInfo: {
-        hasNextPage: boolean;
-        currentPage: number;
-      };
-      media: AniListAnime[];
-    };
+    Page?: AniListPage;
   };
   errors?: {
     message: string;
   }[];
+};
+
+export type AnimeSortOptions = "score" | "year" | "title";
+
+export type AniListPage = {
+  pageInfo: {
+    hasNextPage: boolean;
+    currentPage: number;
+  };
+  media: AniListAnime[];
 };

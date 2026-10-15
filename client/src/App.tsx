@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
-import type { AniListAnime, AniListResponse } from "./types/anime.ts";
-import { fetchAnimeBasedOnSortOption, fetchSearchedAnime } from "./api/anilist.ts";
+import type { AniListAnime, AnimeSortOptions } from "./types/anime.ts";
+import { fetchAnimePage } from "./api/anilist.ts";
 import { AnimeModal } from "./components/AnimeModal.tsx";
 import { AnimeCard } from "./components/AnimeCard.tsx";
 import { SortControl } from "./components/SortControl.tsx";
@@ -17,7 +17,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
-  const [sortOption, setSortOption] = useState("score");
+  const [sortOption, setSortOption] = useState<AnimeSortOptions>("score");
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -46,19 +46,21 @@ function App() {
     return 0;
   });
 
-  async function getAnime(searchTerm: string) {
+  async function getAnime(searchTerm = submittedQuery) {
+    console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
     setError(null);
+    setCurrentPage(1);
     try {
-      const result: AniListResponse = await fetchSearchedAnime(searchTerm);
-      if (result.errors || !result.data) {
-        throw new Error("Anilist returned a GraphQL error.");
-      }
-      const page = result.data.Page;
-      const animeResults = page.media;
+      const resultPage = await fetchAnimePage({
+        searchTerm,
+        currentPage: 1,
+        sort: sortOption,
+      });
+      const animeResults = resultPage.media;
       setAnime(animeResults);
-      setCurrentPage(page.pageInfo.currentPage);
-      setHasNextPage(page.pageInfo.hasNextPage);
+      setCurrentPage(resultPage.pageInfo.currentPage);
+      setHasNextPage(resultPage.pageInfo.hasNextPage);
       setDisplayedQuery(searchTerm);
     } catch {
       setError("Failed to fetch anime data. Please try again later.");
@@ -69,22 +71,25 @@ function App() {
 
   /*gets initial anime based on initial sort options, also runs when user changes the
   sort option while submitted query is empty*/
-  async function getInitialAnime() {
+  async function getInitialAnime(searchTerm: string | null = null) {
+    console.log(
+      "fetching anilist anime for initial load or sort option change",
+    );
     setIsLoading(true);
     setError(null);
 
     try {
-      const result = await fetchAnimeBasedOnSortOption({sortOption, currentPage});
+      const resultPage = await fetchAnimePage({
+        searchTerm: searchTerm,
+        currentPage: currentPage,
+        sort: sortOption,
+      });
+      const animeResults = resultPage.media;
 
-      if (result.errors || !result.data) {
-        throw new Error("AniList returned an error.");
-      }
-
-      setAnime(result.data.Page.media);
-      setCurrentPage(result.data.Page.pageInfo.currentPage);
-      setHasNextPage(result.data.Page.pageInfo.hasNextPage);
+      setAnime(animeResults);
+      setCurrentPage(resultPage.pageInfo.currentPage);
+      setHasNextPage(resultPage.pageInfo.hasNextPage);
       setDisplayedQuery("");
-
     } catch {
       setError("Failed to load anime. Please try again later.");
     } finally {
@@ -93,83 +98,23 @@ function App() {
   }
 
   async function loadMoreAnime() {
-    if (!hasNextPage || isLoading) {
-      return;
-    }
-
+    console.log("loading more anime for search term:", submittedQuery);
     setIsLoading(true);
     setError(null);
 
     try {
       const nextPage = currentPage + 1;
 
-      if (submittedQuery) {
-        const result = await fetchSearchedAnime(submittedQuery, nextPage);
-
-        if (result.errors || !result.data) {
-          throw new Error("AniList returned an error.");
-        }
-
-        const page = result.data.Page;
-        setAnime((previousAnime) => [...previousAnime, ...page.media]);
-        setCurrentPage(page.pageInfo.currentPage);
-        setHasNextPage(page.pageInfo.hasNextPage);
-        return;
-      }
-
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          query: `
-          query ($page: Int) {
-            Page(page: $page, perPage: 50) {
-              pageInfo {
-                hasNextPage
-                currentPage
-              }
-              media(type: ANIME, sort: SCORE_DESC) {
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-              }
-            }
-          }
-        `,
-          variables: {
-            page: nextPage,
-          },
-        }),
+      const resultPage = await fetchAnimePage({
+        searchTerm: submittedQuery,
+        currentPage: nextPage,
+        sort: sortOption,
       });
+      const animeResults = resultPage.media;
 
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
-      }
-
-      const result: AniListResponse = await response.json();
-
-      if (result.errors || !result.data) {
-        throw new Error("AniList returned an error.");
-      }
-
-      setAnime((previousAnime) => [
-        ...previousAnime,
-        ...result.data!.Page.media,
-      ]);
-      setCurrentPage(result.data.Page.pageInfo.currentPage);
-      setHasNextPage(result.data.Page.pageInfo.hasNextPage);
+      setAnime((previousAnime) => [...previousAnime, ...animeResults]);
+      setCurrentPage(resultPage.pageInfo.currentPage);
+      setHasNextPage(resultPage.pageInfo.hasNextPage);
     } catch {
       setError("Failed to load more anime. Please try again.");
     } finally {
@@ -182,7 +127,7 @@ function App() {
     setSelectedAnime(anime);
   }
 
-  function handleSortOptionChange(option: string) {
+  function handleSortOptionChange(option: AnimeSortOptions) {
     setSortOption(option);
   }
 
@@ -205,7 +150,7 @@ function App() {
 
   useEffect(() => {
     async function loadAnime() {
-    await getInitialAnime();
+      await getInitialAnime();
     }
     loadAnime();
   }, []);
@@ -337,7 +282,7 @@ function App() {
               stories that stay with you.
             </p>
 
-           <SearchForm
+            <SearchForm
               query={query}
               isLoading={isLoading}
               onFormSubmit={handleFormSubmit}
