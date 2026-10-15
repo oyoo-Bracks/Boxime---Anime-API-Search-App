@@ -103,11 +103,9 @@ function App() {
     setError(null);
 
     try {
-      const nextPage = currentPage + 1;
-
       const resultPage = await fetchAnimePage({
         searchTerm: submittedQuery,
-        currentPage: nextPage,
+        currentPage: currentPage + 1,
         sort: sortOption,
       });
       const animeResults = resultPage.media;
@@ -149,11 +147,11 @@ function App() {
   }
 
   useEffect(() => {
-    async function loadAnime() {
+    async function fetchInitialAnime() {
       await getInitialAnime();
     }
-    loadAnime();
-  }, []);
+    fetchInitialAnime();
+  }, [sortOption]);
 
   useEffect(() => {
     if (selectedAnime === null) {
