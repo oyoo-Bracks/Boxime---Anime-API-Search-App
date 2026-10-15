@@ -4,6 +4,8 @@ import type { AniListAnime, AniListResponse } from "./types/anime.ts";
 import { searchAnime } from "./api/anilist.ts";
 import { AnimeModal } from "./components/AnimeModal.tsx";
 import { AnimeCard } from "./components/AnimeCard.tsx";
+import { SortControl } from "./components/SortControl.tsx";
+import { SearchForm } from "./components/SearchForm.tsx";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -15,7 +17,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
-  const [sortBy, setSortBy] = useState("score");
+  const [sortOption, setSortOption] = useState("score");
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -26,15 +28,15 @@ function App() {
   });
 
   const sortedAnime = filteredAnime.toSorted((a, b) => {
-    if (sortBy === "score") {
+    if (sortOption === "score") {
       return (b.averageScore ?? 0) - (a.averageScore ?? 0);
     }
 
-    if (sortBy === "year") {
+    if (sortOption === "year") {
       return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
     }
 
-    if (sortBy === "title") {
+    if (sortOption === "title") {
       const titleA = a.title.english ?? a.title.romaji;
       const titleB = b.title.english ?? b.title.romaji;
 
@@ -219,6 +221,27 @@ function App() {
     setSelectedAnime(anime);
   }
 
+  function handleSortOption(option: string) {
+    setSortOption(option);
+  }
+
+  function handleFormSubmit(searchTerm: string) {
+    setSubmittedQuery(searchTerm);
+    setDisplayedQuery(searchTerm);
+    getAnime(searchTerm);
+  }
+
+  function handleFormClear() {
+    setQuery("");
+    setSubmittedQuery("");
+    setDisplayedQuery("");
+    getTopRatedAnime();
+  }
+
+  function handleQueryChange(newQuery: string) {
+    setQuery(newQuery);
+  }
+
   useEffect(() => {
     async function loadAnime() {
       await getTopRatedAnime();
@@ -353,55 +376,13 @@ function App() {
               stories that stay with you.
             </p>
 
-            <form
-              className="search-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const searchTerm = query.trim();
-
-                if (!searchTerm || isLoading) {
-                  return;
-                }
-
-                setSubmittedQuery(searchTerm);
-                setDisplayedQuery(searchTerm);
-                getAnime(searchTerm);
-              }}
-              role="search"
-            >
-              <span className="search-icon" aria-hidden="true">
-                ⌕
-              </span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search anime by title..."
-                aria-label="Search anime by title"
-              />
-              {query && (
-                <button
-                  className="clear-search"
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setSubmittedQuery("");
-                    setDisplayedQuery("");
-                    getTopRatedAnime();
-                  }}
-                  aria-label="Clear search"
-                >
-                  x
-                </button>
-              )}
-              <button
-                className="search-button"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading ? "Searching..." : "Search"}
-              </button>
-            </form>
+           <SearchForm
+              query={query}
+              isLoading={isLoading}
+              onFormSubmit={handleFormSubmit}
+              onFormClear={handleFormClear}
+              onQueryChange={handleQueryChange}
+            />
 
             {error && <p className="error-message">{error}</p>}
 
@@ -440,19 +421,10 @@ function App() {
               {filteredAnime.length === 1 ? "title" : "titles"}
             </span>
           </div>
-          <div className="sort-control">
-            <label htmlFor="anime-sort">Sort by:</label>
-
-            <select
-              id="anime-sort"
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-            >
-              <option value="score">Highest score</option>
-              <option value="year">Newest first</option>
-              <option value="title">Title (A–Z)</option>
-            </select>
-          </div>
+          <SortControl
+            sortOption={sortOption}
+            onSortChange={handleSortOption}
+          />
 
           {filteredAnime.length > 0 ? (
             <>
