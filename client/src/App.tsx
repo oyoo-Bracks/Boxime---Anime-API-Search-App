@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
 import type { AniListAnime, AniListResponse } from "./types/anime.ts";
-import { searchAnime } from "./api/anilist.ts";
+import { fetchAnimeBasedOnSortOption, fetchSearchedAnime } from "./api/anilist.ts";
 import { AnimeModal } from "./components/AnimeModal.tsx";
 import { AnimeCard } from "./components/AnimeCard.tsx";
 import { SortControl } from "./components/SortControl.tsx";
@@ -50,7 +50,7 @@ function App() {
     setIsLoading(true);
     setError(null);
     try {
-      const result: AniListResponse = await searchAnime(searchTerm);
+      const result: AniListResponse = await fetchSearchedAnime(searchTerm);
       if (result.errors || !result.data) {
         throw new Error("Anilist returned a GraphQL error.");
       }
@@ -67,54 +67,14 @@ function App() {
     }
   }
 
-  async function getTopRatedAnime() {
+  /*gets initial anime based on initial sort options, also runs when user changes the
+  sort option while submitted query is empty*/
+  async function getInitialAnime() {
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          variables: { page: 1 },
-          query: `
-          query ($page: Int) {
-            Page(page: $page, perPage: 50) {
-
-              pageInfo {
-                hasNextPage
-                currentPage
-              }
-
-              media(type: ANIME, sort: SCORE_DESC) {
-              
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-              }
-            }
-          }
-        `,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
-      }
-
-      const result: AniListResponse = await response.json();
+      const result = await fetchAnimeBasedOnSortOption({sortOption, currentPage});
 
       if (result.errors || !result.data) {
         throw new Error("AniList returned an error.");
@@ -124,6 +84,7 @@ function App() {
       setCurrentPage(result.data.Page.pageInfo.currentPage);
       setHasNextPage(result.data.Page.pageInfo.hasNextPage);
       setDisplayedQuery("");
+
     } catch {
       setError("Failed to load anime. Please try again later.");
     } finally {
@@ -143,7 +104,7 @@ function App() {
       const nextPage = currentPage + 1;
 
       if (submittedQuery) {
-        const result = await searchAnime(submittedQuery, nextPage);
+        const result = await fetchSearchedAnime(submittedQuery, nextPage);
 
         if (result.errors || !result.data) {
           throw new Error("AniList returned an error.");
@@ -221,7 +182,7 @@ function App() {
     setSelectedAnime(anime);
   }
 
-  function handleSortOption(option: string) {
+  function handleSortOptionChange(option: string) {
     setSortOption(option);
   }
 
@@ -235,7 +196,7 @@ function App() {
     setQuery("");
     setSubmittedQuery("");
     setDisplayedQuery("");
-    getTopRatedAnime();
+    getInitialAnime();
   }
 
   function handleQueryChange(newQuery: string) {
@@ -244,7 +205,7 @@ function App() {
 
   useEffect(() => {
     async function loadAnime() {
-      await getTopRatedAnime();
+    await getInitialAnime();
     }
     loadAnime();
   }, []);
@@ -423,7 +384,7 @@ function App() {
           </div>
           <SortControl
             sortOption={sortOption}
-            onSortChange={handleSortOption}
+            onSortChange={handleSortOptionChange}
           />
 
           {filteredAnime.length > 0 ? (
