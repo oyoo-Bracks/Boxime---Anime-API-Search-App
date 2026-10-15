@@ -1,31 +1,22 @@
 import type { AniListResponse } from "../types/anime";
 
-type FetchAnimeBasedOnSortOptionProps = {
-  sortOption: string;
-  currentPage: number;
+type AnimeSortOption = "score" | "year" | "title";
+
+type FetchAnimeOptions = {
+  searchTerm?: string;
+  page?: number;
+  sortOption?: AnimeSortOption;
 };
 
-
-export async function fetchSearchedAnime(
-  searchTerm: string,
-  page = 1,
-): Promise<AniListResponse> {
-  console.log(`Fetching searched anime for term: ${searchTerm}, page: ${page}`);
-  const response = await fetch("https://graphql.anilist.co", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      query: `
-          query ($searchTerm: String, $page: Int) {
+const ANILIST_API_URL = "https://graphql.anilist.co";
+const REQUEST_QUERY = `
+          query ($page: Int) {
             Page(page: $page, perPage: 50) {
               pageInfo {
-                currentPage
                 hasNextPage
+                currentPage
               }
-              media(search: $searchTerm, type: ANIME) {
+              media(type: ANIME, sort: SCORE_DESC) {
                 id
                 title {
                   romaji
@@ -39,67 +30,30 @@ export async function fetchSearchedAnime(
                 averageScore
                 genres
                 description(asHtml: false)
-            
               }
             }
           }
-        `,
-      variables: {
-        searchTerm,
-        page,
-      },
-    }),
-  });
+        `;
+const VARIABLES = {
+  page: 1,
+};
 
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status} ${response.statusText}`);
-  }
-
-  return await response.json();
-}
-
-export async function fetchAnimeBasedOnSortOption({ sortOption, currentPage }: FetchAnimeBasedOnSortOptionProps): Promise<AniListResponse> {
-  console.log("Fetching anime based on sort option...");
-  const response = await fetch("https://graphql.anilist.co", {
+export async function fetchAnime({
+  searchTerm,
+  page = 1,
+  sortOption = "score",
+}: FetchAnimeOptions): Promise<AniListResponse> {
+  
+  const response = await fetch(ANILIST_API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          variables: { page: 1 },
-          query: `
-          query ($page: Int) {
-            Page(page: $page, perPage: 50) {
-
-              pageInfo {
-                hasNextPage
-                currentPage
-              }
-
-              media(type: ANIME, sort: SCORE_DESC) {
-              
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-              }
-            }
-          }
-        `,
+          query: REQUEST_QUERY,
+          variables: VARIABLES,
         }),
       });
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status} ${response.statusText}`);
-  }
-  return await response.json();
 
+      return response.json();
 }
