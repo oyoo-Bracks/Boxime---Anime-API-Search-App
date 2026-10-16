@@ -28,7 +28,7 @@ function App() {
     return title.toLowerCase().includes(submittedQuery.toLowerCase());
   });
 
-  const sortedAnime = filteredAnime.toSorted((a, b) => {
+  const sortedAnime = submittedQuery ? filteredAnime.toSorted((a, b) => {
     if (sortOption === "score") {
       return (b.averageScore ?? 0) - (a.averageScore ?? 0);
     }
@@ -45,7 +45,7 @@ function App() {
     }
 
     return 0;
-  });
+  }): anime;
 
   async function getAnime(searchTerm = submittedQuery) {
     const requestId = ++lastRequestId.current;
