@@ -21,6 +21,7 @@ function App() {
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const lastRequestId = useRef(0);
 
   const filteredAnime = anime.filter((item) => {
     const title = item.title.english ?? item.title.romaji;
@@ -47,6 +48,7 @@ function App() {
   });
 
   async function getAnime(searchTerm = submittedQuery) {
+    const requestId = ++lastRequestId.current;
     console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
     setError(null);
@@ -57,15 +59,24 @@ function App() {
         currentPage: 1,
         sort: sortOption,
       });
+      if (requestId !== lastRequestId.current) {
+        console.log("ignoring stale response for search term:", searchTerm);
+        return;
+      }
       const animeResults = resultPage.media;
       setAnime(animeResults);
       setCurrentPage(resultPage.pageInfo.currentPage);
       setHasNextPage(resultPage.pageInfo.hasNextPage);
       setDisplayedQuery(searchTerm);
     } catch {
-      setError("Failed to fetch anime data. Please try again later.");
+      if (requestId === lastRequestId.current) {
+        console.log("error fetching anime for search term:", searchTerm);
+        setError("Failed to fetch anime data. Please try again later.");
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === lastRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -73,6 +84,7 @@ function App() {
     if (!hasNextPage || isLoading) {
       return;
     }
+    const requestId = ++lastRequestId.current;
 
     console.log("loading more anime for search term:", submittedQuery);
     setIsLoading(true);
@@ -84,15 +96,28 @@ function App() {
         currentPage: currentPage + 1,
         sort: sortOption,
       });
+
+      if (requestId !== lastRequestId.current) {
+        console.log("ignoring stale response for load more anime");
+        return;
+      }
       const animeResults = resultPage.media;
 
       setAnime((previousAnime) => [...previousAnime, ...animeResults]);
       setCurrentPage(resultPage.pageInfo.currentPage);
       setHasNextPage(resultPage.pageInfo.hasNextPage);
     } catch {
-      setError("Failed to load more anime. Please try again.");
+      if (requestId === lastRequestId.current) {
+        console.log(
+          "error loading more anime for search term:",
+          submittedQuery,
+        );
+        setError("Failed to load more anime. Please try again.");
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === lastRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -128,7 +153,7 @@ function App() {
       return;
     }
 
-    let ignoreResponse = false;
+    const requestId = ++lastRequestId.current;
 
     async function fetchInitialAnime() {
       setIsLoading(true);
@@ -141,7 +166,8 @@ function App() {
           sort: sortOption,
         });
 
-        if (ignoreResponse) {
+        if (requestId !== lastRequestId.current) {
+          console.log("ignoring stale response for initial anime fetch");
           return;
         }
 
@@ -150,21 +176,17 @@ function App() {
         setHasNextPage(resultPage.pageInfo.hasNextPage);
         setDisplayedQuery("");
       } catch {
-        if (!ignoreResponse) {
+        if (requestId === lastRequestId.current) {
           setError("Failed to load anime. Please try again later.");
         }
       } finally {
-        if (!ignoreResponse) {
+        if (requestId === lastRequestId.current) {
           setIsLoading(false);
         }
       }
     }
 
     fetchInitialAnime();
-
-    return () => {
-      ignoreResponse = true;
-    };
   }, [sortOption, submittedQuery]);
 
   useEffect(() => {
