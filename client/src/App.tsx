@@ -69,42 +69,18 @@ function App() {
     }
   }
 
-  /*gets initial anime based on initial sort options, also runs when user changes the
-  sort option while submitted query is empty*/
-  async function getInitialAnime(searchTerm: string | null = null) {
-    console.log(
-      "fetching anilist anime for initial load or sort option change",
-    );
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const resultPage = await fetchAnimePage({
-        searchTerm: searchTerm,
-        currentPage: currentPage,
-        sort: sortOption,
-      });
-      const animeResults = resultPage.media;
-
-      setAnime(animeResults);
-      setCurrentPage(resultPage.pageInfo.currentPage);
-      setHasNextPage(resultPage.pageInfo.hasNextPage);
-      setDisplayedQuery("");
-    } catch {
-      setError("Failed to load anime. Please try again later.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   async function loadMoreAnime() {
+    if (!hasNextPage || isLoading) {
+      return;
+    }
+
     console.log("loading more anime for search term:", submittedQuery);
     setIsLoading(true);
     setError(null);
 
     try {
       const resultPage = await fetchAnimePage({
-        searchTerm: submittedQuery,
+        searchTerm: submittedQuery || null,
         currentPage: currentPage + 1,
         sort: sortOption,
       });
@@ -139,7 +115,6 @@ function App() {
     setQuery("");
     setSubmittedQuery("");
     setDisplayedQuery("");
-    getInitialAnime();
   }
 
   function handleQueryChange(newQuery: string) {
@@ -147,11 +122,50 @@ function App() {
   }
 
   useEffect(() => {
-    async function fetchInitialAnime() {
-      await getInitialAnime();
+    // Search results are sorted locally. Only fetch from AniList when showing
+    // the unfiltered catalog (initial load, sort change, or cleared search).
+    if (submittedQuery) {
+      return;
     }
+
+    let ignoreResponse = false;
+
+    async function fetchInitialAnime() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const resultPage = await fetchAnimePage({
+          searchTerm: null,
+          currentPage: 1,
+          sort: sortOption,
+        });
+
+        if (ignoreResponse) {
+          return;
+        }
+
+        setAnime(resultPage.media);
+        setCurrentPage(resultPage.pageInfo.currentPage);
+        setHasNextPage(resultPage.pageInfo.hasNextPage);
+        setDisplayedQuery("");
+      } catch {
+        if (!ignoreResponse) {
+          setError("Failed to load anime. Please try again later.");
+        }
+      } finally {
+        if (!ignoreResponse) {
+          setIsLoading(false);
+        }
+      }
+    }
+
     fetchInitialAnime();
-  }, [sortOption]);
+
+    return () => {
+      ignoreResponse = true;
+    };
+  }, [sortOption, submittedQuery]);
 
   useEffect(() => {
     if (selectedAnime === null) {
