@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import type { AniListAnime } from "../types/anime";
+import { useState } from "react";
 
 type AnimeModalProps = {
   anime: AniListAnime;
@@ -10,11 +11,10 @@ type AnimeModalProps = {
   modalRef: RefObject<HTMLDivElement | null>;
 };
 
-export function AnimeModal({
-  anime,
-  onClose,
-  modalRef,
-}: AnimeModalProps) {
+export function AnimeModal({ anime, onClose, modalRef }: AnimeModalProps) {
+  const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
+    useState<boolean>(false);
+
   return (
     <div className="anime-modal-overlay" onClick={onClose}>
       <div
@@ -35,32 +35,42 @@ export function AnimeModal({
           &times;
         </button>
 
-        <img
-          className="modal-poster"
-          src={
-            anime.coverImage.extraLarge
-              ? anime.coverImage.extraLarge
-              : anime.coverImage.large
-          }
-          alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-          onLoad={(event) => {
-            console.log("Loaded image URL:", event.currentTarget.src);
-            console.log("Image dimensions:", {
-              width: event.currentTarget.naturalWidth,
-              height: event.currentTarget.naturalHeight,
-            });
-            console.log("large: ", anime.coverImage.large);
-            console.log("extraLarge: ", anime.coverImage.extraLarge);
-          }}
-          onError={(event) => {
-            console.log("Image failed to load:", event.currentTarget.src);
-          }}
-        />
+        <div className="anime-modal-poster">
+          {modalPosterFailedToLoad ? (
+            <div
+              className="modal-poster-fallback"
+              aria-hidden="true"
+            >
+              <span>BOXIME</span>
+              <span>No poster available</span>
+            </div>
+          ) : (
+            <img
+              className="modal-poster"
+              src={
+                anime.coverImage.extraLarge
+                  ? anime.coverImage.extraLarge
+                  : anime.coverImage.large
+              }
+              alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+              onLoad={(event) => {
+                console.log("Loaded image URL:", event.currentTarget.src);
+                console.log("Image dimensions:", {
+                  width: event.currentTarget.naturalWidth,
+                  height: event.currentTarget.naturalHeight,
+                });
+                console.log("large: ", anime.coverImage.large);
+                console.log("extraLarge: ", anime.coverImage.extraLarge);
+              }}
+              onError={() => {
+                setModalPosterFailedToLoad(true);
+              }}
+            />
+          )}
+        </div>
 
         <div className="modal-details">
-          <h2 id="modal-title">
-            {anime.title.english ?? anime.title.romaji}
-          </h2>
+          <h2 id="modal-title">{anime.title.english ?? anime.title.romaji}</h2>
 
           <p>
             {anime.seasonYear ?? "Year unknown"}

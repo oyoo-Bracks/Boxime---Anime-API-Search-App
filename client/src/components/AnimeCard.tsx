@@ -1,4 +1,5 @@
 import type { AniListAnime } from "../types/anime";
+import { useState } from "react";
 
 type AnimeCardProps = {
   anime: AniListAnime;
@@ -6,6 +7,7 @@ type AnimeCardProps = {
 };
 
 export function AnimeCard({ anime, onSelect }: AnimeCardProps) {
+  const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
   return (
     <article
       className="anime-card"
@@ -24,21 +26,18 @@ export function AnimeCard({ anime, onSelect }: AnimeCardProps) {
       aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
     >
       <div className="anime-poster">
-        <img
-          src={anime.coverImage.large}
-          alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-          onError={(event) => {
-            event.currentTarget.style.display = "none";
-            event.currentTarget.nextElementSibling?.classList.add(
-              "poster-fallback-visible",
-            );
-          }}
-        />
-
-        <div className="poster-fallback" aria-hidden="true">
-          <span>BOXIME</span>
-          <span>No poster available</span>
-        </div>
+        {posterFailedToLoadState ? (
+          <div className="card-poster-fallback" aria-hidden="true">
+            <span>BOXIME</span>
+            <span>No poster available</span>
+          </div>
+        ) : (
+          <img
+            src={anime.coverImage.large}
+            alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+            onError={() => setPosterFailedToLoad(true)}
+          />
+        )}
       </div>
 
       <div className="anime-details">

@@ -23,27 +23,28 @@ function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
-
   const filteredAnime = anime;
 
-  const sortedAnime = submittedQuery ? filteredAnime.toSorted((a, b) => {
-    if (sortOption === "score") {
-      return (b.averageScore ?? 0) - (a.averageScore ?? 0);
-    }
+  const sortedAnime = submittedQuery
+    ? filteredAnime.toSorted((a, b) => {
+        if (sortOption === "score") {
+          return (b.averageScore ?? 0) - (a.averageScore ?? 0);
+        }
 
-    if (sortOption === "year") {
-      return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
-    }
+        if (sortOption === "year") {
+          return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
+        }
 
-    if (sortOption === "title") {
-      const titleA = a.title.english ?? a.title.romaji;
-      const titleB = b.title.english ?? b.title.romaji;
+        if (sortOption === "title") {
+          const titleA = a.title.english ?? a.title.romaji;
+          const titleB = b.title.english ?? b.title.romaji;
 
-      return titleA.localeCompare(titleB);
-    }
+          return titleA.localeCompare(titleB);
+        }
 
-    return 0;
-  }): anime;
+        return 0;
+      })
+    : anime;
 
   async function getAnime(searchTerm = submittedQuery) {
     const requestId = ++lastRequestId.current;
