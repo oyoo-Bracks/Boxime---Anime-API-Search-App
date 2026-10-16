@@ -22,11 +22,9 @@ function App() {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const lastRequestId = useRef(0);
+  const [loadingMessage, setLoadingMessage] = useState("");
 
-  const filteredAnime = anime.filter((item) => {
-    const title = item.title.english ?? item.title.romaji;
-    return title.toLowerCase().includes(submittedQuery.toLowerCase());
-  });
+  const filteredAnime = anime;
 
   const sortedAnime = submittedQuery ? filteredAnime.toSorted((a, b) => {
     if (sortOption === "score") {
@@ -51,6 +49,7 @@ function App() {
     const requestId = ++lastRequestId.current;
     console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
+    setLoadingMessage(`Searching for "${searchTerm}"...`);
     setError(null);
     setCurrentPage(1);
     try {
@@ -88,6 +87,7 @@ function App() {
 
     console.log("loading more anime for search term:", submittedQuery);
     setIsLoading(true);
+    setLoadingMessage(`Loading more anime for "${submittedQuery}"...`);
     setError(null);
 
     try {
@@ -157,6 +157,7 @@ function App() {
 
     async function fetchInitialAnime() {
       setIsLoading(true);
+      setLoadingMessage("Loading anime catalog...");
       setError(null);
 
       try {
@@ -328,7 +329,7 @@ function App() {
 
             {isLoading && (
               <p className="loading-message">
-                Searching for "{submittedQuery}"...
+                {loadingMessage || "Loading anime..."}
               </p>
             )}
 
