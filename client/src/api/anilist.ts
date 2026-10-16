@@ -17,7 +17,7 @@ const apiSortOptions: Record<AnimeSortOptions, string> = {
 };
 
 const ANILIST_API_URL = "https://graphql.anilist.co";
-const RESULTS_PER_PAGE = 50;
+const RESULTS_PER_PAGE = 10;
 
 export async function fetchAnimePage({
   searchTerm,

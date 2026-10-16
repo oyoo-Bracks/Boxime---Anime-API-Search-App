@@ -122,31 +122,6 @@ function App() {
     }
   }
 
-  function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
-    lastFocusedCard.current = cardElement;
-    setSelectedAnime(anime);
-  }
-
-  function handleSortOptionChange(option: AnimeSortOptions) {
-    setSortOption(option);
-  }
-
-  function handleFormSubmit(searchTerm: string) {
-    setSubmittedQuery(searchTerm);
-    setDisplayedQuery(searchTerm);
-    getAnime(searchTerm);
-  }
-
-  function handleFormClear() {
-    setQuery("");
-    setSubmittedQuery("");
-    setDisplayedQuery("");
-  }
-
-  function handleQueryChange(newQuery: string) {
-    setQuery(newQuery);
-  }
-
   useEffect(() => {
     // Search results are sorted locally. Only fetch from AniList when showing
     // the unfiltered catalog (initial load, sort change, or cleared search).
@@ -279,6 +254,31 @@ function App() {
       document.body.style.overflow = "";
     };
   }, [selectedAnime]);
+
+  function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
+    lastFocusedCard.current = cardElement;
+    setSelectedAnime(anime);
+  }
+
+  function handleSortOptionChange(option: AnimeSortOptions) {
+    setSortOption(option);
+  }
+
+  function handleFormSubmit(searchTerm: string) {
+    setSubmittedQuery(searchTerm);
+    setDisplayedQuery(searchTerm);
+    getAnime(searchTerm);
+  }
+
+  function handleFormClear() {
+    setQuery("");
+    setSubmittedQuery("");
+    setDisplayedQuery("");
+  }
+
+  function handleQueryChange(newQuery: string) {
+    setQuery(newQuery);
+  }
 
   return (
     <div className="app">
