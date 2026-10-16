@@ -25,13 +25,13 @@ export async function fetchAnimePage({
   sort,
 }: FetchAnimePageOptions): Promise<AniListPage> {
   const REQUEST_QUERY = `
-          query ($page: Int, $sort: [MediaSort], $searchTerm: String) {
+          query ($page: Int, $sort: [MediaSort], $searchTerm: String, $isAdult: Boolean = false) {
             Page(page: $page, perPage: ${RESULTS_PER_PAGE}) {
               pageInfo {
                 hasNextPage
                 currentPage
               }
-              media(type: ANIME, sort: $sort, search: $searchTerm) {
+              media(type: ANIME, sort: $sort, search: $searchTerm, isAdult: $isAdult) {
                 id
                 title {
                   romaji
