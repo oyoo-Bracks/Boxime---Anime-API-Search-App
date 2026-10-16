@@ -68,9 +68,9 @@ function App() {
       setCurrentPage(resultPage.pageInfo.currentPage);
       setHasNextPage(resultPage.pageInfo.hasNextPage);
       setDisplayedQuery(searchTerm);
-    } catch {
+    } catch (error) {
       if (requestId === lastRequestId.current) {
-        console.log("error fetching anime for search term:", searchTerm);
+        console.error(`Failed to search AniList for "${searchTerm}":`, error);
         setError("Failed to fetch anime data. Please try again later.");
       }
     } finally {
@@ -107,11 +107,11 @@ function App() {
       setAnime((previousAnime) => [...previousAnime, ...animeResults]);
       setCurrentPage(resultPage.pageInfo.currentPage);
       setHasNextPage(resultPage.pageInfo.hasNextPage);
-    } catch {
+    } catch (error) {
       if (requestId === lastRequestId.current) {
-        console.log(
-          "error loading more anime for search term:",
-          submittedQuery,
+        console.error(
+          `Failed to load more AniList results for "${submittedQuery}":`,
+          error,
         );
         setError("Failed to load more anime. Please try again.");
       }
@@ -177,8 +177,12 @@ function App() {
         setCurrentPage(resultPage.pageInfo.currentPage);
         setHasNextPage(resultPage.pageInfo.hasNextPage);
         setDisplayedQuery("");
-      } catch {
+      } catch (error) {
         if (requestId === lastRequestId.current) {
+          console.error(
+            `Failed to load the AniList catalog sorted by "${sortOption}":`,
+            error,
+          );
           setError("Failed to load anime. Please try again later.");
         }
       } finally {
@@ -354,7 +358,7 @@ function App() {
               <p className="section-kicker">A FEW PLACES TO BEGIN</p>
               <h2>
                 {displayedQuery
-                  ? "Search results"
+                  ? `Search results for "${displayedQuery}"`
                   : "Stories worth discovering"}
               </h2>
             </div>

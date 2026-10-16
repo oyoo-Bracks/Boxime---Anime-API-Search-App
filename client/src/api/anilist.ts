@@ -66,17 +66,23 @@ export async function fetchAnimePage({
     }),
   });
 
+  const result: AniListResponse = await response.json();
+  const resultPage = result.data?.Page;
+  const apiErrorMessage = result.errors
+    ?.map((apiError) => apiError.message)
+    .join("; ");
+
   if (!response.ok) {
     throw new Error(
-      `Anilist API request failed with status ${response.status}`,
+      apiErrorMessage ??
+        `AniList API request failed with status ${response.status}`,
     );
   }
 
-  const result: AniListResponse = await response.json();
-  const resultPage = result.data?.Page;
-
   if (result.errors || !resultPage) {
-    throw new Error("Anilist API response is missing expected data");
+    throw new Error(
+      apiErrorMessage ?? "AniList API response is missing expected data.",
+    );
   }
 
   return resultPage;
