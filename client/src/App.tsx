@@ -404,7 +404,11 @@ function App() {
               </p>
               <button
                 className="reset-button"
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setSubmittedQuery("");
+                  setDisplayedQuery("");
+                }}
                 type="button"
               >
                 Show all titles
