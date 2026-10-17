@@ -86,7 +86,13 @@ function App() {
     }
     const requestId = ++lastRequestId.current;
 
-    console.log("loading more anime for search term:", submittedQuery);
+    console.log(
+      "loading more anime for search term:",
+      submittedQuery,
+      "Sort option:",
+      sortOption,
+    );
+
     setIsLoading(true);
     setLoadingMessage(`Loading more anime for "${submittedQuery}"...`);
     setError(null);
