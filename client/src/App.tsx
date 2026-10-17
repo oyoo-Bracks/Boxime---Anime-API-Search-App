@@ -46,7 +46,11 @@ function App() {
       })
     : anime;
 
-  async function getAnime(searchTerm = submittedQuery) {
+  async function getAnime(
+    searchTerm = submittedQuery,
+    requestSort: AnimeSortOptions = sortOption,
+    appendUnique = false,
+  ) {
     const requestId = ++lastRequestId.current;
     console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
@@ -57,14 +61,32 @@ function App() {
       const resultPage = await fetchAnimePage({
         searchTerm,
         currentPage: 1,
-        sort: sortOption,
+        sort: requestSort,
       });
       if (requestId !== lastRequestId.current) {
         console.log("ignoring stale response for search term:", searchTerm);
         return;
       }
       const animeResults = resultPage.media;
-      setAnime(animeResults);
+
+      if (appendUnique) {
+        setAnime((previousAnime) => {
+          const knownIds = new Set(previousAnime.map((item) => item.id));
+          const newAnime = animeResults.filter((item) => {
+            if (knownIds.has(item.id)) {
+              return false;
+            }
+
+            knownIds.add(item.id);
+            return true;
+          });
+
+          return [...previousAnime, ...newAnime];
+        });
+      } else {
+        setAnime(animeResults);
+      }
+
       setCurrentPage(resultPage.pageInfo.currentPage);
       setHasNextPage(resultPage.pageInfo.hasNextPage);
       setDisplayedQuery(searchTerm);
@@ -110,7 +132,19 @@ function App() {
       }
       const animeResults = resultPage.media;
 
-      setAnime((previousAnime) => [...previousAnime, ...animeResults]);
+      setAnime((previousAnime) => {
+        const knownIds = new Set(previousAnime.map((item) => item.id));
+        const newAnime = animeResults.filter((item) => {
+          if (knownIds.has(item.id)) {
+            return false;
+          }
+
+          knownIds.add(item.id);
+          return true;
+        });
+
+        return [...previousAnime, ...newAnime];
+      });
       setCurrentPage(resultPage.pageInfo.currentPage);
       setHasNextPage(resultPage.pageInfo.hasNextPage);
     } catch (error) {
@@ -268,6 +302,9 @@ function App() {
 
   function handleSortOptionChange(option: AnimeSortOptions) {
     setSortOption(option);
+    if (submittedQuery) {
+      getAnime(submittedQuery, option, true);
+    }
   }
 
   function handleFormSubmit(searchTerm: string) {
