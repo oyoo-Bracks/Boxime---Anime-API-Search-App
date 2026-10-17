@@ -426,7 +426,8 @@
   white-space: nowrap;
 }
 
-.poster-fallback {
+.card-poster-fallback,
+.modal-poster-fallback {
   position: absolute;
   inset: 0;
   display: flex;
@@ -438,22 +439,17 @@
   background: linear-gradient(145deg, #292337, #17141f);
   color: #c4b5fd;
   text-align: center;
-  opacity: 0;
-  visibility: hidden;
 }
 
-.poster-fallback-visible {
-  opacity: 1;
-  visibility: visible;
-}
-
-.poster-fallback span:first-child {
+.card-poster-fallback span:first-child,
+.modal-poster-fallback span:first-child {
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
 
-.poster-fallback span:last-child {
+.card-poster-fallback span:last-child,
+.modal-poster-fallback span:last-child {
   color: #b8b0c9;
   font-size: 0.8rem;
 }
@@ -518,15 +514,6 @@
 .anime-poster::after {
   width: 135px;
   height: 135px;
-}
-
-.poster-frieren {
-  background: radial-gradient(
-    ellipse at 50% 40%,
-    #8e9baf,
-    #34475b 50%,
-    #20212f
-  );
 }
 
 .poster-solo {
@@ -895,13 +882,25 @@
   color: #1c1926;
 }
 
-.modal-poster {
-  display: block;
+.anime-modal-poster {
+  position: relative;
   flex: 0 0 220px;
   width: 220px;
   height: 320px;
+  overflow: hidden;
   border-radius: 10px;
+  background: linear-gradient(145deg, #292337, #17141f);
+}
+
+.modal-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+
+.modal-poster-fallback {
+  border-radius: inherit;
 }
 
 .modal-details {
@@ -927,7 +926,7 @@
     padding: 24px;
   }
 
-  .modal-poster {
+  .anime-modal-poster {
     flex-basis: auto;
     width: min(100%, 200px);
     height: 280px;

@@ -1,39 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import ReactMarkdown from "react-markdown";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
 import "./App.css";
-
-type AniListAnime = {
-  id: number;
-  title: {
-    romaji: string;
-    english: string | null;
-  };
-  coverImage: {
-    large: string;
-    extraLarge: string;
-  };
-  seasonYear: number | null;
-  averageScore: number | null;
-  genres: string[];
-  description: string | null;
-};
-
-type AniListResponse = {
-  data?: {
-    Page: {
-      pageInfo: {
-        hasNextPage: boolean;
-        currentPage: number;
-      };
-      media: AniListAnime[];
-    };
-  };
-  errors?: {
-    message: string;
-  }[];
-};
+import type { AniListAnime, AnimeSortOptions } from "./types/anime.ts";
+import { fetchAnimePage } from "./api/anilist.ts";
+import { AnimeModal } from "./components/AnimeModal.tsx";
+import { AnimeCard } from "./components/AnimeCard.tsx";
+import { SortControl } from "./components/SortControl.tsx";
+import { SearchForm } from "./components/SearchForm.tsx";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -45,151 +17,88 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
-  const [sortBy, setSortBy] = useState("score");
+  const [sortOption, setSortOption] = useState<AnimeSortOptions>("score");
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const lastRequestId = useRef(0);
+  const [loadingMessage, setLoadingMessage] = useState("");
+  const filteredAnime = anime;
 
-  const sortedAnime = anime.toSorted((a, b) => {
-    if (sortBy === "score") {
-      return (b.averageScore ?? 0) - (a.averageScore ?? 0);
-    }
+  const sortedAnime = submittedQuery
+    ? filteredAnime.toSorted((a, b) => {
+        if (sortOption === "score") {
+          return (b.averageScore ?? 0) - (a.averageScore ?? 0);
+        }
 
-    if (sortBy === "year") {
-      return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
-    }
+        if (sortOption === "year") {
+          return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
+        }
 
-    if (sortBy === "title") {
-      const titleA = a.title.english ?? a.title.romaji;
-      const titleB = b.title.english ?? b.title.romaji;
+        if (sortOption === "title") {
+          const titleA = a.title.english ?? a.title.romaji;
+          const titleB = b.title.english ?? b.title.romaji;
 
-      return titleA.localeCompare(titleB);
-    }
+          return titleA.localeCompare(titleB);
+        }
 
-    return 0;
-  });
+        return 0;
+      })
+    : anime;
 
-  async function getAnime(searchTerm: string) {
+  async function getAnime(
+    searchTerm = submittedQuery,
+    requestSort: AnimeSortOptions = sortOption,
+    appendUnique = false,
+  ) {
+    const requestId = ++lastRequestId.current;
+    console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
-    try {
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          query: `
-          query ($searchTerm: String) {
-            Page(perPage: 10) {
-              media(search: $searchTerm, type: ANIME) {
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-            
-              }
-            }
-          }
-        `,
-          variables: {
-            searchTerm,
-          },
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `HTTP error: ${response.status} ${response.statusText}`,
-        );
-      }
-
-      const result: AniListResponse = await response.json();
-      if (result.errors || !result.data) {
-        throw new Error("Anilist returned a GraphQL error.");
-      }
-      const animeResults = result.data.Page.media;
-      setAnime(animeResults);
-      setCurrentPage(1);
-      setHasNextPage(false);
-      setDisplayedQuery(searchTerm);
-    } catch {
-      setError("Failed to fetch anime data. Please try again later.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  async function getTopRatedAnime() {
-    setIsLoading(true);
+    setLoadingMessage(`Searching for "${searchTerm}"...`);
     setError(null);
-
+    setCurrentPage(1);
     try {
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          variables: { page: 1 },
-          query: `
-          query ($page: Int) {
-            Page(page: $page, perPage: 50) {
-
-              pageInfo {
-                hasNextPage
-                currentPage
-              }
-
-              media(type: ANIME, sort: SCORE_DESC) {
-              
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-              }
-            }
-          }
-        `,
-        }),
+      const resultPage = await fetchAnimePage({
+        searchTerm,
+        currentPage: 1,
+        sort: requestSort,
       });
+      if (requestId !== lastRequestId.current) {
+        console.log("ignoring stale response for search term:", searchTerm);
+        return;
+      }
+      const animeResults = resultPage.media;
 
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+      if (appendUnique) {
+        setAnime((previousAnime) => {
+          const knownIds = new Set(previousAnime.map((item) => item.id));
+          const newAnime = animeResults.filter((item) => {
+            if (knownIds.has(item.id)) {
+              return false;
+            }
+
+            knownIds.add(item.id);
+            return true;
+          });
+
+          return [...previousAnime, ...newAnime];
+        });
+      } else {
+        setAnime(animeResults);
       }
 
-      const result: AniListResponse = await response.json();
-
-      if (result.errors || !result.data) {
-        throw new Error("AniList returned an error.");
+      setCurrentPage(resultPage.pageInfo.currentPage);
+      setHasNextPage(resultPage.pageInfo.hasNextPage);
+      setDisplayedQuery(searchTerm);
+    } catch (error) {
+      if (requestId === lastRequestId.current) {
+        console.error(`Failed to search AniList for "${searchTerm}":`, error);
+        setError("Failed to fetch anime data. Please try again later.");
       }
-
-      setAnime(result.data.Page.media);
-      setCurrentPage(result.data.Page.pageInfo.currentPage);
-      setHasNextPage(result.data.Page.pageInfo.hasNextPage);
-      setDisplayedQuery("");
-    } catch {
-      setError("Failed to load anime. Please try again later.");
     } finally {
-      setIsLoading(false);
+      if (requestId === lastRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -197,79 +106,109 @@ function App() {
     if (!hasNextPage || isLoading) {
       return;
     }
+    const requestId = ++lastRequestId.current;
+
+    console.log(
+      "loading more anime for search term:",
+      submittedQuery,
+      "Sort option:",
+      sortOption,
+    );
 
     setIsLoading(true);
+    setLoadingMessage(`Loading more anime for "${submittedQuery}"...`);
     setError(null);
 
     try {
-      const nextPage = currentPage + 1;
-
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          query: `
-          query ($page: Int) {
-            Page(page: $page, perPage: 50) {
-              pageInfo {
-                hasNextPage
-                currentPage
-              }
-              media(type: ANIME, sort: SCORE_DESC) {
-                id
-                title {
-                  romaji
-                  english
-                }
-                coverImage {
-                  large
-                  extraLarge
-                }
-                seasonYear
-                averageScore
-                genres
-                description(asHtml: false)
-              }
-            }
-          }
-        `,
-          variables: {
-            page: nextPage,
-          },
-        }),
+      const resultPage = await fetchAnimePage({
+        searchTerm: submittedQuery || null,
+        currentPage: currentPage + 1,
+        sort: sortOption,
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+      if (requestId !== lastRequestId.current) {
+        console.log("ignoring stale response for load more anime");
+        return;
       }
+      const animeResults = resultPage.media;
 
-      const result: AniListResponse = await response.json();
+      setAnime((previousAnime) => {
+        const knownIds = new Set(previousAnime.map((item) => item.id));
+        const newAnime = animeResults.filter((item) => {
+          if (knownIds.has(item.id)) {
+            return false;
+          }
 
-      if (result.errors || !result.data) {
-        throw new Error("AniList returned an error.");
+          knownIds.add(item.id);
+          return true;
+        });
+
+        return [...previousAnime, ...newAnime];
+      });
+      setCurrentPage(resultPage.pageInfo.currentPage);
+      setHasNextPage(resultPage.pageInfo.hasNextPage);
+    } catch (error) {
+      if (requestId === lastRequestId.current) {
+        console.error(
+          `Failed to load more AniList results for "${submittedQuery}":`,
+          error,
+        );
+        setError("Failed to load more anime. Please try again.");
       }
-
-      setAnime((previousAnime) => [
-        ...previousAnime,
-        ...result.data!.Page.media,
-      ]);
-      setCurrentPage(result.data.Page.pageInfo.currentPage);
-      setHasNextPage(result.data.Page.pageInfo.hasNextPage);
-    } catch {
-      setError("Failed to load more anime. Please try again.");
     } finally {
-      setIsLoading(false);
+      if (requestId === lastRequestId.current) {
+        setIsLoading(false);
+      }
     }
   }
 
   useEffect(() => {
-    async function loadAnime() {
-      await getTopRatedAnime();
+    // Search results are sorted locally. Only fetch from AniList when showing
+    // the unfiltered catalog (initial load, sort change, or cleared search).
+    if (submittedQuery) {
+      return;
     }
-    loadAnime();
-  }, []);
+
+    const requestId = ++lastRequestId.current;
+
+    async function fetchInitialAnime() {
+      setIsLoading(true);
+      setLoadingMessage("Loading anime catalog...");
+      setError(null);
+
+      try {
+        const resultPage = await fetchAnimePage({
+          searchTerm: null,
+          currentPage: 1,
+          sort: sortOption,
+        });
+
+        if (requestId !== lastRequestId.current) {
+          console.log("ignoring stale response for initial anime fetch");
+          return;
+        }
+
+        setAnime(resultPage.media);
+        setCurrentPage(resultPage.pageInfo.currentPage);
+        setHasNextPage(resultPage.pageInfo.hasNextPage);
+        setDisplayedQuery("");
+      } catch (error) {
+        if (requestId === lastRequestId.current) {
+          console.error(
+            `Failed to load the AniList catalog sorted by "${sortOption}":`,
+            error,
+          );
+          setError("Failed to load anime. Please try again later.");
+        }
+      } finally {
+        if (requestId === lastRequestId.current) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    fetchInitialAnime();
+  }, [sortOption, submittedQuery]);
 
   useEffect(() => {
     if (selectedAnime === null) {
@@ -356,10 +295,33 @@ function App() {
     };
   }, [selectedAnime]);
 
-  const filteredAnime = anime.filter((item) => {
-    const title = item.title.english ?? item.title.romaji;
-    return title.toLowerCase().includes(submittedQuery.toLowerCase());
-  });
+  function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
+    lastFocusedCard.current = cardElement;
+    setSelectedAnime(anime);
+  }
+
+  function handleSortOptionChange(option: AnimeSortOptions) {
+    setSortOption(option);
+    if (submittedQuery) {
+      getAnime(submittedQuery, option, true);
+    }
+  }
+
+  function handleFormSubmit(searchTerm: string) {
+    setSubmittedQuery(searchTerm);
+    setDisplayedQuery(searchTerm);
+    getAnime(searchTerm);
+  }
+
+  function handleFormClear() {
+    setQuery("");
+    setSubmittedQuery("");
+    setDisplayedQuery("");
+  }
+
+  function handleQueryChange(newQuery: string) {
+    setQuery(newQuery);
+  }
 
   return (
     <div className="app">
@@ -403,70 +365,19 @@ function App() {
               stories that stay with you.
             </p>
 
-            <form
-              className="search-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const searchTerm = query.trim();
-
-                if (!searchTerm || isLoading) {
-                  return;
-                }
-
-                const localResults = anime.filter((item) => {
-                  const title = item.title.english ?? item.title.romaji;
-
-                  return title.toLowerCase().includes(searchTerm.toLowerCase());
-                });
-
-                setSubmittedQuery(searchTerm);
-                setDisplayedQuery(searchTerm);
-
-                if (localResults.length === 0) {
-                  getAnime(searchTerm);
-                }
-              }}
-              role="search"
-            >
-              <span className="search-icon" aria-hidden="true">
-                ⌕
-              </span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search anime by title..."
-                aria-label="Search anime by title"
-              />
-              {query && (
-                <button
-                  className="clear-search"
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setSubmittedQuery("");
-                    setDisplayedQuery("");
-                    getTopRatedAnime();
-                  }}
-                  aria-label="Clear search"
-                >
-                  x
-                </button>
-              )}
-              <button
-                className="search-button"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading ? "Searching..." : "Search"}
-              </button>
-            </form>
+            <SearchForm
+              query={query}
+              isLoading={isLoading}
+              onFormSubmit={handleFormSubmit}
+              onFormClear={handleFormClear}
+              onQueryChange={handleQueryChange}
+            />
 
             {error && <p className="error-message">{error}</p>}
 
             {isLoading && (
               <p className="loading-message">
-                Searching for "{submittedQuery}"...
+                {loadingMessage || "Loading anime..."}
               </p>
             )}
 
@@ -490,7 +401,7 @@ function App() {
               <p className="section-kicker">A FEW PLACES TO BEGIN</p>
               <h2>
                 {displayedQuery
-                  ? "Search results"
+                  ? `Search results for "${displayedQuery}"`
                   : "Stories worth discovering"}
               </h2>
             </div>
@@ -499,77 +410,20 @@ function App() {
               {filteredAnime.length === 1 ? "title" : "titles"}
             </span>
           </div>
-          <div className="sort-control">
-            <label htmlFor="anime-sort">Sort by:</label>
-
-            <select
-              id="anime-sort"
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-            >
-              <option value="score">Highest score</option>
-              <option value="year">Newest first</option>
-              <option value="title">Title (A–Z)</option>
-            </select>
-          </div>
+          <SortControl
+            sortOption={sortOption}
+            onSortChange={handleSortOptionChange}
+          />
 
           {filteredAnime.length > 0 ? (
             <>
               <div className="anime-grid">
                 {sortedAnime.map((item) => (
-                  <article
-                    className="anime-card"
+                  <AnimeCard
                     key={item.id}
-                    onClick={(event) => {
-                      lastFocusedCard.current = event.currentTarget;
-                      setSelectedAnime(item);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedAnime(item);
-                      }
-                    }}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`View details for ${item.title.english ?? item.title.romaji}`}
-                  >
-                    <div className="anime-poster">
-                      <img
-                        src={item.coverImage.large}
-                        alt={`Cover of ${item.title.english ?? item.title.romaji}`}
-                        onError={(event) => {
-                          event.currentTarget.style.display = "none";
-                          event.currentTarget.nextElementSibling?.classList.add(
-                            "poster-fallback-visible",
-                          );
-                        }}
-                      />
-
-                      <div className="poster-fallback" aria-hidden="true">
-                        <span>BOXIME</span>
-                        <span>No poster available</span>
-                      </div>
-                    </div>
-
-                    <div className="anime-details">
-                      <h3>{item.title.english ?? item.title.romaji}</h3>
-
-                      <div className="anime-meta">
-                        <span>{item.seasonYear ?? "Year unknown"}</span>
-
-                        <span>
-                          {item.averageScore !== null
-                            ? `★ ${(item.averageScore / 10).toFixed(1)}`
-                            : "No score"}
-                        </span>
-                      </div>
-
-                      <div className="anime-genres">
-                        {item.genres.slice(0, 2).join(" · ")}
-                      </div>
-                    </div>
-                  </article>
+                    anime={item}
+                    onSelect={handleAnimeSelect}
+                  />
                 ))}
               </div>
 
@@ -597,7 +451,11 @@ function App() {
               </p>
               <button
                 className="reset-button"
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setSubmittedQuery("");
+                  setDisplayedQuery("");
+                }}
                 type="button"
               >
                 Show all titles
@@ -606,7 +464,7 @@ function App() {
           )}
         </section>
 
-          {showBackToTop && (
+        {showBackToTop && (
           <button
             className="back-to-top"
             onClick={() => {
@@ -625,93 +483,18 @@ function App() {
           <span className="about-symbol">✳</span>
           <p>A home for the stories you watch, love, and remember.</p>
         </section>
-
-      
       </main>
 
       <footer className="site-footer">
         <span>BOXIME</span>
         <span>Made for the stories that stay with you.</span>
       </footer>
-      {/* modal for displaying selected anime details */}
       {selectedAnime && (
-        <div
-          className="anime-modal-overlay"
-          onClick={() => setSelectedAnime(null)}
-        >
-          <div
-            ref={modalRef}
-            className="anime-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="modal-close"
-              autoFocus
-              type="button"
-              onClick={() => setSelectedAnime(null)}
-              aria-label="Close anime details"
-            >
-              &times;
-            </button>
-
-            <img
-              className="modal-poster"
-              src={
-                selectedAnime.coverImage.extraLarge
-                  ? selectedAnime.coverImage.extraLarge
-                  : selectedAnime.coverImage.large
-              }
-              alt={`Cover of ${
-                selectedAnime.title.english ?? selectedAnime.title.romaji
-              }`}
-              onLoad={(event) => {
-                console.log("Loaded image URL:", event.currentTarget.src);
-                console.log("Image dimensions:", {
-                  width: event.currentTarget.naturalWidth,
-                  height: event.currentTarget.naturalHeight,
-                });
-                console.log("large: ", selectedAnime.coverImage.large);
-                console.log(
-                  "extraLarge: ",
-                  selectedAnime.coverImage.extraLarge,
-                );
-              }}
-              onError={(event) => {
-                console.log("Image failed to load:", event.currentTarget.src);
-              }}
-            />
-
-            <div className="modal-details">
-              <h2 id="modal-title">
-                {selectedAnime.title.english ?? selectedAnime.title.romaji}
-              </h2>
-
-              <p>
-                {selectedAnime.seasonYear ?? "Year unknown"}
-                {" · "}
-                {selectedAnime.averageScore !== null
-                  ? `★ ${(selectedAnime.averageScore / 10).toFixed(1)}`
-                  : "No score"}
-              </p>
-
-              <div className="anime-genres">
-                {selectedAnime.genres.join(" · ")}
-              </div>
-              <div className="modal-description">
-                {selectedAnime.description ? (
-                  <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
-                    {selectedAnime.description}
-                  </ReactMarkdown>
-                ) : (
-                  <p>No synopsis available.</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <AnimeModal
+          anime={selectedAnime}
+          onClose={() => setSelectedAnime(null)}
+          modalRef={modalRef}
+        />
       )}
     </div>
   );
