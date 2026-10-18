@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { LogInForm } from "../components/LogInForm.tsx";
 import { SignUpForm } from "../components/SignUpForm.tsx";
+import "../styles/authPage.css";
 
 type AuthPageProps = {
   mode: "login" | "signup";

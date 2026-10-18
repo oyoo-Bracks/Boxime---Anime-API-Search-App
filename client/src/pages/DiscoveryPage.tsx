@@ -5,7 +5,7 @@ import { AnimeModal } from "../components/AnimeModal.tsx";
 import { AnimeCard } from "../components/AnimeCard.tsx";
 import { SortControl } from "../components/SortControl.tsx";
 import { SearchForm } from "../components/SearchForm.tsx";
-import "../DiscoveryPage.css"
+import "../styles/discoveryPage.css";
 
 export function DiscoveryPage() {
   const [query, setQuery] = useState("");
