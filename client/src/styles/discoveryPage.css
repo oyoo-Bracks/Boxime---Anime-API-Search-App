@@ -7,6 +7,13 @@
   margin: 0 auto;
 }
 
+.logout-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .site-header {
   min-height: 82px;
   display: flex;

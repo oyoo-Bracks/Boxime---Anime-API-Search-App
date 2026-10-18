@@ -6,8 +6,20 @@ import { AnimeCard } from "../components/AnimeCard.tsx";
 import { SortControl } from "../components/SortControl.tsx";
 import { SearchForm } from "../components/SearchForm.tsx";
 import "../styles/discoveryPage.css";
+import { Link } from "react-router";
+import type { User } from "../api/auth.ts";
 
-export function DiscoveryPage() {
+type DiscoveryPageProps = {
+  currentUser: User | null;
+  isCheckingSession: boolean;
+  onLogout?: () => Promise<void>;
+};
+
+export function DiscoveryPage({
+  currentUser,
+  isCheckingSession,
+  onLogout,
+}: DiscoveryPageProps) {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
@@ -341,9 +353,24 @@ export function DiscoveryPage() {
           <a href="#about">About</a>
         </nav>
 
-        <a className="sign-in" href="#about">
-          Your journey starts here ↗
-        </a>
+        {isCheckingSession ? (
+          <span className="sign-in">Checking session…</span>
+        ) : currentUser ? (
+          <>
+            <span className="sign-in">Hi, {currentUser.displayName}</span>
+            <button
+              type="button"
+              className="sign-in logout-button"
+              onClick={onLogout}
+            >
+              Log out
+            </button>
+          </>
+        ) : (
+          <Link className="sign-in" to="/login">
+            Sign in
+          </Link>
+        )}
       </header>
 
       <main>

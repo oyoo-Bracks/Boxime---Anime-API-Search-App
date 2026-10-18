@@ -1,12 +1,64 @@
-import { Route, Routes } from "react-router";
+import { Route, Routes, useNavigate } from "react-router";
 import { AuthPage } from "./pages/AuthPage.tsx";
 import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
+import { useEffect, useState } from "react";
+import { getCurrentUser, type User, logOut } from "./api/auth.ts";
+
 
 function App() {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const navigate = useNavigate();
+  useEffect(() => {
+    async function checkCurrentUser() {
+      try {
+        const user = await getCurrentUser();
+        setCurrentUser(user);
+      } catch (error) {
+        console.error("Session check failed:", error);
+      } finally {
+        setIsCheckingSession(false);
+      }
+    }
+
+    checkCurrentUser();
+  }, []);
+
+  async function handleLoginSuccess() {
+    try {
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+      navigate("/");
+    } catch (error) {
+      console.error("Could not load account after login:", error);
+    }
+  }
+
+  async function handleLogout() {
+  try {
+    await logOut();
+    setCurrentUser(null);
+  } catch (error) {
+    console.error("Could not log out:", error);
+  }
+}
+
   return (
     <Routes>
-      <Route path="/" element={<DiscoveryPage />} />
-      <Route path="/login" element={<AuthPage mode="login" />} />
+      <Route
+        path="/"
+        element={
+          <DiscoveryPage
+            currentUser={currentUser}
+            isCheckingSession={isCheckingSession}
+            onLogout={handleLogout}
+          />
+        }
+      />
+      <Route
+        path="/login"
+        element={<AuthPage mode="login" onLoginSuccess={handleLoginSuccess} />}
+      />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
     </Routes>
   );

@@ -1,7 +1,11 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 
-export function LogInForm() {
+type LogInFormProps = {
+  onLoginSuccess?: () => Promise<void>;
+};
+
+export function LogInForm({ onLoginSuccess }: LogInFormProps) {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -34,6 +38,7 @@ export function LogInForm() {
       }
 
       setSuccessMessage("Logged in successfully!");
+      await onLoginSuccess?.();
 
       console.log("Login successful:", result.user);
     } catch (error) {
