@@ -1,4 +1,5 @@
 require("dotenv").config();
+const bcrypt = require("bcrypt");
 const { Pool } = require("pg");
 const pool = new Pool();
 const express = require("express");
