@@ -3,11 +3,30 @@ const bcrypt = require("bcrypt");
 const { Pool } = require("pg");
 const pool = new Pool();
 const express = require("express");
+const session = require("express-session");
 const app = express();
 const port = 3000;
 const cors = require("cors");
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(
+    cors({
+        origin: "http://localhost:5173",
+        credentials: true,
+    }),
+);
 app.use(express.json());
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
+            maxAge: 1000 * 60 * 60 * 24,
+        },
+    }),
+);
 
 app.get("/", (request, response) => {
     response.send("Boxime API is running");
@@ -86,6 +105,119 @@ app.post("/api/auth/signup", async (request, response) => {
                 message: "Could not create account.",
             });
         }
+    }
+});
+
+app.post("/api/auth/login", async (request, response) => {
+    const { username, password } = request.body ?? {};
+
+    const normalizedUsername =
+        typeof username === "string" ? username.trim().toLowerCase() : "";
+    const passwordIsPresent =
+        typeof password === "string" && password.length > 0;
+
+    if (!normalizedUsername || !passwordIsPresent) {
+        return response.status(400).json({
+            message: "Username and password are required.",
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `SELECT id, username, display_name, password_hash
+         FROM users
+         WHERE username = $1`,
+            [normalizedUsername],
+        );
+
+        const user = result.rows[0];
+
+        if (!user) {
+            return response.status(401).json({
+                message: "Invalid username or password.",
+            });
+        }
+
+        const passwordMatches = await bcrypt.compare(password, user.password_hash);
+
+        if (!passwordMatches) {
+            return response.status(401).json({
+                message: "Invalid username or password.",
+            });
+        }
+
+        request.session.userId = user.id;
+
+        return response.status(200).json({
+            user: {
+                id: user.id,
+                username: user.username,
+                displayName: user.display_name,
+            },
+        });
+    } catch (error) {
+        console.error("User login failed:", error);
+        return response.status(500).json({
+            message: "Could not log in.",
+        });
+    }
+});
+
+app.post("/api/auth/logout", (request, response) => {
+    request.session.destroy((error) => {
+        if (error) {
+            console.error("Logout failed:", error);
+            return response.status(500).json({
+                message: "Could not log out.",
+            });
+        }
+
+        response.clearCookie("connect.sid");
+
+        return response.status(200).json({
+            message: "Logged out successfully.",
+        });
+    });
+});
+
+app.get("/api/auth/me", async (request, response) => {
+    const userId = request.session.userId;
+
+    if (!userId) {
+        return response.status(401).json({
+            message: "Not signed in.",
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `SELECT id, username, display_name, email
+             FROM users
+             WHERE id = $1`,
+            [userId],
+        );
+
+        const user = result.rows[0];
+
+        if (!user) {
+            return response.status(401).json({
+                message: "Not signed in.",
+            });
+        }
+
+        return response.status(200).json({
+            user: {
+                id: user.id,
+                username: user.username,
+                displayName: user.display_name,
+                email: user.email,
+            },
+        });
+    } catch (error) {
+        console.error("Could not retrieve signed-in user:", error);
+        return response.status(500).json({
+            message: "Could not retrieve account.",
+        });
     }
 });
 
