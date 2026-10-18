@@ -1,3 +1,6 @@
+require("dotenv").config();
+const { Pool } = require("pg");
+const pool = new Pool();
 const express = require("express");
 const app = express();
 const port = 3000;
@@ -15,6 +18,19 @@ app.get("/api/health", (request, response) => {
 
 app.post("/api/echo", (request, response) => {
     response.json({ received: request.body });
+});
+
+app.get("/api/db-health", async (request, response) => {
+    try {
+        const result = await pool.query("SELECT NOW() AS database_time");
+        response.json({
+            status: "ok",
+            databaseTime: result.rows[0].database_time,
+        });
+    } catch (error) {
+        console.error("Database connection failed:", error);
+        response.status(500).json({ status: "error", message: "Database connection failed" });
+    }
 });
 
 app.listen(port, () => {
