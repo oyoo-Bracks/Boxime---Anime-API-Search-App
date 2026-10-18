@@ -6,6 +6,7 @@ import { AnimeModal } from "./components/AnimeModal.tsx";
 import { AnimeCard } from "./components/AnimeCard.tsx";
 import { SortControl } from "./components/SortControl.tsx";
 import { SearchForm } from "./components/SearchForm.tsx";
+import { SignUpForm } from "./components/SignUpForm.tsx";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -393,6 +394,10 @@ function App() {
             <span className="orbit-label label-top">DISCOVER</span>
             <span className="orbit-label label-bottom">YOUR NEXT CHAPTER</span>
           </div>
+        </section>
+
+        <section id="signup">
+          <SignUpForm />
         </section>
 
         <section className="catalog-section" id="featured">
