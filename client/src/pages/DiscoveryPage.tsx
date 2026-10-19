@@ -8,6 +8,7 @@ import { SearchForm } from "../components/SearchForm.tsx";
 import "../styles/discoveryPage.css";
 import { Link } from "react-router";
 import type { User } from "../api/auth.ts";
+import { addAnimeToWatchlist } from "../api/watchlist.ts";
 
 type DiscoveryPageProps = {
   currentUser: User | null;
@@ -521,6 +522,8 @@ export function DiscoveryPage({
           anime={selectedAnime}
           onClose={() => setSelectedAnime(null)}
           modalRef={modalRef}
+          onAddToWatchlist={addAnimeToWatchlist}
+          isSignedIn={currentUser !== null}
         />
       )}
     </div>
