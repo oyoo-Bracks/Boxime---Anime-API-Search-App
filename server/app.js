@@ -1,19 +1,22 @@
 require("dotenv").config();
 const bcrypt = require("bcrypt");
-const { Pool } = require("pg");
-const pool = new Pool();
+const pool = require("./db/pool");
 const express = require("express");
 const session = require("express-session");
+const watchlistRouter = require("./routes/watchListRoutes");
 const app = express();
 const port = 3000;
 const cors = require("cors");
+
 app.use(
     cors({
         origin: "http://localhost:5173",
         credentials: true,
     }),
 );
+
 app.use(express.json());
+
 app.use(
     session({
         secret: process.env.SESSION_SECRET,
@@ -27,6 +30,8 @@ app.use(
         },
     }),
 );
+
+app.use("/api/watchlist", watchlistRouter);
 
 app.get("/", (request, response) => {
     response.send("Boxime API is running");
@@ -221,66 +226,6 @@ app.get("/api/auth/me", async (request, response) => {
     }
 });
 
-app.post("/api/watchlist", async (request, response) => {
-    const userId = request.session.userId;
-
-    if (!userId) {
-        return response.status(401).json({ message: "Not signed in." });
-    }
-
-    const animeId = request.body?.animeId;
-
-    if (!Number.isInteger(animeId) || animeId <= 0) {
-        return response.status(400).json({ message: "A valid anime ID is required." });
-    }
-
-    try {
-        const result = await pool.query(
-            `INSERT INTO user_anime (user_id, anime_id)
-             VALUES ($1, $2)
-             RETURNING id, anime_id, status, progress, added_at`,
-            [userId, animeId],
-        );
-
-        return response.status(201).json({ entry: result.rows[0] });
-    } catch (error) {
-        if (error?.code === "23505") {
-            return response.status(409).json({
-                message: "This anime is already in your list.",
-            });
-        }
-
-        console.error("Could not add anime to watchlist:", error);
-        return response.status(500).json({
-            message: "Could not add anime to your list.",
-        });
-    }
-});
-
-app.get("/api/watchlist", async (request, response) => {
-    const userId = request.session.userId;
-
-    if (!userId) {
-        return response.status(401).json({ message: "Not signed in." });
-    }
-
-    try {
-        const result = await pool.query(
-            `SELECT anime_id, status, progress, added_at
-             FROM user_anime
-             WHERE user_id = $1
-             ORDER BY added_at DESC`,
-            [userId],
-        );
-
-        return response.status(200).json({ entries: result.rows });
-    } catch (error) {
-        console.error("Could not retrieve watchlist:", error);
-        return response.status(500).json({
-            message: "Could not retrieve your watchlist.",
-        });
-    }
-});
 
 app.listen(port, () => {
     console.log(`Server listening at http://localhost:${port}`);
