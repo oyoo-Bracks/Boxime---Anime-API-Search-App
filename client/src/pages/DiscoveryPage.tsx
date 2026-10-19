@@ -350,7 +350,7 @@ export function DiscoveryPage({
           <a className="nav-active" href="#discover">
             Discover
           </a>
-          <a href="#featured">Explore</a>
+          <Link className="nav-watchlist" to="/watchlist">My List</Link>
           <a href="#about">About</a>
         </nav>
 
