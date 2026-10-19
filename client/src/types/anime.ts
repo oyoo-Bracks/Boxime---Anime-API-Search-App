@@ -10,6 +10,7 @@ export type AniListAnime = {
   };
   seasonYear: number | null;
   averageScore: number | null;
+  trending: number | null;
   genres: string[];
   description: string | null;
 };
@@ -23,7 +24,7 @@ export type AniListResponse = {
   }[];
 };
 
-export type AnimeSortOptions = "score" | "year" | "title";
+export type AnimeSortOptions = "score" | "year" | "title" | "trending";
 
 export type AniListPage = {
   pageInfo: {

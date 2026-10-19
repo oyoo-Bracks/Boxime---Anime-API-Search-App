@@ -15,6 +15,7 @@ const apiSortOptions: Record<AnimeSortOptions, string> = {
   score: "SCORE_DESC",
   year: "START_DATE_DESC",
   title: "TITLE_ROMAJI",
+  trending: "TRENDING_DESC",
 };
 
 const ANILIST_API_URL = "https://graphql.anilist.co";
@@ -44,6 +45,7 @@ export async function fetchAnimePage({
                 }
                 seasonYear
                 averageScore
+                trending
                 genres
                 description(asHtml: false)
               }
@@ -116,6 +118,7 @@ export async function fetchAnimeByIds(animeIdArray: number[]):Promise<AniListAni
           }
           seasonYear
           averageScore
+          trending
           genres
           description(asHtml: false)
         }

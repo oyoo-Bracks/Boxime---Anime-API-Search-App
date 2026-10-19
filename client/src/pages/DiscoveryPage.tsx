@@ -30,7 +30,7 @@ export function DiscoveryPage({
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
-  const [sortOption, setSortOption] = useState<AnimeSortOptions>("score");
+  const [sortOption, setSortOption] = useState<AnimeSortOptions>("trending");
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -42,6 +42,10 @@ export function DiscoveryPage({
     ? filteredAnime.toSorted((a, b) => {
         if (sortOption === "score") {
           return (b.averageScore ?? 0) - (a.averageScore ?? 0);
+        }
+
+        if (sortOption === "trending") {
+          return (b.trending ?? 0) - (a.trending ?? 0);
         }
 
         if (sortOption === "year") {

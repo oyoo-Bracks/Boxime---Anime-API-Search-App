@@ -15,6 +15,7 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
         onChange={(event) => onSortChange(event.target.value as AnimeSortOptions)}
       >
         <option value="score">Highest score</option>
+        <option value="trending">Trending</option>
         <option value="year">Newest first</option>
         <option value="title">Title (A–Z)</option>
       </select>

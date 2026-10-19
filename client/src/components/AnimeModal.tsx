@@ -96,6 +96,7 @@ export function AnimeModal({
         <div className="modal-details">
           {isSignedIn ? (
             <button
+            className="watchlist-add-button"
               type="button"
               onClick={handleAddToWatchlist}
               disabled={isAdding}
