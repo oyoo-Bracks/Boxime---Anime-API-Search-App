@@ -8,7 +8,7 @@ import { SearchForm } from "../components/SearchForm.tsx";
 import "../styles/discoveryPage.css";
 import { Link } from "react-router";
 import type { User } from "../api/auth.ts";
-import { addAnimeToWatchlist, getWatchList, type WatchlistEntry } from "../api/watchlist.ts";
+import { addAnimeToWatchlist } from "../api/watchlist.ts";
 
 type DiscoveryPageProps = {
   currentUser: User | null;
@@ -37,8 +37,6 @@ export function DiscoveryPage({
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
   const filteredAnime = anime;
-  const [watchlist, setWatchlist] = useState<WatchlistEntry[]>([]);
-  const [watchlistError, setWatchlistError] = useState<string | null>(null);
 
   const sortedAnime = submittedQuery
     ? filteredAnime.toSorted((a, b) => {
@@ -176,41 +174,6 @@ export function DiscoveryPage({
       }
     }
   }
-
-useEffect(() => {
-  let isActive = true;
-
-  if (!currentUser) {
-    setWatchlist([]);
-    setWatchlistError(null);
-    return () => {
-      isActive = false;
-    };
-  }
-
-  async function loadWatchlist() {
-    try {
-      const entries = await getWatchList();
-
-      if (isActive) {
-        setWatchlist(entries);
-        setWatchlistError(null);
-      }
-    } catch (error) {
-      if (isActive) {
-        setWatchlistError(
-          error instanceof Error ? error.message : "Could not load your watchlist.",
-        );
-      }
-    }
-  }
-
-  void loadWatchlist();
-
-  return () => {
-    isActive = false;
-  };
-}, [currentUser?.id]);
 
   useEffect(() => {
     // Search results are sorted locally. Only fetch from AniList when showing

@@ -1,6 +1,7 @@
 import { Route, Routes, useNavigate } from "react-router";
 import { AuthPage } from "./pages/AuthPage.tsx";
 import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
+import { WatchlistPage } from "./pages/WatchlistPage.tsx";
 import { useEffect, useState } from "react";
 import { getCurrentUser, type User, logOut } from "./api/auth.ts";
 
@@ -52,6 +53,15 @@ function App() {
             currentUser={currentUser}
             isCheckingSession={isCheckingSession}
             onLogout={handleLogout}
+          />
+        }
+      />
+      <Route
+        path="/watchlist"
+        element={
+          <WatchlistPage
+            currentUser={currentUser}
+            isCheckingSession={isCheckingSession}
           />
         }
       />
