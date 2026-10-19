@@ -298,6 +298,6 @@ export function WatchlistPage({
           }
         />
       )}
-    </main>
+     </main>
   );
 }
