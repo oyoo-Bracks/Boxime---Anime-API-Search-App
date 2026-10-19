@@ -2,15 +2,16 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import type { AniListAnime } from "../types/anime";
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 
 type AnimeModalProps = {
   anime: AniListAnime;
   onClose: () => void;
   modalRef: RefObject<HTMLDivElement | null>;
-  onAddToWatchlist: (animeId: number) => Promise<void>;
-  isSignedIn: boolean;
+  onAddToWatchlist?: (animeId: number) => Promise<void>;
+  isSignedIn?: boolean;
+  actions?: ReactNode;
 };
 
 export function AnimeModal({
@@ -19,6 +20,7 @@ export function AnimeModal({
   modalRef,
   onAddToWatchlist,
   isSignedIn,
+  actions,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
     useState<boolean>(false);
@@ -27,6 +29,10 @@ export function AnimeModal({
   const [watchlistMessage, setWatchlistMessage] = useState("");
 
   async function handleAddToWatchlist() {
+    if (!onAddToWatchlist) {
+      return;
+    }
+
     setIsAdding(true);
     setWatchlistMessage("");
 
@@ -94,21 +100,22 @@ export function AnimeModal({
         </div>
 
         <div className="modal-details">
-          {isSignedIn ? (
-            <button
-            className="watchlist-add-button"
-              type="button"
-              onClick={handleAddToWatchlist}
-              disabled={isAdding}
-            >
-              {isAdding ? "Adding..." : "Add to watchlist"}
-            </button>
-          ) : (
-            <p>
-              <Link to="/login">Sign in</Link> to add this anime to your
-              watchlist.
-            </p>
-          )}
+          {actions ??
+            (isSignedIn ? (
+              <button
+                className="watchlist-add-button"
+                type="button"
+                onClick={handleAddToWatchlist}
+                disabled={isAdding}
+              >
+                {isAdding ? "Adding..." : "Add to watchlist"}
+              </button>
+            ) : (
+              <p>
+                <Link to="/login">Sign in</Link> to add this anime to your
+                watchlist.
+              </p>
+            ))}
 
           {watchlistMessage && <p role="status">{watchlistMessage}</p>}
           <h2 id="modal-title">{anime.title.english ?? anime.title.romaji}</h2>

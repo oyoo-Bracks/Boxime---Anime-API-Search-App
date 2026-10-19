@@ -39,6 +39,9 @@ export async function fetchAnimePage({
                   romaji
                   english
                 }
+
+                episodes
+
                 coverImage {
                   large
                   extraLarge
@@ -112,6 +115,9 @@ export async function fetchAnimeByIds(animeIdArray: number[]):Promise<AniListAni
             romaji
             english
           }
+
+          episodes
+          
           coverImage {
             large
             extraLarge

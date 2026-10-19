@@ -13,6 +13,7 @@ export type AniListAnime = {
   trending: number | null;
   genres: string[];
   description: string | null;
+  episodes: number | null;
 };
 
 export type AniListResponse = {

@@ -37,6 +37,7 @@ export function DiscoveryPage({
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
   const filteredAnime = anime;
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const sortedAnime = submittedQuery
     ? filteredAnime.toSorted((a, b) => {
@@ -354,7 +355,9 @@ export function DiscoveryPage({
           <a className="nav-active" href="#discover">
             Discover
           </a>
-          <Link className="nav-watchlist" to="/watchlist">My List</Link>
+          <Link className="nav-watchlist" to="/watchlist">
+            My List
+          </Link>
           <a href="#about">About</a>
         </nav>
 
@@ -442,14 +445,39 @@ export function DiscoveryPage({
               {filteredAnime.length === 1 ? "title" : "titles"}
             </span>
           </div>
-          <SortControl
-            sortOption={sortOption}
-            onSortChange={handleSortOptionChange}
-          />
+          <div className="catalog-controls">
+            <SortControl
+              sortOption={sortOption}
+              onSortChange={handleSortOptionChange}
+            />
+
+            <div
+              className="view-toggle"
+              role="group"
+              aria-label="Anime display mode"
+            >
+              <button
+                type="button"
+                aria-pressed={viewMode === "grid"}
+                onClick={() => setViewMode("grid")}
+              >
+                Grid
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === "list"}
+                onClick={() => setViewMode("list")}
+              >
+                List
+              </button>
+            </div>
+          </div>
 
           {filteredAnime.length > 0 ? (
             <>
-              <div className="anime-grid">
+              <div
+                className={`anime-grid ${viewMode === "list" ? "anime-grid--list" : ""}`}
+              >
                 {sortedAnime.map((item) => (
                   <AnimeCard
                     key={item.id}
