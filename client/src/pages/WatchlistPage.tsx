@@ -4,6 +4,7 @@ import { fetchAnimeByIds } from "../api/anilist.ts";
 import type { User } from "../api/auth.ts";
 import { getWatchList, type WatchlistEntry } from "../api/watchlist.ts";
 import type { AniListAnime } from "../types/anime.ts";
+import "../styles/watchListPage.css";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -64,7 +65,7 @@ export function WatchlistPage({
   );
 
   return (
-    <main>
+    <main className="watchlist-page">
       <h1>My Watchlist</h1>
 
       {isCheckingSession ? (
