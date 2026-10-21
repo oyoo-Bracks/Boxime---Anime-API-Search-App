@@ -13,13 +13,14 @@ import {
   getWatchList,
   type WatchlistEntry,
 } from "../api/watchlist.ts";
-import { mockAnime } from "../data/mockAnime.ts";
+import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
+import { mockNotes } from "../data/mockNotes.ts";
 
 // Set to false to use the live AniList API instead of the local sample data.
 const USE_MOCK_DATA = true;
 
 type WatchlistPreviewItem = {
-  entry: WatchlistEntry;
+  entry: WatchlistEntry & { updated_at?: string };
   anime: AniListAnime;
 };
 
@@ -86,6 +87,24 @@ export function DiscoveryPage({
 
   useEffect(() => {
     const userId = signedInUserId ?? null;
+
+    if (USE_MOCK_DATA) {
+      const animeById = new Map(mockAnime.map((item) => [item.id, item]));
+      const previewItems = mockWatchlistEntries
+        .toSorted(
+          (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
+        )
+        .flatMap((entry) => {
+          const animeItem = animeById.get(entry.anime_id);
+          return animeItem ? [{ entry, anime: animeItem }] : [];
+        });
+
+      setWatchlistPreview(previewItems);
+      setWatchlistPreviewUserId(userId);
+      setWatchlistPreviewError(null);
+      setWatchlistPreviewLoading(false);
+      return;
+    }
 
     if (userId === null) {
       return;
@@ -447,9 +466,9 @@ export function DiscoveryPage({
   }
 
   const heroLeftAnime = sortedAnime[4];
-  const heroRightAnime = sortedAnime[8];
-  const moreToExplore = sortedAnime.slice(0, 3);
+  const heroRightAnime = watchlistPreview[0]?.anime;
   const isWatchlistPreviewLoading =
+    !USE_MOCK_DATA &&
     Boolean(signedInUserId) &&
     (watchlistPreviewLoading || watchlistPreviewUserId !== signedInUserId);
 
@@ -464,24 +483,39 @@ export function DiscoveryPage({
         </a>
 
         <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-active" href="#discover">
-            Discover
-          </a>
           <Link className="nav-watchlist" to="/watchlist">
             My List
           </Link>
+          <details className="account-menu">
+            <summary>My Account</summary>
+            <div className="account-menu-panel">
+              {isCheckingSession ? (
+                <span>Checking your account...</span>
+              ) : currentUser ? (
+                <>
+                  <span>{currentUser.displayName}</span>
+                  <span>{currentUser.email}</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign in to view your account.</span>
+                  <Link to="/signup">Create account</Link>
+                </>
+              )}
+            </div>
+          </details>
           <a href="#about">About</a>
         </nav>
 
         {isCheckingSession ? (
-          <span className="sign-in">Checking session…</span>
+          <span className="sign-in">Checking your account...</span>
         ) : currentUser ? (
           <>
             <span className="sign-in">Hi, {currentUser.displayName}</span>
             <button
               type="button"
               className="sign-in logout-button"
-              onClick={onLogout}
+              onClick={() => void onLogout?.()}
             >
               Log out
             </button>
@@ -577,37 +611,24 @@ export function DiscoveryPage({
         )}
 
         <aside
-          className="discovery-side-panel recommendations-panel"
-          aria-labelledby="recommendations-title"
+          className="discovery-side-panel notes-panel"
+          aria-labelledby="notes-title"
         >
-          <p className="section-kicker">MORE TO EXPLORE</p>
-          <h2 id="recommendations-title">Recommendations</h2>
+          <p className="section-kicker">A PLACE TO REMEMBER</p>
+          <h2 id="notes-title">My Notes</h2>
           <p className="side-panel-note">
-            A few picks from the anime currently loaded.
+            Sample notes for planning what to watch and remember.
           </p>
-          {moreToExplore.length > 0 ? (
-            <ul className="side-anime-list">
-              {moreToExplore.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={(event) =>
-                      handleAnimeSelect(item, event.currentTarget)
-                    }
-                  >
-                    <span>{item.title.english ?? item.title.romaji}</span>
-                    <span className="side-anime-meta">
-                      {item.averageScore !== null
-                        ? `★ ${(item.averageScore / 10).toFixed(1)}`
-                        : "No score"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="side-panel-note">Anime picks will appear here.</p>
-          )}
+          <ul className="side-notes-list">
+            {mockNotes.map((note) => (
+              <li key={note.id}>
+                <p>{note.text}</p>
+                {note.animeTitle && (
+                  <span className="side-anime-meta">{note.animeTitle}</span>
+                )}
+              </li>
+            ))}
+          </ul>
         </aside>
 
         <section className="catalog-section" id="featured">
@@ -718,7 +739,24 @@ export function DiscoveryPage({
             </Link>
           </div>
 
-          {isCheckingSession ? (
+          {USE_MOCK_DATA ? (
+            <>
+              <p className="side-panel-note">
+                Sample entries, ordered by most recently updated.
+              </p>
+              <ul className="side-watchlist-list">
+                {watchlistPreview.slice(0, 10).map(({ entry, anime: item }) => (
+                  <li key={entry.anime_id}>
+                    <span>{item.title.english ?? item.title.romaji}</span>
+                    <span className="side-anime-meta">
+                      {entry.status} · {entry.progress}
+                      {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : isCheckingSession ? (
             <p className="side-panel-note">Checking your account...</p>
           ) : !currentUser ? (
             <p className="side-panel-note">
@@ -730,7 +768,7 @@ export function DiscoveryPage({
             <p className="error-message">{watchlistPreviewError}</p>
           ) : watchlistPreview.length > 0 ? (
             <ul className="side-watchlist-list">
-              {watchlistPreview.slice(0, 5).map(({ entry, anime: item }) => (
+              {watchlistPreview.slice(0, 10).map(({ entry, anime: item }) => (
                 <li key={entry.anime_id}>
                   <span>{item.title.english ?? item.title.romaji}</span>
                   <span className="side-anime-meta">
@@ -779,6 +817,11 @@ export function DiscoveryPage({
           modalRef={modalRef}
           onAddToWatchlist={handleAddToWatchlist}
           isSignedIn={currentUser !== null}
+          actions={
+            USE_MOCK_DATA ? (
+              <p className="side-panel-note">Demo watchlist data is read-only.</p>
+            ) : undefined
+          }
         />
       )}
     </div>
