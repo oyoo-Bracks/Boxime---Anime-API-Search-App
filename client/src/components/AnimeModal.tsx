@@ -1,19 +1,52 @@
-import type { RefObject } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import type { AniListAnime } from "../types/anime";
-import { useState } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
+import { Link } from "react-router";
 
 type AnimeModalProps = {
   anime: AniListAnime;
   onClose: () => void;
   modalRef: RefObject<HTMLDivElement | null>;
+  onAddToWatchlist?: (animeId: number) => Promise<void>;
+  isSignedIn?: boolean;
+  actions?: ReactNode;
 };
 
-export function AnimeModal({ anime, onClose, modalRef }: AnimeModalProps) {
+export function AnimeModal({
+  anime,
+  onClose,
+  modalRef,
+  onAddToWatchlist,
+  isSignedIn,
+  actions,
+}: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
     useState<boolean>(false);
+
+  const [isAdding, setIsAdding] = useState(false);
+  const [watchlistMessage, setWatchlistMessage] = useState("");
+
+  async function handleAddToWatchlist() {
+    if (!onAddToWatchlist) {
+      return;
+    }
+
+    setIsAdding(true);
+    setWatchlistMessage("");
+
+    try {
+      await onAddToWatchlist(anime.id);
+      setWatchlistMessage("Added to your watchlist.");
+    } catch (error) {
+      setWatchlistMessage(
+        error instanceof Error ? error.message : "Could not add this anime.",
+      );
+    } finally {
+      setIsAdding(false);
+    }
+  }
 
   return (
     <div className="anime-modal-overlay" onClick={onClose}>
@@ -37,10 +70,7 @@ export function AnimeModal({ anime, onClose, modalRef }: AnimeModalProps) {
 
         <div className="anime-modal-poster">
           {modalPosterFailedToLoad ? (
-            <div
-              className="modal-poster-fallback"
-              aria-hidden="true"
-            >
+            <div className="modal-poster-fallback" aria-hidden="true">
               <span>BOXIME</span>
               <span>No poster available</span>
             </div>
@@ -70,6 +100,24 @@ export function AnimeModal({ anime, onClose, modalRef }: AnimeModalProps) {
         </div>
 
         <div className="modal-details">
+          {actions ??
+            (isSignedIn ? (
+              <button
+                className="watchlist-add-button"
+                type="button"
+                onClick={handleAddToWatchlist}
+                disabled={isAdding}
+              >
+                {isAdding ? "Adding..." : "Add to watchlist"}
+              </button>
+            ) : (
+              <p>
+                <Link to="/login">Sign in</Link> to add this anime to your
+                watchlist.
+              </p>
+            ))}
+
+          {watchlistMessage && <p role="status">{watchlistMessage}</p>}
           <h2 id="modal-title">{anime.title.english ?? anime.title.romaji}</h2>
 
           <p>

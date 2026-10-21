@@ -7,6 +7,13 @@
   margin: 0 auto;
 }
 
+.logout-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .site-header {
   min-height: 82px;
   display: flex;
@@ -72,7 +79,34 @@
   white-space: nowrap;
 }
 
+.watchlist-add-button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #17151e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
 
+.watchlist-add-button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.watchlist-add-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.watchlist-add-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .back-to-top {
   position: fixed;
   right: 24px;
@@ -114,7 +148,6 @@
     height: 44px;
   }
 }
-
 
 .hero {
   min-height: 410px;
@@ -360,6 +393,50 @@
   margin-bottom: 24px;
 }
 
+.catalog-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.catalog-controls .sort-control {
+  margin-bottom: 0;
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.view-toggle button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.view-toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #17151e;
+}
+
+.view-toggle button:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
 .sort-control label {
   color: #c4b5fd;
   font-size: 0.9rem;
@@ -458,6 +535,31 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+}
+
+.anime-grid.anime-grid--list {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.anime-grid--list .anime-card {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 140px;
+}
+
+.anime-grid--list .anime-poster {
+  height: 100%;
+  min-height: 140px;
+  aspect-ratio: auto;
+}
+
+.anime-grid--list .anime-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 18px;
 }
 
 .anime-card {
@@ -737,8 +839,26 @@
     padding-top: 35px;
   }
 
+  .catalog-controls {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
   .anime-grid {
     gap: 12px;
+  }
+
+  .anime-grid--list .anime-card {
+    grid-template-columns: 84px minmax(0, 1fr);
+    min-height: 120px;
+  }
+
+  .anime-grid--list .anime-poster {
+    min-height: 120px;
+  }
+
+  .anime-grid--list .anime-details {
+    padding: 12px;
   }
 
   .anime-details {

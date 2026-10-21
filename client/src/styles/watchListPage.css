@@ -1,0 +1,130 @@
+.watchlist-page {
+  width: min(1160px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.watchlist-page > h1 {
+  margin: 0 0 24px;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.watchlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.watchlist > li {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.watchlist-entry {
+  min-height: 180px;
+}
+
+.watchlist-entry-open {
+  display: flex;
+  width: 100%;
+  min-height: 180px;
+  gap: 16px;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.watchlist-entry-open:hover {
+  background: rgb(255 255 255 / 4%);
+}
+
+.watchlist-entry-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.watchlist-poster {
+  width: 112px;
+  flex-shrink: 0;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--border);
+}
+
+.watchlist-entry-summary {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.watchlist-entry-title {
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.watchlist-modal-status {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 20px;
+  color: #c4b5fd;
+}
+
+.watchlist-modal-status select {
+  width: fit-content;
+  min-width: 160px;
+  padding: 8px 10px;
+  border: 1px solid #514667;
+  border-radius: 8px;
+  background: #252130;
+  color: #f3efff;
+}
+
+.watchlist-modal-progress {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #393348;
+  border-radius: 10px;
+}
+
+.watchlist-episode-list {
+  display: grid;
+  gap: 6px;
+  max-height: 180px;
+  margin-top: 10px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.watchlist-episode-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.watchlist-modal-progress .watchlist-episode-list {
+  max-height: 160px;
+}
+
+.watchlist-page .error {
+  color: #ff9b9b;
+}
+
+@media (max-width: 600px) {
+  .watchlist-page {
+    width: min(100% - 32px, 420px);
+    padding-top: 32px;
+  }
+}

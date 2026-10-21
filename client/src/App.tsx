@@ -1,502 +1,76 @@
-import { useState, useRef, useEffect } from "react";
-import "./App.css";
-import type { AniListAnime, AnimeSortOptions } from "./types/anime.ts";
-import { fetchAnimePage } from "./api/anilist.ts";
-import { AnimeModal } from "./components/AnimeModal.tsx";
-import { AnimeCard } from "./components/AnimeCard.tsx";
-import { SortControl } from "./components/SortControl.tsx";
-import { SearchForm } from "./components/SearchForm.tsx";
+import { Route, Routes, useNavigate } from "react-router";
+import { AuthPage } from "./pages/AuthPage.tsx";
+import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
+import { WatchlistPage } from "./pages/WatchlistPage.tsx";
+import { useEffect, useState } from "react";
+import { getCurrentUser, type User, logOut } from "./api/auth.ts";
+
 
 function App() {
-  const [query, setQuery] = useState("");
-  const [submittedQuery, setSubmittedQuery] = useState("");
-  const [displayedQuery, setDisplayedQuery] = useState("");
-  const [anime, setAnime] = useState<AniListAnime[]>([]);
-  const [selectedAnime, setSelectedAnime] = useState<AniListAnime | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasNextPage, setHasNextPage] = useState(true);
-  const [sortOption, setSortOption] = useState<AnimeSortOptions>("score");
-  const lastFocusedCard = useRef<HTMLElement | null>(null);
-  const modalRef = useRef<HTMLDivElement | null>(null);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-  const lastRequestId = useRef(0);
-  const [loadingMessage, setLoadingMessage] = useState("");
-  const filteredAnime = anime;
-
-  const sortedAnime = submittedQuery
-    ? filteredAnime.toSorted((a, b) => {
-        if (sortOption === "score") {
-          return (b.averageScore ?? 0) - (a.averageScore ?? 0);
-        }
-
-        if (sortOption === "year") {
-          return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
-        }
-
-        if (sortOption === "title") {
-          const titleA = a.title.english ?? a.title.romaji;
-          const titleB = b.title.english ?? b.title.romaji;
-
-          return titleA.localeCompare(titleB);
-        }
-
-        return 0;
-      })
-    : anime;
-
-  async function getAnime(
-    searchTerm = submittedQuery,
-    requestSort: AnimeSortOptions = sortOption,
-    appendUnique = false,
-  ) {
-    const requestId = ++lastRequestId.current;
-    console.log("fetching specific anime for search term:", searchTerm);
-    setIsLoading(true);
-    setLoadingMessage(`Searching for "${searchTerm}"...`);
-    setError(null);
-    setCurrentPage(1);
-    try {
-      const resultPage = await fetchAnimePage({
-        searchTerm,
-        currentPage: 1,
-        sort: requestSort,
-      });
-      if (requestId !== lastRequestId.current) {
-        console.log("ignoring stale response for search term:", searchTerm);
-        return;
-      }
-      const animeResults = resultPage.media;
-
-      if (appendUnique) {
-        setAnime((previousAnime) => {
-          const knownIds = new Set(previousAnime.map((item) => item.id));
-          const newAnime = animeResults.filter((item) => {
-            if (knownIds.has(item.id)) {
-              return false;
-            }
-
-            knownIds.add(item.id);
-            return true;
-          });
-
-          return [...previousAnime, ...newAnime];
-        });
-      } else {
-        setAnime(animeResults);
-      }
-
-      setCurrentPage(resultPage.pageInfo.currentPage);
-      setHasNextPage(resultPage.pageInfo.hasNextPage);
-      setDisplayedQuery(searchTerm);
-    } catch (error) {
-      if (requestId === lastRequestId.current) {
-        console.error(`Failed to search AniList for "${searchTerm}":`, error);
-        setError("Failed to fetch anime data. Please try again later.");
-      }
-    } finally {
-      if (requestId === lastRequestId.current) {
-        setIsLoading(false);
-      }
-    }
-  }
-
-  async function loadMoreAnime() {
-    if (!hasNextPage || isLoading) {
-      return;
-    }
-    const requestId = ++lastRequestId.current;
-
-    console.log(
-      "loading more anime for search term:",
-      submittedQuery,
-      "Sort option:",
-      sortOption,
-    );
-
-    setIsLoading(true);
-    setLoadingMessage(`Loading more anime for "${submittedQuery}"...`);
-    setError(null);
-
-    try {
-      const resultPage = await fetchAnimePage({
-        searchTerm: submittedQuery || null,
-        currentPage: currentPage + 1,
-        sort: sortOption,
-      });
-
-      if (requestId !== lastRequestId.current) {
-        console.log("ignoring stale response for load more anime");
-        return;
-      }
-      const animeResults = resultPage.media;
-
-      setAnime((previousAnime) => {
-        const knownIds = new Set(previousAnime.map((item) => item.id));
-        const newAnime = animeResults.filter((item) => {
-          if (knownIds.has(item.id)) {
-            return false;
-          }
-
-          knownIds.add(item.id);
-          return true;
-        });
-
-        return [...previousAnime, ...newAnime];
-      });
-      setCurrentPage(resultPage.pageInfo.currentPage);
-      setHasNextPage(resultPage.pageInfo.hasNextPage);
-    } catch (error) {
-      if (requestId === lastRequestId.current) {
-        console.error(
-          `Failed to load more AniList results for "${submittedQuery}":`,
-          error,
-        );
-        setError("Failed to load more anime. Please try again.");
-      }
-    } finally {
-      if (requestId === lastRequestId.current) {
-        setIsLoading(false);
-      }
-    }
-  }
-
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const navigate = useNavigate();
   useEffect(() => {
-    // Search results are sorted locally. Only fetch from AniList when showing
-    // the unfiltered catalog (initial load, sort change, or cleared search).
-    if (submittedQuery) {
-      return;
-    }
-
-    const requestId = ++lastRequestId.current;
-
-    async function fetchInitialAnime() {
-      setIsLoading(true);
-      setLoadingMessage("Loading anime catalog...");
-      setError(null);
-
+    async function checkCurrentUser() {
       try {
-        const resultPage = await fetchAnimePage({
-          searchTerm: null,
-          currentPage: 1,
-          sort: sortOption,
-        });
-
-        if (requestId !== lastRequestId.current) {
-          console.log("ignoring stale response for initial anime fetch");
-          return;
-        }
-
-        setAnime(resultPage.media);
-        setCurrentPage(resultPage.pageInfo.currentPage);
-        setHasNextPage(resultPage.pageInfo.hasNextPage);
-        setDisplayedQuery("");
+        const user = await getCurrentUser();
+        setCurrentUser(user);
       } catch (error) {
-        if (requestId === lastRequestId.current) {
-          console.error(
-            `Failed to load the AniList catalog sorted by "${sortOption}":`,
-            error,
-          );
-          setError("Failed to load anime. Please try again later.");
-        }
+        console.error("Session check failed:", error);
       } finally {
-        if (requestId === lastRequestId.current) {
-          setIsLoading(false);
-        }
+        setIsCheckingSession(false);
       }
     }
 
-    fetchInitialAnime();
-  }, [sortOption, submittedQuery]);
-
-  useEffect(() => {
-    if (selectedAnime === null) {
-      lastFocusedCard.current?.focus();
-    }
-  }, [selectedAnime]);
-
-  useEffect(() => {
-    if (!selectedAnime) {
-      return;
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setSelectedAnime(null);
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const modal = modalRef.current;
-
-      if (!modal) {
-        return;
-      }
-
-      const focusableElements = modal.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      if (focusableElements.length === 1) {
-        event.preventDefault();
-        focusableElements[0].focus();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedAnime]);
-
-  useEffect(() => {
-    function handleScroll() {
-      setShowBackToTop(window.scrollY > 400);
-    }
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    checkCurrentUser();
   }, []);
 
-  useEffect(() => {
-    if (!selectedAnime) {
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selectedAnime]);
-
-  function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
-    lastFocusedCard.current = cardElement;
-    setSelectedAnime(anime);
-  }
-
-  function handleSortOptionChange(option: AnimeSortOptions) {
-    setSortOption(option);
-    if (submittedQuery) {
-      getAnime(submittedQuery, option, true);
+  async function handleLoginSuccess() {
+    try {
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+      navigate("/");
+    } catch (error) {
+      console.error("Could not load account after login:", error);
     }
   }
 
-  function handleFormSubmit(searchTerm: string) {
-    setSubmittedQuery(searchTerm);
-    setDisplayedQuery(searchTerm);
-    getAnime(searchTerm);
+  async function handleLogout() {
+  try {
+    await logOut();
+    setCurrentUser(null);
+  } catch (error) {
+    console.error("Could not log out:", error);
   }
-
-  function handleFormClear() {
-    setQuery("");
-    setSubmittedQuery("");
-    setDisplayedQuery("");
-  }
-
-  function handleQueryChange(newQuery: string) {
-    setQuery(newQuery);
-  }
+}
 
   return (
-    <div className="app">
-      <header className="site-header">
-        <a className="brand" href="#" aria-label="Boxime Home">
-          <span className="brand-mark">B</span>
-          <span>
-            Box<span className="brand-light">ime</span>
-          </span>
-        </a>
-
-        <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-active" href="#discover">
-            Discover
-          </a>
-          <a href="#featured">Explore</a>
-          <a href="#about">About</a>
-        </nav>
-
-        <a className="sign-in" href="#about">
-          Your journey starts here ↗
-        </a>
-      </header>
-
-      <main>
-        <section className="hero" id="discover">
-          <div className="hero-content">
-            <p className="eyebrow">
-              <span className="status-dot" />
-              YOUR NEXT FAVORITE STORY AWAITS
-            </p>
-
-            <h1>
-              Find your next
-              <br />
-              <span>world to fall into.</span>
-            </h1>
-
-            <p className="hero-description">
-              Discover anime, explore new worlds, and start keeping track of the
-              stories that stay with you.
-            </p>
-
-            <SearchForm
-              query={query}
-              isLoading={isLoading}
-              onFormSubmit={handleFormSubmit}
-              onFormClear={handleFormClear}
-              onQueryChange={handleQueryChange}
-            />
-
-            {error && <p className="error-message">{error}</p>}
-
-            {isLoading && (
-              <p className="loading-message">
-                {loadingMessage || "Loading anime..."}
-              </p>
-            )}
-
-            <p className="search-hint">
-              Start with a title you love. There’s always another story.
-            </p>
-          </div>
-
-          <div className="hero-decoration" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="orbit-center">✳</div>
-            <span className="orbit-label label-top">DISCOVER</span>
-            <span className="orbit-label label-bottom">YOUR NEXT CHAPTER</span>
-          </div>
-        </section>
-
-        <section className="catalog-section" id="featured">
-          <div className="section-heading">
-            <div>
-              <p className="section-kicker">A FEW PLACES TO BEGIN</p>
-              <h2>
-                {displayedQuery
-                  ? `Search results for "${displayedQuery}"`
-                  : "Stories worth discovering"}
-              </h2>
-            </div>
-            <span className="result-count">
-              {filteredAnime.length}{" "}
-              {filteredAnime.length === 1 ? "title" : "titles"}
-            </span>
-          </div>
-          <SortControl
-            sortOption={sortOption}
-            onSortChange={handleSortOptionChange}
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <DiscoveryPage
+            currentUser={currentUser}
+            isCheckingSession={isCheckingSession}
+            onLogout={handleLogout}
           />
-
-          {filteredAnime.length > 0 ? (
-            <>
-              <div className="anime-grid">
-                {sortedAnime.map((item) => (
-                  <AnimeCard
-                    key={item.id}
-                    anime={item}
-                    onSelect={handleAnimeSelect}
-                  />
-                ))}
-              </div>
-
-              {hasNextPage && (
-                <button
-                  type="button"
-                  className="load-more-button"
-                  onClick={loadMoreAnime}
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Loading..." : "Load more anime"}
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="empty-state">
-              <span className="empty-symbol">⌕</span>
-              <h3>
-                {displayedQuery ? "No titles found" : "No anime to display"}
-              </h3>
-              <p>
-                {displayedQuery
-                  ? `We couldn't find any anime for "${displayedQuery}". Try another title.`
-                  : "Search for an anime title to get started."}
-              </p>
-              <button
-                className="reset-button"
-                onClick={() => {
-                  setQuery("");
-                  setSubmittedQuery("");
-                  setDisplayedQuery("");
-                }}
-                type="button"
-              >
-                Show all titles
-              </button>
-            </div>
-          )}
-        </section>
-
-        {showBackToTop && (
-          <button
-            className="back-to-top"
-            onClick={() => {
-              window.scrollTo({
-                top: 0,
-                behavior: "smooth",
-              });
-            }}
-            aria-label="Back to top"
-          >
-            ↑
-          </button>
-        )}
-
-        <section className="about-section" id="about">
-          <span className="about-symbol">✳</span>
-          <p>A home for the stories you watch, love, and remember.</p>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <span>BOXIME</span>
-        <span>Made for the stories that stay with you.</span>
-      </footer>
-      {selectedAnime && (
-        <AnimeModal
-          anime={selectedAnime}
-          onClose={() => setSelectedAnime(null)}
-          modalRef={modalRef}
-        />
-      )}
-    </div>
+        }
+      />
+      <Route
+        path="/watchlist"
+        element={
+          <WatchlistPage
+            currentUser={currentUser}
+            isCheckingSession={isCheckingSession}
+          />
+        }
+      />
+      <Route
+        path="/login"
+        element={<AuthPage mode="login" onLoginSuccess={handleLoginSuccess} />}
+      />
+      <Route path="/signup" element={<AuthPage mode="signup" />} />
+    </Routes>
   );
 }
 
