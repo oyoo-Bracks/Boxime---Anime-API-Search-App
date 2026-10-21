@@ -13,6 +13,10 @@ import {
   getWatchList,
   type WatchlistEntry,
 } from "../api/watchlist.ts";
+import { mockAnime } from "../data/mockAnime.ts";
+
+// Set to false to use the live AniList API instead of the local sample data.
+const USE_MOCK_DATA = true;
 
 type WatchlistPreviewItem = {
   entry: WatchlistEntry;
@@ -53,7 +57,7 @@ export function DiscoveryPage({
   const filteredAnime = anime;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const sortedAnime = submittedQuery
+  const sortedAnime = (submittedQuery || USE_MOCK_DATA
     ? filteredAnime.toSorted((a, b) => {
         if (sortOption === "score") {
           return (b.averageScore ?? 0) - (a.averageScore ?? 0);
@@ -76,7 +80,7 @@ export function DiscoveryPage({
 
         return 0;
       })
-    : anime;
+    : anime);
 
   const signedInUserId = currentUser?.id;
 
@@ -137,6 +141,24 @@ export function DiscoveryPage({
     appendUnique = false,
   ) {
     const requestId = ++lastRequestId.current;
+
+    if (USE_MOCK_DATA) {
+      const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
+      const mockResults = mockAnime.filter((item) => {
+        const title = `${item.title.english ?? ""} ${item.title.romaji}`;
+        return title.toLocaleLowerCase().includes(normalizedSearchTerm);
+      });
+
+      setAnime(mockResults);
+      setCurrentPage(1);
+      setHasNextPage(false);
+      setDisplayedQuery(searchTerm);
+      setError(null);
+      setIsLoading(false);
+      setLoadingMessage("");
+      return;
+    }
+
     console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
     setLoadingMessage(`Searching for "${searchTerm}"...`);
@@ -255,6 +277,17 @@ export function DiscoveryPage({
     }
 
     const requestId = ++lastRequestId.current;
+
+    if (USE_MOCK_DATA) {
+      setAnime(mockAnime);
+      setCurrentPage(1);
+      setHasNextPage(false);
+      setDisplayedQuery("");
+      setError(null);
+      setIsLoading(false);
+      setLoadingMessage("");
+      return;
+    }
 
     async function fetchInitialAnime() {
       setIsLoading(true);

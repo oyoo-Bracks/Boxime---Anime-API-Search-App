@@ -26,7 +26,7 @@ export function AnimeCard({ anime, onSelect }: AnimeCardProps) {
       aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
     >
       <div className="anime-poster">
-        {posterFailedToLoadState ? (
+        {posterFailedToLoadState || !anime.coverImage.large ? (
           <div className="card-poster-fallback" aria-hidden="true">
             <span>BOXIME</span>
             <span>No poster available</span>

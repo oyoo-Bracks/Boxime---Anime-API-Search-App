@@ -69,7 +69,8 @@ export function AnimeModal({
         </button>
 
         <div className="anime-modal-poster">
-          {modalPosterFailedToLoad ? (
+          {modalPosterFailedToLoad ||
+          (!anime.coverImage.extraLarge && !anime.coverImage.large) ? (
             <div className="modal-poster-fallback" aria-hidden="true">
               <span>BOXIME</span>
               <span>No poster available</span>
