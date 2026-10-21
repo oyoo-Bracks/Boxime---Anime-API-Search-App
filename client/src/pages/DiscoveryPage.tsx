@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import type { AniListAnime, AnimeSortOptions } from "../types/anime.ts";
-import { fetchAnimePage } from "../api/anilist.ts";
+import { fetchAnimeByIds, fetchAnimePage } from "../api/anilist.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
 import { AnimeCard } from "../components/AnimeCard.tsx";
 import { SortControl } from "../components/SortControl.tsx";
@@ -8,7 +8,16 @@ import { SearchForm } from "../components/SearchForm.tsx";
 import "../styles/discoveryPage.css";
 import { Link } from "react-router";
 import type { User } from "../api/auth.ts";
-import { addAnimeToWatchlist } from "../api/watchlist.ts";
+import {
+  addAnimeToWatchlist,
+  getWatchList,
+  type WatchlistEntry,
+} from "../api/watchlist.ts";
+
+type WatchlistPreviewItem = {
+  entry: WatchlistEntry;
+  anime: AniListAnime;
+};
 
 type DiscoveryPageProps = {
   currentUser: User | null;
@@ -36,6 +45,11 @@ export function DiscoveryPage({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
+  const [watchlistPreview, setWatchlistPreview] = useState<WatchlistPreviewItem[]>([]);
+  const [watchlistPreviewLoading, setWatchlistPreviewLoading] = useState(false);
+  const [watchlistPreviewError, setWatchlistPreviewError] = useState<string | null>(null);
+  const [watchlistPreviewUserId, setWatchlistPreviewUserId] = useState<number | null>(null);
+  const [watchlistRefreshKey, setWatchlistRefreshKey] = useState(0);
   const filteredAnime = anime;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -63,6 +77,59 @@ export function DiscoveryPage({
         return 0;
       })
     : anime;
+
+  const signedInUserId = currentUser?.id;
+
+  useEffect(() => {
+    const userId = signedInUserId ?? null;
+
+    if (userId === null) {
+      return;
+    }
+
+    let isActive = true;
+
+    async function loadWatchlistPreview() {
+      setWatchlistPreviewLoading(true);
+      setWatchlistPreviewError(null);
+
+      try {
+        const entries = await getWatchList();
+        const animeDetails = await fetchAnimeByIds(
+          entries.map((entry) => entry.anime_id),
+        );
+        const animeById = new Map(animeDetails.map((item) => [item.id, item]));
+        const previewItems = entries.flatMap((entry) => {
+          const animeItem = animeById.get(entry.anime_id);
+          return animeItem ? [{ entry, anime: animeItem }] : [];
+        });
+
+        if (isActive) {
+          setWatchlistPreview(previewItems);
+          setWatchlistPreviewUserId(userId);
+        }
+      } catch (error) {
+        if (isActive) {
+          setWatchlistPreviewError(
+            error instanceof Error
+              ? error.message
+              : "Could not load your watchlist.",
+          );
+          setWatchlistPreviewUserId(userId);
+        }
+      } finally {
+        if (isActive) {
+          setWatchlistPreviewLoading(false);
+        }
+      }
+    }
+
+    void loadWatchlistPreview();
+
+    return () => {
+      isActive = false;
+    };
+  }, [signedInUserId, watchlistRefreshKey]);
 
   async function getAnime(
     searchTerm = submittedQuery,
@@ -341,6 +408,18 @@ export function DiscoveryPage({
     setQuery(newQuery);
   }
 
+  async function handleAddToWatchlist(animeId: number) {
+    await addAnimeToWatchlist(animeId);
+    setWatchlistRefreshKey((currentKey) => currentKey + 1);
+  }
+
+  const heroLeftAnime = sortedAnime[4];
+  const heroRightAnime = sortedAnime[8];
+  const moreToExplore = sortedAnime.slice(0, 3);
+  const isWatchlistPreviewLoading =
+    Boolean(signedInUserId) &&
+    (watchlistPreviewLoading || watchlistPreviewUserId !== signedInUserId);
+
   return (
     <div className="app">
       <header className="site-header">
@@ -381,7 +460,7 @@ export function DiscoveryPage({
         )}
       </header>
 
-      <main>
+      <main className="discovery-layout">
         <section className="hero" id="discover">
           <div className="hero-content">
             <p className="eyebrow">
@@ -429,6 +508,74 @@ export function DiscoveryPage({
             <span className="orbit-label label-bottom">YOUR NEXT CHAPTER</span>
           </div>
         </section>
+
+        {heroLeftAnime ? (
+          <figure className="hero-art hero-art-left">
+            <img
+              src={heroLeftAnime.coverImage.extraLarge || heroLeftAnime.coverImage.large}
+              alt=""
+            />
+            <figcaption>
+              {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
+            </figcaption>
+          </figure>
+        ) : (
+          <div
+            className="hero-art hero-art-left hero-art-empty"
+            aria-hidden="true"
+          />
+        )}
+
+        {heroRightAnime ? (
+          <figure className="hero-art hero-art-right">
+            <img
+              src={heroRightAnime.coverImage.extraLarge || heroRightAnime.coverImage.large}
+              alt=""
+            />
+            <figcaption>
+              {heroRightAnime.title.english ?? heroRightAnime.title.romaji}
+            </figcaption>
+          </figure>
+        ) : (
+          <div
+            className="hero-art hero-art-right hero-art-empty"
+            aria-hidden="true"
+          />
+        )}
+
+        <aside
+          className="discovery-side-panel recommendations-panel"
+          aria-labelledby="recommendations-title"
+        >
+          <p className="section-kicker">MORE TO EXPLORE</p>
+          <h2 id="recommendations-title">Recommendations</h2>
+          <p className="side-panel-note">
+            A few picks from the anime currently loaded.
+          </p>
+          {moreToExplore.length > 0 ? (
+            <ul className="side-anime-list">
+              {moreToExplore.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={(event) =>
+                      handleAnimeSelect(item, event.currentTarget)
+                    }
+                  >
+                    <span>{item.title.english ?? item.title.romaji}</span>
+                    <span className="side-anime-meta">
+                      {item.averageScore !== null
+                        ? `★ ${(item.averageScore / 10).toFixed(1)}`
+                        : "No score"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="side-panel-note">Anime picks will appear here.</p>
+          )}
+        </aside>
 
         <section className="catalog-section" id="featured">
           <div className="section-heading">
@@ -524,6 +671,49 @@ export function DiscoveryPage({
           )}
         </section>
 
+        <aside
+          className="discovery-side-panel watchlist-preview-panel"
+          aria-labelledby="watchlist-preview-title"
+        >
+          <div className="side-panel-heading">
+            <div>
+              <p className="section-kicker">YOUR TRACKER</p>
+              <h2 id="watchlist-preview-title">My Watchlist</h2>
+            </div>
+            <Link to="/watchlist" aria-label="View your full watchlist">
+              View all
+            </Link>
+          </div>
+
+          {isCheckingSession ? (
+            <p className="side-panel-note">Checking your account...</p>
+          ) : !currentUser ? (
+            <p className="side-panel-note">
+              <Link to="/login">Sign in</Link> to see your watchlist here.
+            </p>
+          ) : isWatchlistPreviewLoading ? (
+            <p className="side-panel-note">Loading your watchlist...</p>
+          ) : watchlistPreviewError ? (
+            <p className="error-message">{watchlistPreviewError}</p>
+          ) : watchlistPreview.length > 0 ? (
+            <ul className="side-watchlist-list">
+              {watchlistPreview.slice(0, 5).map(({ entry, anime: item }) => (
+                <li key={entry.anime_id}>
+                  <span>{item.title.english ?? item.title.romaji}</span>
+                  <span className="side-anime-meta">
+                    {entry.status} · {entry.progress}
+                    {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="side-panel-note">
+              Your list is empty. Add anime from Discovery to start tracking.
+            </p>
+          )}
+        </aside>
+
         {showBackToTop && (
           <button
             className="back-to-top"
@@ -539,14 +729,14 @@ export function DiscoveryPage({
           </button>
         )}
 
+      </main>
+
+      <footer className="site-footer">
         <section className="about-section" id="about">
           <span className="about-symbol">✳</span>
           <p>A home for the stories you watch, love, and remember.</p>
         </section>
-      </main>
-
-      <footer className="site-footer">
-        <span>BOXIME</span>
+        <span className="site-footer-brand">BOXIME</span>
         <span>Made for the stories that stay with you.</span>
       </footer>
       {selectedAnime && (
@@ -554,7 +744,7 @@ export function DiscoveryPage({
           anime={selectedAnime}
           onClose={() => setSelectedAnime(null)}
           modalRef={modalRef}
-          onAddToWatchlist={addAnimeToWatchlist}
+          onAddToWatchlist={handleAddToWatchlist}
           isSignedIn={currentUser !== null}
         />
       )}

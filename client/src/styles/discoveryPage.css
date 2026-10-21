@@ -3,8 +3,19 @@
 }
 
 .app {
-  width: min(1160px, calc(100% - 64px));
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
+  padding-inline: clamp(14px, 2vw, 32px);
+}
+
+.discovery-layout {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.9fr) minmax(0, 2.2fr) minmax(160px, 0.9fr);
+  grid-template-areas:
+    "hero-art-left hero hero-art-right"
+    "recommendations catalog watchlist-preview";
+  align-items: start;
+  gap: 22px 18px;
 }
 
 .logout-button {
@@ -150,12 +161,60 @@
 }
 
 .hero {
+  grid-area: hero;
   min-height: 410px;
   position: relative;
   display: flex;
   align-items: center;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
+}
+
+.hero-art {
+  position: relative;
+  align-self: center;
+  height: 330px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--surface-raised), var(--background));
+  box-shadow: 0 18px 48px rgb(0 0 0 / 25%);
+}
+
+.hero-art-left {
+  grid-area: hero-art-left;
+  transform: rotate(-3deg);
+}
+
+.hero-art-right {
+  grid-area: hero-art-right;
+  transform: rotate(3deg);
+}
+
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-art figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 30px 12px 12px;
+  background: linear-gradient(transparent, rgb(1 25 54 / 92%));
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero-art-empty {
+  background:
+    radial-gradient(ellipse at 35% 35%, rgb(194 234 189 / 30%), transparent 55%),
+    linear-gradient(145deg, var(--surface-raised), var(--background));
 }
 
 .hero-content {
@@ -472,7 +531,98 @@
 }
 
 .catalog-section {
+  grid-area: catalog;
+  min-width: 0;
   padding: 46px 0 64px;
+}
+
+.discovery-side-panel {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.recommendations-panel {
+  grid-area: recommendations;
+}
+
+.watchlist-preview-panel {
+  grid-area: watchlist-preview;
+}
+
+.discovery-side-panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.side-panel-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.side-anime-list,
+.side-watchlist-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-anime-list button,
+.side-watchlist-list li {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: rgb(1 25 54 / 42%);
+  color: var(--text);
+  text-align: left;
+}
+
+.side-anime-list button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.side-anime-list button:hover {
+  border-color: var(--accent-muted);
+  background: rgb(1 25 54 / 68%);
+}
+
+.side-anime-list button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.side-anime-meta {
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+.side-panel-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.side-panel-heading > a {
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.side-watchlist-list li {
+  overflow-wrap: anywhere;
 }
 
 .section-heading {
@@ -744,11 +894,12 @@
 }
 
 .about-section {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 24px 0;
-  border-top: 1px solid var(--border);
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--border);
 }
 
 .about-symbol {
@@ -762,7 +913,9 @@
 }
 
 .site-footer {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 24px 0 30px;
@@ -771,13 +924,30 @@
   font-size: 10px;
 }
 
-.site-footer span:first-child {
+.site-footer-brand {
   color: var(--text);
   font-weight: 750;
   letter-spacing: 1.5px;
 }
 
 @media (max-width: 900px) {
+  .discovery-side-panel {
+    position: static;
+  }
+
+  .discovery-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "hero hero"
+      "catalog catalog"
+      "recommendations watchlist-preview";
+    gap: 18px;
+  }
+
+  .hero-art {
+    display: none;
+  }
+
   .hero-decoration {
     right: -115px;
     opacity: 0.35;
@@ -790,7 +960,8 @@
 
 @media (max-width: 600px) {
   .app {
-    width: calc(100% - 36px);
+    width: 100%;
+    padding-inline: 14px;
   }
 
   .site-header {
@@ -811,6 +982,16 @@
 
   .hero {
     min-height: 390px;
+  }
+
+  .discovery-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "hero"
+      "catalog"
+      "recommendations"
+      "watchlist-preview";
+    gap: 12px;
   }
 
   .hero-content {
@@ -866,7 +1047,7 @@
   }
 
   .site-footer {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .modal-description {
