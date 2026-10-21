@@ -78,24 +78,24 @@
   display: grid;
   gap: 8px;
   margin: 12px 0 20px;
-  color: #c4b5fd;
+  color: var(--accent);
 }
 
 .watchlist-modal-status select {
   width: fit-content;
   min-width: 160px;
   padding: 8px 10px;
-  border: 1px solid #514667;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #252130;
-  color: #f3efff;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .watchlist-modal-progress {
   min-width: 0;
   margin: 0;
   padding: 12px;
-  border: 1px solid #393348;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -119,7 +119,7 @@
 }
 
 .watchlist-page .error {
-  color: #ff9b9b;
+  color: var(--danger);
 }
 
 @media (max-width: 600px) {
