@@ -17,7 +17,7 @@ import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
 
 // Set to false to use the live AniList API instead of the local sample data.
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 
 type WatchlistPreviewItem = {
   entry: WatchlistEntry & { updated_at?: string };
@@ -51,6 +51,7 @@ export function DiscoveryPage({
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [watchlistPreview, setWatchlistPreview] = useState<WatchlistPreviewItem[]>([]);
+  const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
   const [watchlistPreviewLoading, setWatchlistPreviewLoading] = useState(false);
   const [watchlistPreviewError, setWatchlistPreviewError] = useState<string | null>(null);
   const [watchlistPreviewUserId, setWatchlistPreviewUserId] = useState<number | null>(null);
@@ -100,6 +101,7 @@ export function DiscoveryPage({
         });
 
       setWatchlistPreview(previewItems);
+      setWatchlistEntries(mockWatchlistEntries);
       setWatchlistPreviewUserId(userId);
       setWatchlistPreviewError(null);
       setWatchlistPreviewLoading(false);
@@ -115,9 +117,13 @@ export function DiscoveryPage({
     async function loadWatchlistPreview() {
       setWatchlistPreviewLoading(true);
       setWatchlistPreviewError(null);
+      setWatchlistEntries([]);
 
       try {
         const entries = await getWatchList();
+        if (isActive) {
+          setWatchlistEntries(entries);
+        }
         const animeDetails = await fetchAnimeByIds(
           entries.map((entry) => entry.anime_id),
         );
@@ -467,6 +473,17 @@ export function DiscoveryPage({
 
   const heroLeftAnime = sortedAnime[4];
   const heroRightAnime = watchlistPreview[0]?.anime;
+  const statEntries = USE_MOCK_DATA ? mockWatchlistEntries : watchlistEntries;
+  const watchlistStats = [
+    { label: "Watching", status: "WATCHING" },
+    { label: "Planning", status: "PLANNING" },
+    { label: "Completed", status: "COMPLETED" },
+    { label: "Dropped", status: "DROPPED" },
+    { label: "Paused", status: "PAUSED" },
+  ].map(({ label, status }) => ({
+    label,
+    count: statEntries.filter((entry) => entry.status === status).length,
+  }));
   const isWatchlistPreviewLoading =
     !USE_MOCK_DATA &&
     Boolean(signedInUserId) &&
@@ -567,13 +584,37 @@ export function DiscoveryPage({
             </p>
           </div>
 
-          <div className="hero-decoration" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="orbit-center">✳</div>
-            <span className="orbit-label label-top">DISCOVER</span>
-            <span className="orbit-label label-bottom">YOUR NEXT CHAPTER</span>
-          </div>
+          <aside className="hero-stats" aria-labelledby="hero-stats-title">
+            <p className="section-kicker">YOUR WATCHING JOURNEY</p>
+            <h2 id="hero-stats-title">My Stats</h2>
+            {isCheckingSession && !USE_MOCK_DATA ? (
+              <p className="hero-stats-message">Checking your account...</p>
+            ) : !currentUser && !USE_MOCK_DATA ? (
+              <p className="hero-stats-message">
+                <Link to="/login">Sign in</Link> to see your list stats.
+              </p>
+            ) : isWatchlistPreviewLoading ? (
+              <p className="hero-stats-message">Loading your list...</p>
+            ) : (
+              <>
+                <div className="hero-stats-total">
+                  <strong>{statEntries.length}</strong>
+                  <span>Titles in your list</span>
+                </div>
+                <ul className="hero-stats-list">
+                  {watchlistStats.map(({ label, count }) => (
+                    <li key={label}>
+                      <span>{label}</span>
+                      <strong>{count}</strong>
+                    </li>
+                  ))}
+                </ul>
+                {USE_MOCK_DATA && (
+                  <p className="hero-stats-note">Sample stats</p>
+                )}
+              </>
+            )}
+          </aside>
         </section>
 
         {heroLeftAnime ? (
