@@ -47,6 +47,7 @@ export type WatchlistEntry = {
   status: "PLANNING" | "WATCHING" | "COMPLETED" | "PAUSED" | "DROPPED";
   progress: number;
   added_at: string;
+  updated_at: string;
 };
 
 type WatchlistResponse = {

@@ -20,7 +20,7 @@ router.post("/", async (request, response) => {
         const result = await pool.query(
             `INSERT INTO user_anime (user_id, anime_id)
              VALUES ($1, $2)
-             RETURNING id, anime_id, status, progress, added_at`,
+             RETURNING id, anime_id, status, progress, added_at, updated_at`,
             [userId, animeId],
         );
 
@@ -48,10 +48,10 @@ router.get("/", async (request, response) => {
 
     try {
         const result = await pool.query(
-            `SELECT anime_id, status, progress, added_at
+            `SELECT anime_id, status, progress, added_at, updated_at
              FROM user_anime
              WHERE user_id = $1
-             ORDER BY added_at DESC`,
+             ORDER BY updated_at DESC, added_at DESC`,
             [userId],
         );
 
@@ -98,9 +98,9 @@ router.patch("/:animeId", async (request, response) => {
     try {
         const result = await pool.query(
             `UPDATE user_anime
-             SET status = $3, progress = $4
+             SET status = $3, progress = $4, updated_at = CURRENT_TIMESTAMP
              WHERE user_id = $1 AND anime_id = $2
-             RETURNING anime_id, status, progress, added_at`,
+             RETURNING anime_id, status, progress, added_at, updated_at`,
             [userId, animeId, status, progress],
         );
 

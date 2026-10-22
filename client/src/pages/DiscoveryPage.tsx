@@ -20,7 +20,7 @@ import { mockNotes } from "../data/mockNotes.ts";
 const USE_MOCK_DATA = false;
 
 type WatchlistPreviewItem = {
-  entry: WatchlistEntry & { updated_at?: string };
+  entry: WatchlistEntry;
   anime: AniListAnime;
 };
 
@@ -124,11 +124,14 @@ export function DiscoveryPage({
         if (isActive) {
           setWatchlistEntries(entries);
         }
+        const newestEntries = entries.toSorted(
+          (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
+        );
         const animeDetails = await fetchAnimeByIds(
-          entries.map((entry) => entry.anime_id),
+          newestEntries.map((entry) => entry.anime_id),
         );
         const animeById = new Map(animeDetails.map((item) => [item.id, item]));
-        const previewItems = entries.flatMap((entry) => {
+        const previewItems = newestEntries.flatMap((entry) => {
           const animeItem = animeById.get(entry.anime_id);
           return animeItem ? [{ entry, anime: animeItem }] : [];
         });
@@ -472,7 +475,7 @@ export function DiscoveryPage({
   }
 
   const heroLeftAnime = sortedAnime[4];
-  const heroRightAnime = watchlistPreview[0]?.anime;
+  const heroRightEntry = watchlistPreview[0];
   const statEntries = USE_MOCK_DATA ? mockWatchlistEntries : watchlistEntries;
   const watchlistStats = [
     { label: "Watching", status: "WATCHING" },
@@ -544,9 +547,25 @@ export function DiscoveryPage({
         )}
       </header>
 
-      <main className="discovery-layout">
-        <section className="hero" id="discover">
-          <div className="hero-content">
+      {heroLeftAnime ? (
+        <figure className="hero-art hero-art-left">
+          <img
+            src={heroLeftAnime.coverImage.extraLarge || heroLeftAnime.coverImage.large}
+            alt=""
+          />
+          <figcaption>
+            {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
+          </figcaption>
+        </figure>
+      ) : (
+        <div
+          className="hero-art hero-art-left hero-art-empty"
+          aria-hidden="true"
+        />
+      )}
+
+      <section className="hero" id="discover">
+        <div className="hero-message">
             <p className="eyebrow">
               <span className="status-dot" />
               YOUR NEXT FAVORITE STORY AWAITS
@@ -563,6 +582,9 @@ export function DiscoveryPage({
               stories that stay with you.
             </p>
 
+        </div>
+
+        <div className="hero-search">
             <SearchForm
               query={query}
               isLoading={isLoading}
@@ -584,7 +606,7 @@ export function DiscoveryPage({
             </p>
           </div>
 
-          <aside className="hero-stats" aria-labelledby="hero-stats-title">
+        <aside className="hero-stats" aria-labelledby="hero-stats-title">
             <p className="section-kicker">YOUR WATCHING JOURNEY</p>
             <h2 id="hero-stats-title">My Stats</h2>
             {isCheckingSession && !USE_MOCK_DATA ? (
@@ -614,65 +636,10 @@ export function DiscoveryPage({
                 )}
               </>
             )}
-          </aside>
-        </section>
-
-        {heroLeftAnime ? (
-          <figure className="hero-art hero-art-left">
-            <img
-              src={heroLeftAnime.coverImage.extraLarge || heroLeftAnime.coverImage.large}
-              alt=""
-            />
-            <figcaption>
-              {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
-            </figcaption>
-          </figure>
-        ) : (
-          <div
-            className="hero-art hero-art-left hero-art-empty"
-            aria-hidden="true"
-          />
-        )}
-
-        {heroRightAnime ? (
-          <figure className="hero-art hero-art-right">
-            <img
-              src={heroRightAnime.coverImage.extraLarge || heroRightAnime.coverImage.large}
-              alt=""
-            />
-            <figcaption>
-              {heroRightAnime.title.english ?? heroRightAnime.title.romaji}
-            </figcaption>
-          </figure>
-        ) : (
-          <div
-            className="hero-art hero-art-right hero-art-empty"
-            aria-hidden="true"
-          />
-        )}
-
-        <aside
-          className="discovery-side-panel notes-panel"
-          aria-labelledby="notes-title"
-        >
-          <p className="section-kicker">A PLACE TO REMEMBER</p>
-          <h2 id="notes-title">My Notes</h2>
-          <p className="side-panel-note">
-            Sample notes for planning what to watch and remember.
-          </p>
-          <ul className="side-notes-list">
-            {mockNotes.map((note) => (
-              <li key={note.id}>
-                <p>{note.text}</p>
-                {note.animeTitle && (
-                  <span className="side-anime-meta">{note.animeTitle}</span>
-                )}
-              </li>
-            ))}
-          </ul>
         </aside>
+      </section>
 
-        <section className="catalog-section" id="featured">
+      <section className="catalog-section" id="featured">
           <div className="section-heading">
             <div>
               <p className="section-kicker">A FEW PLACES TO BEGIN</p>
@@ -764,12 +731,57 @@ export function DiscoveryPage({
               </button>
             </div>
           )}
-        </section>
+      </section>
 
-        <aside
-          className="discovery-side-panel watchlist-preview-panel"
-          aria-labelledby="watchlist-preview-title"
-        >
+      {heroRightEntry ? (
+        <figure className="hero-art hero-art-right">
+          <img
+            src={
+              heroRightEntry.anime.coverImage.extraLarge ||
+              heroRightEntry.anime.coverImage.large
+            }
+            alt=""
+          />
+          <figcaption>
+            <span>
+              {heroRightEntry.anime.title.english ??
+                heroRightEntry.anime.title.romaji}
+            </span>
+            <span className="hero-art-status">{heroRightEntry.entry.status}</span>
+          </figcaption>
+        </figure>
+      ) : (
+        <div
+          className="hero-art hero-art-right hero-art-empty"
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className="discovery-side-panel notes-panel"
+        aria-labelledby="notes-title"
+      >
+        <p className="section-kicker">A PLACE TO REMEMBER</p>
+        <h2 id="notes-title">My Notes</h2>
+        <p className="side-panel-note">
+          Sample notes for planning what to watch and remember.
+        </p>
+        <ul className="side-notes-list">
+          {mockNotes.map((note) => (
+            <li key={note.id}>
+              <p>{note.text}</p>
+              {note.animeTitle && (
+                <span className="side-anime-meta">{note.animeTitle}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <aside
+        className="discovery-side-panel watchlist-preview-panel"
+        aria-labelledby="watchlist-preview-title"
+      >
           <div className="side-panel-heading">
             <div>
               <p className="section-kicker">YOUR TRACKER</p>
@@ -783,19 +795,29 @@ export function DiscoveryPage({
           {USE_MOCK_DATA ? (
             <>
               <p className="side-panel-note">
-                Sample entries, ordered by most recently updated.
+                Ordered by most recently updated.
               </p>
-              <ul className="side-watchlist-list">
-                {watchlistPreview.slice(0, 10).map(({ entry, anime: item }) => (
-                  <li key={entry.anime_id}>
-                    <span>{item.title.english ?? item.title.romaji}</span>
-                    <span className="side-anime-meta">
-                      {entry.status} · {entry.progress}
-                      {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {watchlistPreview.length > 0 ? (
+                <ul
+                  className="side-watchlist-list"
+                  tabIndex={0}
+                  aria-label="Your anime watchlist, ordered by most recently updated"
+                >
+                  {watchlistPreview.map(({ entry, anime: item }) => (
+                    <li key={entry.anime_id}>
+                      <span>{item.title.english ?? item.title.romaji}</span>
+                      <span className="side-anime-meta">
+                        {entry.status} · Episode {entry.progress}
+                        {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="side-panel-note">
+                  Your sample watchlist is empty.
+                </p>
+              )}
             </>
           ) : isCheckingSession ? (
             <p className="side-panel-note">Checking your account...</p>
@@ -808,12 +830,16 @@ export function DiscoveryPage({
           ) : watchlistPreviewError ? (
             <p className="error-message">{watchlistPreviewError}</p>
           ) : watchlistPreview.length > 0 ? (
-            <ul className="side-watchlist-list">
-              {watchlistPreview.slice(0, 10).map(({ entry, anime: item }) => (
+            <ul
+              className="side-watchlist-list"
+              tabIndex={0}
+              aria-label="Your anime watchlist, ordered by most recently updated"
+            >
+              {watchlistPreview.map(({ entry, anime: item }) => (
                 <li key={entry.anime_id}>
                   <span>{item.title.english ?? item.title.romaji}</span>
                   <span className="side-anime-meta">
-                    {entry.status} · {entry.progress}
+                    {entry.status} · Episode {entry.progress}
                     {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
                   </span>
                 </li>
@@ -840,8 +866,6 @@ export function DiscoveryPage({
             ↑
           </button>
         )}
-
-      </main>
 
       <footer className="site-footer">
         <section className="about-section" id="about">
