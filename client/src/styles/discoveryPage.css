@@ -513,8 +513,7 @@
 
 
 
-.hero-stats .section-kicker {
-}
+
 
 .hero-stats h2 {
   font-size: 1.2rem;
@@ -584,9 +583,6 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-}
-
-.catalog-controls .sort-control {
 }
 
 .view-toggle {
@@ -1104,8 +1100,7 @@
   font-size: 36px;
 }
 
-.empty-state h3 {
-}
+
 
 .empty-state p {
   color: var(--muted);
@@ -1334,8 +1329,7 @@
   background: var(--accent-strong);
 }
 
-.modal-description p {
-}
+
 
 .modal-description strong,
 .modal-description b {
@@ -1353,8 +1347,7 @@
   padding-left: 24px;
 }
 
-.modal-description li {
-}
+
 
 .modal-description a {
   color: var(--accent);
