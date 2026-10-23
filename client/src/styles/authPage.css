@@ -19,7 +19,6 @@
 
 .auth-brand {
   display: inline-flex;
-  margin-bottom: 32px;
   color: var(--text);
   font-size: 1.05rem;
   font-weight: 750;
@@ -27,13 +26,11 @@
 }
 
 .auth-card h1 {
-  margin: 0 0 24px;
   font-size: clamp(2rem, 5vw, 2.6rem);
   letter-spacing: -0.04em;
 }
 
 .auth-switch {
-  margin: 24px 0 0;
   color: var(--muted);
   text-align: center;
 }
@@ -49,7 +46,6 @@
 }
 
 .auth-card form h2 {
-  margin: 0 0 8px;
   font-size: 1.15rem;
 }
 
@@ -71,7 +67,6 @@
 
 .auth-card form button {
   min-height: 48px;
-  margin-top: 12px;
   border: 0;
   border-radius: 12px;
   color: var(--background);

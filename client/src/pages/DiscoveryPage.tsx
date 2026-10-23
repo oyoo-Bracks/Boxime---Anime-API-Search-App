@@ -553,8 +553,9 @@ export function DiscoveryPage({
             src={heroLeftAnime.coverImage.extraLarge || heroLeftAnime.coverImage.large}
             alt=""
           />
+          
           <figcaption>
-            {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
+            <span className="anime-title-caption">{heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}</span>
           </figcaption>
         </figure>
       ) : (
@@ -600,14 +601,9 @@ export function DiscoveryPage({
                 {loadingMessage || "Loading anime..."}
               </p>
             )}
-
-            <p className="search-hint">
-              Start with a title you love. There’s always another story.
-            </p>
           </div>
 
         <aside className="hero-stats" aria-labelledby="hero-stats-title">
-            <p className="section-kicker">YOUR WATCHING JOURNEY</p>
             <h2 id="hero-stats-title">My Stats</h2>
             {isCheckingSession && !USE_MOCK_DATA ? (
               <p className="hero-stats-message">Checking your account...</p>
@@ -691,6 +687,10 @@ export function DiscoveryPage({
                   <AnimeCard
                     key={item.id}
                     anime={item}
+                    isCheckingSession={isCheckingSession}
+                    isReadOnly={USE_MOCK_DATA}
+                    isSignedIn={currentUser !== null}
+                    onAddToWatchlist={handleAddToWatchlist}
                     onSelect={handleAnimeSelect}
                   />
                 ))}
@@ -743,7 +743,7 @@ export function DiscoveryPage({
             alt=""
           />
           <figcaption>
-            <span>
+            <span className="anime-title-caption">
               {heroRightEntry.anime.title.english ??
                 heroRightEntry.anime.title.romaji}
             </span>
@@ -761,11 +761,8 @@ export function DiscoveryPage({
         className="discovery-side-panel notes-panel"
         aria-labelledby="notes-title"
       >
-        <p className="section-kicker">A PLACE TO REMEMBER</p>
         <h2 id="notes-title">My Notes</h2>
-        <p className="side-panel-note">
-          Sample notes for planning what to watch and remember.
-        </p>
+
         <ul className="side-notes-list">
           {mockNotes.map((note) => (
             <li key={note.id}>
@@ -784,7 +781,6 @@ export function DiscoveryPage({
       >
           <div className="side-panel-heading">
             <div>
-              <p className="section-kicker">YOUR TRACKER</p>
               <h2 id="watchlist-preview-title">My Watchlist</h2>
             </div>
             <Link to="/watchlist" aria-label="View your full watchlist">
