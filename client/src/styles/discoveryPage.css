@@ -46,15 +46,18 @@
 
 .site-header {
   grid-area: header;
-  min-height: 82px;
-  display: flex;
+  min-height: auto;
+  padding: 20px 0;
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
+  grid-template-areas: "brand center action";
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   border-bottom: 1px solid var(--border);
 }
 
 .brand {
+  grid-area: brand;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -64,6 +67,28 @@
   letter-spacing: -0.6px;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.header-center {
+  grid-area: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+}
+
+.header-greeting {
+  color: var(--muted);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.header-account-action {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .brand-mark {
@@ -78,15 +103,21 @@
   font-weight: 900;
 }
 
-.brand-light {
-  color: var(--muted);
-  font-weight: 450;
+.brand-text {
+  color: var(--accent-strong);
+  font-weight: 750;
+  font-family: var(--title-font);
+  letter-spacing: 20%;
+  font-size: 23px;
+
 }
 
 .main-nav {
   display: flex;
   align-items: center;
   gap: 30px;
+  font-family: var(--small-font);
+  font-size: 20px;
 }
 
 .main-nav a,
@@ -253,11 +284,12 @@
 .hero {
   grid-area: hero;
   align-self: start;
+  padding: 20px 0;
   min-width: 0;
   width: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(205px, 230px);
+  grid-template-columns: minmax(auto, 2fr) minmax(auto, 1fr);
   grid-template-rows: auto auto;
   grid-template-areas:
     "message stats"
@@ -274,15 +306,12 @@
   font-family: var(--hero-font);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 0;
 }
 
 .hero-search {
   grid-area: search;
   min-width: 0;
   height: auto;
-  padding: 10px 0;
 }
 
 .hero-art {
@@ -383,7 +412,7 @@
 
 .search-form {
   width: min(520px, 100%);
-  min-height: 56px;
+  min-height: auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -500,15 +529,24 @@
   font-size: 11px;
 }
 
-.hero-stats {
+.hero-stats-container {
   grid-area: stats;
-  align-self: center;
+  height: 100%;
   width: 100%;
+  padding: 0 32px;
+  align-content: center;
+}
+
+.hero-stats {
+  display: flex;
+  flex-direction: column;
+  gap:12px;
+  width: 100%;
+  height: auto;
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: rgb(1 25 54 / 88%);
-  box-shadow: 0 18px 48px rgb(0 0 0 / 22%);
+  background-color:  #4653629E;
 }
 
 
@@ -523,8 +561,6 @@
   display: flex;
   align-items: baseline;
   gap: 9px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
 }
 
 .hero-stats-total strong {
@@ -542,9 +578,10 @@
 
 .hero-stats-list {
   display: grid;
-  gap: 8px;
-  padding: 0;
+  gap: 12px;
+  padding: 8px 0px;
   list-style: none;
+  border-top: 1px solid var(--border);
 }
 
 .hero-stats-list li {
@@ -587,18 +624,15 @@
 
 .view-toggle {
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
+  gap: 5px;
+  height: auto;
+  width: auto;
 }
 
 .view-toggle button {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 7px;
+  width: auto;
+  height: auto;
+  border-radius: 4px;
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -609,8 +643,8 @@
 }
 
 .view-toggle button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--background);
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .view-toggle button:hover:not([aria-pressed="true"]) {
@@ -1187,6 +1221,12 @@
 
   .site-header {
     min-height: 72px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .header-greeting {
+    display: none;
   }
 
   .main-nav {
@@ -1213,7 +1253,7 @@
       "message"
       "search"
       "stats";
-    gap: 18px;
+    gap: 25px;
     padding: 40px 0;
   }
 

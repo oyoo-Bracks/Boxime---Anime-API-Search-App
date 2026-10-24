@@ -496,42 +496,49 @@ export function DiscoveryPage({
     <div className="app">
       <header className="site-header">
         <a className="brand" href="#" aria-label="Boxime Home">
-          <span className="brand-mark">B</span>
-          <span>
-            Box<span className="brand-light">ime</span>
+          <img className="brand-icon" src="/boxime-icon.svg" alt="Boxime Logo" />
+          <span className="brand-text">
+            Boxime
           </span>
         </a>
 
-        <nav className="main-nav" aria-label="Main navigation">
-          <Link className="nav-watchlist" to="/watchlist">
-            My List
-          </Link>
-          <details className="account-menu">
-            <summary>My Account</summary>
-            <div className="account-menu-panel">
-              {isCheckingSession ? (
-                <span>Checking your account...</span>
-              ) : currentUser ? (
-                <>
-                  <span>{currentUser.displayName}</span>
-                  <span>{currentUser.email}</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign in to view your account.</span>
-                  <Link to="/signup">Create account</Link>
-                </>
-              )}
-            </div>
-          </details>
-          <a href="#about">About</a>
-        </nav>
+        <div className="header-center">
+          {currentUser && !isCheckingSession && (
+            <span className="header-greeting">
+              Hi, {currentUser.displayName}
+            </span>
+          )}
 
-        {isCheckingSession ? (
-          <span className="sign-in">Checking your account...</span>
-        ) : currentUser ? (
-          <>
-            <span className="sign-in">Hi, {currentUser.displayName}</span>
+          <nav className="main-nav" aria-label="Main navigation">
+            <Link className="nav-watchlist" to="/watchlist">
+              My List
+            </Link>
+            <details className="account-menu">
+              <summary>My Account</summary>
+              <div className="account-menu-panel">
+                {isCheckingSession ? (
+                  <span>Checking your account...</span>
+                ) : currentUser ? (
+                  <>
+                    <span>{currentUser.displayName}</span>
+                    <span>{currentUser.email}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign in to view your account.</span>
+                    <Link to="/signup">Create account</Link>
+                  </>
+                )}
+              </div>
+            </details>
+            <a href="#about">About</a>
+          </nav>
+        </div>
+
+        <div className="header-account-action">
+          {isCheckingSession ? (
+            <span className="sign-in">Checking your account...</span>
+          ) : currentUser ? (
             <button
               type="button"
               className="sign-in logout-button"
@@ -539,12 +546,12 @@ export function DiscoveryPage({
             >
               Log out
             </button>
-          </>
-        ) : (
-          <Link className="sign-in" to="/login">
-            Sign in
-          </Link>
-        )}
+          ) : (
+            <Link className="sign-in" to="/login">
+              Sign in
+            </Link>
+          )}
+        </div>
       </header>
 
       {heroLeftAnime ? (
@@ -603,6 +610,7 @@ export function DiscoveryPage({
             )}
           </div>
 
+        <div className="hero-stats-container">
         <aside className="hero-stats" aria-labelledby="hero-stats-title">
             <h2 id="hero-stats-title">My Stats</h2>
             {isCheckingSession && !USE_MOCK_DATA ? (
@@ -633,6 +641,7 @@ export function DiscoveryPage({
               </>
             )}
         </aside>
+        </div>
       </section>
 
       <section className="catalog-section" id="featured">
