@@ -6,10 +6,7 @@
   width: 100%;
   padding-inline: clamp(14px, 2vw, 32px);
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(
-      160px,
-      1fr
-    );
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
   grid-template-areas:
     "header header header"
     "left-image hero right-image"
@@ -109,7 +106,6 @@
   font-family: var(--title-font);
   letter-spacing: 20%;
   font-size: 23px;
-
 }
 
 .main-nav {
@@ -252,17 +248,14 @@
   }
 }
 
-.app button,
-.anime-card-action-button {
+.app button {
   font-family: var(--button-font);
 }
 
-.hero-message,
-.hero h1 {
+.hero-message {
   font-family: var(--hero-font);
 }
 
-.eyebrow,
 .section-kicker {
   font-family: var(--kicker-font);
 }
@@ -300,6 +293,10 @@
   border-bottom: 1px solid var(--border);
 }
 
+.hero-message h1 {
+  font-family: var(--hero-font);
+}
+
 .hero-message {
   grid-area: message;
   min-width: 0;
@@ -310,8 +307,11 @@
 
 .hero-search {
   grid-area: search;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   height: auto;
+  gap: 10px;
 }
 
 .hero-art {
@@ -342,7 +342,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  padding:2px 5px;
+  padding: 2px 5px;
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
@@ -350,15 +350,14 @@
   padding: 13px 10px;
 }
 
-.anime-title-caption, .hero-art-status {
+.anime-title-caption,
+.hero-art-status {
   border-radius: 6px;
   background: var(--surface-raised);
   padding: 2px 6px;
   border: 1px solid white;
   width: max-content;
 }
-
-
 
 .hero-art-empty {
   background:
@@ -370,7 +369,6 @@
     linear-gradient(145deg, var(--surface-raised), var(--background));
 }
 
-.eyebrow,
 .section-kicker {
   color: var(--accent-strong);
   font-size: 10px;
@@ -382,6 +380,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
+  font-size: 20px;
+  color: var(--accent-strong);
 }
 
 .status-dot {
@@ -393,7 +393,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(40px, 5.3vw, 68px);
+  font-size: clamp(40px, 5.3vw, 75px);
   font-weight: 750;
   letter-spacing: -3.7px;
   line-height: 1.06;
@@ -406,19 +406,20 @@
 .hero-description {
   max-width: 460px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 20px;
   line-height: 1.9;
 }
 
 .search-form {
   width: min(520px, 100%);
-  min-height: auto;
+  height: auto;
+  max-height: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 6px;
+  padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   transition: border-color 160ms ease;
 }
@@ -469,29 +470,26 @@
 }
 
 .search-icon {
-  padding-left: 10px;
   color: var(--muted);
-  font-size: 26px;
-  line-height: 1;
+  width: 20px;
 }
 
 .search-form input {
   width: 100%;
   min-width: 0;
-  padding: 10px 0;
   border: none;
+
   outline: none;
   color: var(--text);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 18px;
 }
 
 .search-form input::placeholder {
   color: var(--muted);
 }
 
-.search-button,
 .reset-button {
   border: none;
   border-radius: 8px;
@@ -507,7 +505,15 @@
 }
 
 .search-button {
-  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  width: auto;
+  background: var(--accent);
+  color: var(--background);
+  font: inherit;
+  font-size: 18px;
+  padding: 5px 10px;
+  height: auto;
 }
 
 .search-button:hover,
@@ -526,7 +532,7 @@
 
 .search-hint {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .hero-stats-container {
@@ -540,40 +546,36 @@
 .hero-stats {
   display: flex;
   flex-direction: column;
-  gap:12px;
+  gap: 12px;
   width: 100%;
   height: auto;
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background-color:  #4653629E;
+  background-color: #4653629e;
 }
 
-
-
-
-
 .hero-stats h2 {
-  font-size: 1.2rem;
+  font-size: 20px;
 }
 
 .hero-stats-total {
   display: flex;
   align-items: baseline;
   gap: 9px;
+  font-size: 18px;
 }
 
 .hero-stats-total strong {
   color: var(--accent-strong);
-  font-size: 2rem;
   line-height: 1;
+  font-family: var(--title-font);
 }
 
 .hero-stats-total span,
 .hero-stats-message,
 .hero-stats-note {
   color: var(--muted);
-  font-size: 0.75rem;
 }
 
 .hero-stats-list {
@@ -589,7 +591,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 18px;
 }
 
 .hero-stats-list strong {
@@ -630,9 +632,14 @@
 }
 
 .view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  gap: 7px;
   width: auto;
   height: auto;
-  border-radius: 4px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -642,9 +649,17 @@
     color 160ms ease;
 }
 
+.view-toggle button img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 .view-toggle button[aria-pressed="true"] {
   background: var(--surface-raised);
   color: var(--text);
+  border-radius: 4px;
+  border: 1px solid var(--accent);
 }
 
 .view-toggle button:hover:not([aria-pressed="true"]) {
@@ -658,13 +673,14 @@
 }
 
 .sort-control select {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--text);
+  border-radius: 3px;
   background-color: var(--surface);
   color: var(--text);
   font: inherit;
   cursor: pointer;
   outline: none;
+  padding: 5px 10px;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -807,7 +823,7 @@
 
 .section-heading {
   display: flex;
-  
+
   align-items: end;
   justify-content: space-between;
   gap: 20px;
@@ -830,12 +846,13 @@
 }
 
 .result-count {
-  padding: 7px 10px;
+  padding: 5px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   white-space: nowrap;
+  font-family: var(--small-font);
 }
 
 .card-poster-fallback,
@@ -910,7 +927,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height:100%;
+  height: 100%;
   gap: 10px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -919,7 +936,6 @@
   transition:
     transform 180ms ease,
     border-color 180ms ease;
-    
 }
 
 .anime-card:hover {
@@ -937,55 +953,40 @@
 }
 
 .anime-card-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex: 0 0 auto;
-  align-items: center;
-  padding-bottom: 10px;
+  width: 100%;
+  align-items: top;
+  justify-items: end;
 }
 
-.anime-card-action-button {
-  display: block;
-  min-width: 0;
-  padding: 5px 3px;
-  height: max-content;
+.anime-card-actions-buttons {
+  display: flex;
+  gap: 8px;
+  height: auto;
+  width: auto;
+  padding: 0 24px 10px 0;
+  align-items: center;
+}
+
+
+.add-to-watch-list-button,
+.remove-from-watchlist-button,
+.mark-as-favorite-button,
+.unmark-as-favorite-button {
+  width: 19px;
+  height: 19px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--background);
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease;
 }
 
-.anime-card-action-button:hover:not(:disabled) {
-  background: var(--accent-strong);
-}
-
-.anime-card-action-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-.anime-card-action-button:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
-}
-
-.anime-card-action-button--secondary {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
-}
-
-.anime-card-action-button--secondary:hover:not(:disabled) {
-  background: var(--surface);
-}
 
 .anime-card-watchlist-message {
   grid-column: 1 / -1;
@@ -1059,7 +1060,7 @@
 .poster-index,
 .poster-caption {
   position: absolute;
-  color: rgb(255 255 255 / 75%);
+  color: rgb(217 217 217 / 75%);
   font-size: 9px;
   letter-spacing: 2px;
 }
@@ -1077,9 +1078,9 @@
 }
 
 .poster-symbol {
-  color: rgb(255 255 255 / 80%);
+  color: rgb(217 217 217 / 80%);
   font-size: 65px;
-  text-shadow: 0 0 35px rgb(255 255 255 / 25%);
+  text-shadow: 0 0 35px rgb(217 217 217 / 25%);
 }
 
 .anime-details {
@@ -1133,8 +1134,6 @@
   color: var(--accent);
   font-size: 36px;
 }
-
-
 
 .empty-state p {
   color: var(--muted);
@@ -1193,8 +1192,6 @@
       "notes watchlist-preview"
       "footer footer";
   }
-
-
 
   .hero-art {
     display: none;
@@ -1272,7 +1269,14 @@
   }
 
   .search-button {
-    padding: 11px 12px;
+    padding: 5px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: tomato;
+    font: inherit;
+    font-size: 12px;
   }
 
   .catalog-section {
@@ -1369,8 +1373,6 @@
   background: var(--accent-strong);
 }
 
-
-
 .modal-description strong,
 .modal-description b {
   color: var(--text);
@@ -1386,8 +1388,6 @@
 .modal-description ol {
   padding-left: 24px;
 }
-
-
 
 .modal-description a {
   color: var(--accent);

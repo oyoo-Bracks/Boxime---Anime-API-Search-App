@@ -1,3 +1,5 @@
+import searchIcon from "../assets/search-icon.svg";
+
 type SearchFormProps = {
   query: string;
   isLoading: boolean;
@@ -22,9 +24,9 @@ export function SearchForm({ query, isLoading, onFormSubmit, onFormClear, onQuer
       }}
       role="search"
     >
-      <span className="search-icon" aria-hidden="true">
-        ⌕
-      </span>
+      <img src={searchIcon} alt="Search Icon" className="search-icon" aria-hidden="true">
+        
+      </img>
       <input
         type="search"
         value={query}

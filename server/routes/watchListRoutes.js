@@ -27,9 +27,7 @@ router.post("/", async (request, response) => {
         return response.status(201).json({ entry: result.rows[0] });
     } catch (error) {
         if (error?.code === "23505") {
-            return response.status(409).json({
-                message: "This anime is already in your list.",
-            });
+            return response.status(409).json({});
         }
 
         console.error("Could not add anime to watchlist:", error);
@@ -60,6 +58,41 @@ router.get("/", async (request, response) => {
         console.error("Could not retrieve watchlist:", error);
         return response.status(500).json({
             message: "Could not retrieve your watchlist.",
+        });
+    }
+});
+
+router.delete("/:animeId", async (request, response) => {
+    const userId = request.session.userId;
+
+    if (!userId) {
+        return response.status(401).json({ message: "Not signed in." });
+    }
+
+    const animeId = Number(request.params.animeId);
+
+    if (!Number.isInteger(animeId) || animeId <= 0) {
+        return response.status(400).json({ message: "A valid anime ID is required." });
+    }
+
+    try {
+        const result = await pool.query(
+            `DELETE FROM user_anime
+             WHERE user_id = $1 AND anime_id = $2`,
+            [userId, animeId],
+        );
+
+        if (result.rowCount === 0) {
+            return response.status(404).json({
+                message: "That anime isn't in your watchlist.",
+            });
+        }
+
+        return response.status(200).json({ message: "Anime removed from your list." });
+    } catch (error) {
+        console.error("Could not remove anime from watchlist:", error);
+        return response.status(500).json({
+            message: "Could not remove anime from your list.",
         });
     }
 });

@@ -1,13 +1,19 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import type { AniListAnime } from "../types/anime";
+import addToWatchlistIcon from "../assets/add-watchlist.svg";
+import removeFromWatchlistIcon from "../assets/remove-watchlist.svg";
+import unmarkedFavoriteIcon from "../assets/unmarked-fav-icon.svg";
+import markedFavoriteIcon from "../assets/marked-fav-icon.svg";
 
 type AnimeCardProps = {
   anime: AniListAnime;
   isCheckingSession: boolean;
   isReadOnly: boolean;
   isSignedIn: boolean;
+  isInWatchlist: boolean;
   onAddToWatchlist: (animeId: number) => Promise<void>;
+  onRemoveFromWatchlist: (animeId: number) => Promise<void>;
   onSelect: (anime: AniListAnime, cardElement: HTMLElement) => void;
 };
 
@@ -16,29 +22,35 @@ export function AnimeCard({
   isCheckingSession,
   isReadOnly,
   isSignedIn,
+  isInWatchlist,
   onAddToWatchlist,
+  onRemoveFromWatchlist,
   onSelect,
 }: AnimeCardProps) {
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
-  const [watchlistMessage, setWatchlistMessage] = useState("");
+  const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
+  const [watchlistError, setWatchlistError] = useState("");
+  const [isFavorited, setIsFavorited] = useState(false);
 
-  async function handleAddToWatchlist() {
-    setIsAdding(true);
-    setWatchlistMessage("");
+  async function handleWatchlistToggle() {
+    setIsUpdatingWatchlist(true);
+    setWatchlistError("");
 
     try {
-      await onAddToWatchlist(anime.id);
-      setWatchlistMessage("Added to your watchlist.");
+      if (isInWatchlist) {
+        await onRemoveFromWatchlist(anime.id);
+      } else {
+        await onAddToWatchlist(anime.id);
+      }
     } catch (error) {
-      setWatchlistMessage(
+      setWatchlistError(
         error instanceof Error
           ? error.message
-          : "Could not add anime to your watchlist.",
+          : "Could not update your watchlist.",
       );
     } finally {
-      setIsAdding(false);
+      setIsUpdatingWatchlist(false);
     }
   }
 
@@ -110,47 +122,82 @@ export function AnimeCard({
         className="anime-card-actions"
         onClick={(event) => event.stopPropagation()}
       >
-        {isReadOnly ? (
-          <button
-            className="anime-card-action-button"
-            type="button"
-            disabled
-            title="Watchlist actions are disabled while using sample data."
-          >
-            Demo only
-          </button>
-        ) : isCheckingSession ? (
-          <button className="anime-card-action-button" type="button" disabled>
-            Checking account…
-          </button>
-        ) : isSignedIn ? (
-          <button
-            className="anime-card-action-button"
-            type="button"
-            onClick={() => void handleAddToWatchlist()}
-            disabled={isAdding}
-          >
-            {isAdding ? "Adding…" : "Add to list"}
-          </button>
-        ) : (
-          <Link className="anime-card-action-button" to="/login">
-            Sign in to add
-          </Link>
-        )}
+        <div className="anime-card-actions-buttons">
+          {isReadOnly ? (
+            <button
+              className={
+                isInWatchlist
+                  ? "remove-from-watchlist-button"
+                  : "add-to-watch-list-button"
+              }
+              type="button"
+              disabled
+              title="Watchlist actions are disabled while using sample data."
+            >
+              Demo only
+            </button>
+          ) : isCheckingSession ? (
+            <button
+              className={
+                isInWatchlist
+                  ? "remove-from-watchlist-button"
+                  : "add-to-watch-list-button"
+              }
+              type="button"
+              disabled
+            >
+              Checking account…
+            </button>
+          ) : isSignedIn ? (
+            <button
+              className={
+                isInWatchlist
+                  ? "remove-from-watchlist-button"
+                  : "add-to-watch-list-button"
+              }
+              type="button"
+              onClick={() => void handleWatchlistToggle()}
+              disabled={isUpdatingWatchlist}
+              aria-busy={isUpdatingWatchlist}
+              aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
+            >
+              <img
+                src={
+                  isInWatchlist ? removeFromWatchlistIcon : addToWatchlistIcon
+                }
+                alt=""
+                aria-hidden="true"
+              />
+            </button>
+          ) : (
+            <Link className="add-to-watch-list-button" to="/login">
+              Sign in to add
+            </Link>
+          )}
 
-        <button
-          className="anime-card-action-button anime-card-action-button--secondary"
-          type="button"
-          disabled
-          title="Favorites are coming soon."
-          aria-label={`Favorite ${anime.title.english ?? anime.title.romaji} (coming soon)`}
-        >
-          ☆ Favorite
-        </button>
+          <button
+            className={
+              isFavorited
+                ? "unmark-as-favorite-button"
+                : "mark-as-favorite-button"
+            }
+            type="button"
+            onClick={() => setIsFavorited((currentState) => !currentState)}
+            aria-pressed={isFavorited}
+            aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
+            title={isFavorited ? "Remove from favorites" : "Add to favorites"}
+          >
+            <img
+              src={isFavorited ? markedFavoriteIcon : unmarkedFavoriteIcon}
+              alt=""
+              aria-hidden="true"
+            />
+          </button>
+        </div>
 
-        {watchlistMessage && (
+        {watchlistError && (
           <p className="anime-card-watchlist-message" role="status">
-            {watchlistMessage}
+            {watchlistError}
           </p>
         )}
       </div>

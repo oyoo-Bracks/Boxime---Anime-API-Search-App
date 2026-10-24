@@ -11,10 +11,14 @@ import type { User } from "../api/auth.ts";
 import {
   addAnimeToWatchlist,
   getWatchList,
+  removeAnimeFromWatchlist,
   type WatchlistEntry,
 } from "../api/watchlist.ts";
 import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
+import gridIcon from "../assets/grid-icon.svg";
+import listIcon from "../assets/list-icon.svg";
+import boximeIcon from "../assets/boxime-icon.svg";
 
 // Set to false to use the live AniList API instead of the local sample data.
 const USE_MOCK_DATA = false;
@@ -50,39 +54,51 @@ export function DiscoveryPage({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
-  const [watchlistPreview, setWatchlistPreview] = useState<WatchlistPreviewItem[]>([]);
-  const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
+  const [watchlistPreview, setWatchlistPreview] = useState<
+    WatchlistPreviewItem[]
+  >([]);
+  const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>(
+    [],
+  );
+  const [watchlistEntriesUserId, setWatchlistEntriesUserId] = useState<
+    number | null
+  >(null);
   const [watchlistPreviewLoading, setWatchlistPreviewLoading] = useState(false);
-  const [watchlistPreviewError, setWatchlistPreviewError] = useState<string | null>(null);
-  const [watchlistPreviewUserId, setWatchlistPreviewUserId] = useState<number | null>(null);
+  const [watchlistPreviewError, setWatchlistPreviewError] = useState<
+    string | null
+  >(null);
+  const [watchlistPreviewUserId, setWatchlistPreviewUserId] = useState<
+    number | null
+  >(null);
   const [watchlistRefreshKey, setWatchlistRefreshKey] = useState(0);
   const filteredAnime = anime;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const sortedAnime = (submittedQuery || USE_MOCK_DATA
-    ? filteredAnime.toSorted((a, b) => {
-        if (sortOption === "score") {
-          return (b.averageScore ?? 0) - (a.averageScore ?? 0);
-        }
+  const sortedAnime =
+    submittedQuery || USE_MOCK_DATA
+      ? filteredAnime.toSorted((a, b) => {
+          if (sortOption === "score") {
+            return (b.averageScore ?? 0) - (a.averageScore ?? 0);
+          }
 
-        if (sortOption === "trending") {
-          return (b.trending ?? 0) - (a.trending ?? 0);
-        }
+          if (sortOption === "trending") {
+            return (b.trending ?? 0) - (a.trending ?? 0);
+          }
 
-        if (sortOption === "year") {
-          return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
-        }
+          if (sortOption === "year") {
+            return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
+          }
 
-        if (sortOption === "title") {
-          const titleA = a.title.english ?? a.title.romaji;
-          const titleB = b.title.english ?? b.title.romaji;
+          if (sortOption === "title") {
+            const titleA = a.title.english ?? a.title.romaji;
+            const titleB = b.title.english ?? b.title.romaji;
 
-          return titleA.localeCompare(titleB);
-        }
+            return titleA.localeCompare(titleB);
+          }
 
-        return 0;
-      })
-    : anime);
+          return 0;
+        })
+      : anime;
 
   const signedInUserId = currentUser?.id;
 
@@ -92,9 +108,7 @@ export function DiscoveryPage({
     if (USE_MOCK_DATA) {
       const animeById = new Map(mockAnime.map((item) => [item.id, item]));
       const previewItems = mockWatchlistEntries
-        .toSorted(
-          (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
-        )
+        .toSorted((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
         .flatMap((entry) => {
           const animeItem = animeById.get(entry.anime_id);
           return animeItem ? [{ entry, anime: animeItem }] : [];
@@ -102,6 +116,7 @@ export function DiscoveryPage({
 
       setWatchlistPreview(previewItems);
       setWatchlistEntries(mockWatchlistEntries);
+      setWatchlistEntriesUserId(userId);
       setWatchlistPreviewUserId(userId);
       setWatchlistPreviewError(null);
       setWatchlistPreviewLoading(false);
@@ -117,12 +132,12 @@ export function DiscoveryPage({
     async function loadWatchlistPreview() {
       setWatchlistPreviewLoading(true);
       setWatchlistPreviewError(null);
-      setWatchlistEntries([]);
 
       try {
         const entries = await getWatchList();
         if (isActive) {
           setWatchlistEntries(entries);
+          setWatchlistEntriesUserId(userId);
         }
         const newestEntries = entries.toSorted(
           (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
@@ -470,7 +485,22 @@ export function DiscoveryPage({
   }
 
   async function handleAddToWatchlist(animeId: number) {
-    await addAnimeToWatchlist(animeId);
+    const newEntry = await addAnimeToWatchlist(animeId);
+    setWatchlistEntries((currentEntries) =>
+      currentEntries.some((entry) => entry.anime_id === animeId)
+        ? currentEntries
+        : [...currentEntries, newEntry],
+    );
+    setWatchlistEntriesUserId(currentUser?.id ?? null);
+    setWatchlistRefreshKey((currentKey) => currentKey + 1);
+  }
+
+  async function handleRemoveFromWatchlist(animeId: number) {
+    await removeAnimeFromWatchlist(animeId);
+    setWatchlistEntries((currentEntries) =>
+      currentEntries.filter((entry) => entry.anime_id !== animeId),
+    );
+    setWatchlistEntriesUserId(currentUser?.id ?? null);
     setWatchlistRefreshKey((currentKey) => currentKey + 1);
   }
 
@@ -496,10 +526,8 @@ export function DiscoveryPage({
     <div className="app">
       <header className="site-header">
         <a className="brand" href="#" aria-label="Boxime Home">
-          <img className="brand-icon" src="/boxime-icon.svg" alt="Boxime Logo" />
-          <span className="brand-text">
-            Boxime
-          </span>
+          <img className="brand-icon" src={boximeIcon} alt="Boxime Logo" />
+          <span className="brand-text">Boxime</span>
         </a>
 
         <div className="header-center">
@@ -557,12 +585,17 @@ export function DiscoveryPage({
       {heroLeftAnime ? (
         <figure className="hero-art hero-art-left">
           <img
-            src={heroLeftAnime.coverImage.extraLarge || heroLeftAnime.coverImage.large}
+            src={
+              heroLeftAnime.coverImage.extraLarge ||
+              heroLeftAnime.coverImage.large
+            }
             alt=""
           />
-          
+
           <figcaption>
-            <span className="anime-title-caption">{heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}</span>
+            <span className="anime-title-caption">
+              {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
+            </span>
           </figcaption>
         </figure>
       ) : (
@@ -574,44 +607,52 @@ export function DiscoveryPage({
 
       <section className="hero" id="discover">
         <div className="hero-message">
+          <div className="top-message">
             <p className="eyebrow">
-              <span className="status-dot" />
-              YOUR NEXT FAVORITE STORY AWAITS
+              <span className="status-dot" />A new favorite story awaits
             </p>
+          </div>
 
+          <div className="middle-message">
             <h1>
               Find your next
               <br />
               <span>world to fall into.</span>
             </h1>
+          </div>
 
+          <div className="bottom-message">
             <p className="hero-description">
               Discover anime, explore new worlds, and start keeping track of the
               stories that stay with you.
             </p>
-
+          </div>
         </div>
 
         <div className="hero-search">
-            <SearchForm
-              query={query}
-              isLoading={isLoading}
-              onFormSubmit={handleFormSubmit}
-              onFormClear={handleFormClear}
-              onQueryChange={handleQueryChange}
-            />
+          <SearchForm
+            query={query}
+            isLoading={isLoading}
+            onFormSubmit={handleFormSubmit}
+            onFormClear={handleFormClear}
+            onQueryChange={handleQueryChange}
+          />
 
-            {error && <p className="error-message">{error}</p>}
+          <p className="search-hint">
+            Start with a title you love. There’s always another story.
+          </p>
 
-            {isLoading && (
-              <p className="loading-message">
-                {loadingMessage || "Loading anime..."}
-              </p>
-            )}
-          </div>
+          {error && <p className="error-message">{error}</p>}
+
+          {isLoading && (
+            <p className="loading-message">
+              {loadingMessage || "Loading anime..."}
+            </p>
+          )}
+        </div>
 
         <div className="hero-stats-container">
-        <aside className="hero-stats" aria-labelledby="hero-stats-title">
+          <aside className="hero-stats" aria-labelledby="hero-stats-title">
             <h2 id="hero-stats-title">My Stats</h2>
             {isCheckingSession && !USE_MOCK_DATA ? (
               <p className="hero-stats-message">Checking your account...</p>
@@ -625,7 +666,7 @@ export function DiscoveryPage({
               <>
                 <div className="hero-stats-total">
                   <strong>{statEntries.length}</strong>
-                  <span>Titles in your list</span>
+                  <span>titles in your list</span>
                 </div>
                 <ul className="hero-stats-list">
                   {watchlistStats.map(({ label, count }) => (
@@ -640,106 +681,113 @@ export function DiscoveryPage({
                 )}
               </>
             )}
-        </aside>
+          </aside>
         </div>
       </section>
 
       <section className="catalog-section" id="featured">
-          <div className="section-heading">
-            <div>
-              <p className="section-kicker">A FEW PLACES TO BEGIN</p>
-              <h2>
-                {displayedQuery
-                  ? `Search results for "${displayedQuery}"`
-                  : "Stories worth discovering"}
-              </h2>
-            </div>
-            <span className="result-count">
-              {filteredAnime.length}{" "}
-              {filteredAnime.length === 1 ? "title" : "titles"}
-            </span>
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">A FEW PLACES TO BEGIN</p>
+            <h2>
+              {displayedQuery
+                ? `Search results for "${displayedQuery}"`
+                : "Stories worth discovering"}
+            </h2>
           </div>
-          <div className="catalog-controls">
-            <SortControl
-              sortOption={sortOption}
-              onSortChange={handleSortOptionChange}
-            />
+          <span className="result-count">
+            {filteredAnime.length}{" "}
+            {filteredAnime.length === 1 ? "title" : "titles"}
+          </span>
+        </div>
+        <div className="catalog-controls">
+          <SortControl
+            sortOption={sortOption}
+            onSortChange={handleSortOptionChange}
+          />
 
-            <div
-              className="view-toggle"
-              role="group"
-              aria-label="Anime display mode"
+          <div
+            className="view-toggle"
+            role="group"
+            aria-label="Anime display mode"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === "grid"}
+              onClick={() => setViewMode("grid")}
             >
-              <button
-                type="button"
-                aria-pressed={viewMode === "grid"}
-                onClick={() => setViewMode("grid")}
-              >
-                Grid
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === "list"}
-                onClick={() => setViewMode("list")}
-              >
-                List
-              </button>
-            </div>
+              <img src={gridIcon} alt="" aria-hidden="true" />
+              Grid
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              <img src={listIcon} alt="" aria-hidden="true" />
+              List
+            </button>
           </div>
+        </div>
 
-          {filteredAnime.length > 0 ? (
-            <>
-              <div
-                className={`anime-grid ${viewMode === "list" ? "anime-grid--list" : ""}`}
-              >
-                {sortedAnime.map((item) => (
-                  <AnimeCard
-                    key={item.id}
-                    anime={item}
-                    isCheckingSession={isCheckingSession}
-                    isReadOnly={USE_MOCK_DATA}
-                    isSignedIn={currentUser !== null}
-                    onAddToWatchlist={handleAddToWatchlist}
-                    onSelect={handleAnimeSelect}
-                  />
-                ))}
-              </div>
-
-              {hasNextPage && (
-                <button
-                  type="button"
-                  className="load-more-button"
-                  onClick={loadMoreAnime}
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Loading..." : "Load more anime"}
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="empty-state">
-              <span className="empty-symbol">⌕</span>
-              <h3>
-                {displayedQuery ? "No titles found" : "No anime to display"}
-              </h3>
-              <p>
-                {displayedQuery
-                  ? `We couldn't find any anime for "${displayedQuery}". Try another title.`
-                  : "Search for an anime title to get started."}
-              </p>
-              <button
-                className="reset-button"
-                onClick={() => {
-                  setQuery("");
-                  setSubmittedQuery("");
-                  setDisplayedQuery("");
-                }}
-                type="button"
-              >
-                Show all titles
-              </button>
+        {filteredAnime.length > 0 ? (
+          <>
+            <div
+              className={`anime-grid ${viewMode === "list" ? "anime-grid--list" : ""}`}
+            >
+              {sortedAnime.map((item) => (
+                <AnimeCard
+                  key={item.id}
+                  anime={item}
+                  isCheckingSession={isCheckingSession}
+                  isReadOnly={USE_MOCK_DATA}
+                  isSignedIn={currentUser !== null}
+                  isInWatchlist={
+                    watchlistEntriesUserId === currentUser?.id &&
+                    watchlistEntries.some((entry) => entry.anime_id === item.id)
+                  }
+                  onAddToWatchlist={handleAddToWatchlist}
+                  onRemoveFromWatchlist={handleRemoveFromWatchlist}
+                  onSelect={handleAnimeSelect}
+                />
+              ))}
             </div>
-          )}
+
+            {hasNextPage && (
+              <button
+                type="button"
+                className="load-more-button"
+                onClick={loadMoreAnime}
+                disabled={isLoading}
+              >
+                {isLoading ? "Loading..." : "Load more anime"}
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="empty-state">
+            <span className="empty-symbol">⌕</span>
+            <h3>
+              {displayedQuery ? "No titles found" : "No anime to display"}
+            </h3>
+            <p>
+              {displayedQuery
+                ? `We couldn't find any anime for "${displayedQuery}". Try another title.`
+                : "Search for an anime title to get started."}
+            </p>
+            <button
+              className="reset-button"
+              onClick={() => {
+                setQuery("");
+                setSubmittedQuery("");
+                setDisplayedQuery("");
+              }}
+              type="button"
+            >
+              Show all titles
+            </button>
+          </div>
+        )}
       </section>
 
       {heroRightEntry ? (
@@ -756,7 +804,9 @@ export function DiscoveryPage({
               {heroRightEntry.anime.title.english ??
                 heroRightEntry.anime.title.romaji}
             </span>
-            <span className="hero-art-status">{heroRightEntry.entry.status}</span>
+            <span className="hero-art-status">
+              {heroRightEntry.entry.status}
+            </span>
           </figcaption>
         </figure>
       ) : (
@@ -788,89 +838,85 @@ export function DiscoveryPage({
         className="discovery-side-panel watchlist-preview-panel"
         aria-labelledby="watchlist-preview-title"
       >
-          <div className="side-panel-heading">
-            <div>
-              <h2 id="watchlist-preview-title">My Watchlist</h2>
-            </div>
-            <Link to="/watchlist" aria-label="View your full watchlist">
-              View all
-            </Link>
+        <div className="side-panel-heading">
+          <div>
+            <h2 id="watchlist-preview-title">My Watchlist</h2>
           </div>
+          <Link to="/watchlist" aria-label="View your full watchlist">
+            View all
+          </Link>
+        </div>
 
-          {USE_MOCK_DATA ? (
-            <>
-              <p className="side-panel-note">
-                Ordered by most recently updated.
-              </p>
-              {watchlistPreview.length > 0 ? (
-                <ul
-                  className="side-watchlist-list"
-                  tabIndex={0}
-                  aria-label="Your anime watchlist, ordered by most recently updated"
-                >
-                  {watchlistPreview.map(({ entry, anime: item }) => (
-                    <li key={entry.anime_id}>
-                      <span>{item.title.english ?? item.title.romaji}</span>
-                      <span className="side-anime-meta">
-                        {entry.status} · Episode {entry.progress}
-                        {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="side-panel-note">
-                  Your sample watchlist is empty.
-                </p>
-              )}
-            </>
-          ) : isCheckingSession ? (
-            <p className="side-panel-note">Checking your account...</p>
-          ) : !currentUser ? (
-            <p className="side-panel-note">
-              <Link to="/login">Sign in</Link> to see your watchlist here.
-            </p>
-          ) : isWatchlistPreviewLoading ? (
-            <p className="side-panel-note">Loading your watchlist...</p>
-          ) : watchlistPreviewError ? (
-            <p className="error-message">{watchlistPreviewError}</p>
-          ) : watchlistPreview.length > 0 ? (
-            <ul
-              className="side-watchlist-list"
-              tabIndex={0}
-              aria-label="Your anime watchlist, ordered by most recently updated"
-            >
-              {watchlistPreview.map(({ entry, anime: item }) => (
-                <li key={entry.anime_id}>
-                  <span>{item.title.english ?? item.title.romaji}</span>
-                  <span className="side-anime-meta">
-                    {entry.status} · Episode {entry.progress}
-                    {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="side-panel-note">
-              Your list is empty. Add anime from Discovery to start tracking.
-            </p>
-          )}
-        </aside>
-
-        {showBackToTop && (
-          <button
-            className="back-to-top"
-            onClick={() => {
-              window.scrollTo({
-                top: 0,
-                behavior: "smooth",
-              });
-            }}
-            aria-label="Back to top"
+        {USE_MOCK_DATA ? (
+          <>
+            <p className="side-panel-note">Ordered by most recently updated.</p>
+            {watchlistPreview.length > 0 ? (
+              <ul
+                className="side-watchlist-list"
+                tabIndex={0}
+                aria-label="Your anime watchlist, ordered by most recently updated"
+              >
+                {watchlistPreview.map(({ entry, anime: item }) => (
+                  <li key={entry.anime_id}>
+                    <span>{item.title.english ?? item.title.romaji}</span>
+                    <span className="side-anime-meta">
+                      {entry.status} · Episode {entry.progress}
+                      {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="side-panel-note">Your sample watchlist is empty.</p>
+            )}
+          </>
+        ) : isCheckingSession ? (
+          <p className="side-panel-note">Checking your account...</p>
+        ) : !currentUser ? (
+          <p className="side-panel-note">
+            <Link to="/login">Sign in</Link> to see your watchlist here.
+          </p>
+        ) : isWatchlistPreviewLoading ? (
+          <p className="side-panel-note">Loading your watchlist...</p>
+        ) : watchlistPreviewError ? (
+          <p className="error-message">{watchlistPreviewError}</p>
+        ) : watchlistPreview.length > 0 ? (
+          <ul
+            className="side-watchlist-list"
+            tabIndex={0}
+            aria-label="Your anime watchlist, ordered by most recently updated"
           >
-            ↑
-          </button>
+            {watchlistPreview.map(({ entry, anime: item }) => (
+              <li key={entry.anime_id}>
+                <span>{item.title.english ?? item.title.romaji}</span>
+                <span className="side-anime-meta">
+                  {entry.status} · Episode {entry.progress}
+                  {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="side-panel-note">
+            Your list is empty. Add anime from Discovery to start tracking.
+          </p>
         )}
+      </aside>
+
+      {showBackToTop && (
+        <button
+          className="back-to-top"
+          onClick={() => {
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            });
+          }}
+          aria-label="Back to top"
+        >
+          ↑
+        </button>
+      )}
 
       <footer className="site-footer">
         <section className="about-section" id="about">
@@ -889,7 +935,9 @@ export function DiscoveryPage({
           isSignedIn={currentUser !== null}
           actions={
             USE_MOCK_DATA ? (
-              <p className="side-panel-note">Demo watchlist data is read-only.</p>
+              <p className="side-panel-note">
+                Demo watchlist data is read-only.
+              </p>
             ) : undefined
           }
         />
