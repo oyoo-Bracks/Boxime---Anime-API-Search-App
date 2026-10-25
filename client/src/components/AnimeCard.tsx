@@ -102,8 +102,10 @@ export function AnimeCard({
         role="button"
         aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
       >
-        <h3>{anime.title.english ?? anime.title.romaji}</h3>
-
+      
+        <div className="anime-title">
+          <h3>{anime.title.english ?? anime.title.romaji}</h3>
+        </div>
         <div className="anime-meta">
           <span>{anime.seasonYear ?? "Year unknown"}</span>
           <span>
@@ -112,7 +114,6 @@ export function AnimeCard({
               : "No score"}
           </span>
         </div>
-
         <div className="anime-genres">
           {anime.genres.slice(0, 2).join(" · ")}
         </div>

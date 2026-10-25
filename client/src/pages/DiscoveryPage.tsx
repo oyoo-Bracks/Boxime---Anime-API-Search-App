@@ -584,6 +584,7 @@ export function DiscoveryPage({
 
       {heroLeftAnime ? (
         <figure className="hero-art hero-art-left">
+          <div className="hero-art-container">
           <img
             src={
               heroLeftAnime.coverImage.extraLarge ||
@@ -597,6 +598,7 @@ export function DiscoveryPage({
               {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
             </span>
           </figcaption>
+          </div>
         </figure>
       ) : (
         <div
@@ -642,11 +644,13 @@ export function DiscoveryPage({
             Start with a title you love. There’s always another story.
           </p>
 
-          {error && <p className="error-message">{error}</p>}
-
-          {isLoading && (
-            <p className="loading-message">
-              {loadingMessage || "Loading anime..."}
+          {error ? (
+            <p className="error-message">{error}</p>
+          ) : (
+            <p
+              className={`loading-message ${isLoading ? "visible" : "invisible"}`}
+            >
+              {isLoading ? loadingMessage : "loading anime..."}
             </p>
           )}
         </div>
@@ -792,6 +796,7 @@ export function DiscoveryPage({
 
       {heroRightEntry ? (
         <figure className="hero-art hero-art-right">
+          <div className="hero-art-container">
           <img
             src={
               heroRightEntry.anime.coverImage.extraLarge ||
@@ -808,6 +813,7 @@ export function DiscoveryPage({
               {heroRightEntry.entry.status}
             </span>
           </figcaption>
+          </div>
         </figure>
       ) : (
         <div
