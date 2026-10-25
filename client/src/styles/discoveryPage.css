@@ -466,7 +466,7 @@
 }
 
 .loading-message {
-  padding-top: 5px;
+  padding: 5px 0;
   color: var(--accent-strong);
 }
 
@@ -968,6 +968,27 @@
   align-items: stretch;
   padding: 10px;
 }
+
+.sign-in-prompt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+
 
 .anime-card {
   display: flex;

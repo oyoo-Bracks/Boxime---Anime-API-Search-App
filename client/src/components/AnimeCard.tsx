@@ -150,6 +150,7 @@ export function AnimeCard({
               Checking account…
             </button>
           ) : isSignedIn ? (
+            <>
             <button
               className={
                 isInWatchlist
@@ -170,13 +171,8 @@ export function AnimeCard({
                 aria-hidden="true"
               />
             </button>
-          ) : (
-            <Link className="add-to-watch-list-button" to="/login">
-              Sign in to add
-            </Link>
-          )}
 
-          <button
+              <button
             className={
               isFavorited
                 ? "unmark-as-favorite-button"
@@ -194,6 +190,14 @@ export function AnimeCard({
               aria-hidden="true"
             />
           </button>
+          </>
+          ) : (
+            <Link className="sign-in-prompt-button" to="/login">
+              Sign in to add
+            </Link>
+          )}
+
+        
         </div>
 
         {watchlistError && (
