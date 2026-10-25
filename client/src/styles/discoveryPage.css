@@ -970,22 +970,28 @@
 }
 
 .sign-in-prompt-button {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 12px;
+  justify-self: center;
+  padding: 3px 5px;
   border: 1px solid var(--accent);
   border-radius: 8px;
-  background-color: transparent;
+  background-color: var(--surface);
   color: var(--accent);
-  font: inherit;
-  font-weight: 600;
+  font-family: var(--button-font);
+  font-size: 1rem;
+  margin-bottom: 10px;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
     opacity 0.2s ease;
+}
+
+.sign-in-prompt-button:hover {
+  background-color: var(--accent);
+  color: var(--background);
 }
 
 

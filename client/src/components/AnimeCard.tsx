@@ -102,7 +102,6 @@ export function AnimeCard({
         role="button"
         aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
       >
-      
         <div className="anime-title">
           <h3>{anime.title.english ?? anime.title.romaji}</h3>
         </div>
@@ -123,7 +122,7 @@ export function AnimeCard({
         className="anime-card-actions"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="anime-card-actions-buttons">
+        
           {isReadOnly ? (
             <button
               className={
@@ -150,55 +149,55 @@ export function AnimeCard({
               Checking account…
             </button>
           ) : isSignedIn ? (
-            <>
-            <button
-              className={
-                isInWatchlist
-                  ? "remove-from-watchlist-button"
-                  : "add-to-watch-list-button"
-              }
-              type="button"
-              onClick={() => void handleWatchlistToggle()}
-              disabled={isUpdatingWatchlist}
-              aria-busy={isUpdatingWatchlist}
-              aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
-            >
-              <img
-                src={
-                  isInWatchlist ? removeFromWatchlistIcon : addToWatchlistIcon
+            <div className="anime-card-actions-buttons">
+              <button
+                className={
+                  isInWatchlist
+                    ? "remove-from-watchlist-button"
+                    : "add-to-watch-list-button"
                 }
-                alt=""
-                aria-hidden="true"
-              />
-            </button>
+                type="button"
+                onClick={() => void handleWatchlistToggle()}
+                disabled={isUpdatingWatchlist}
+                aria-busy={isUpdatingWatchlist}
+                aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
+              >
+                <img
+                  src={
+                    isInWatchlist ? removeFromWatchlistIcon : addToWatchlistIcon
+                  }
+                  alt=""
+                  aria-hidden="true"
+                />
+              </button>
 
               <button
-            className={
-              isFavorited
-                ? "unmark-as-favorite-button"
-                : "mark-as-favorite-button"
-            }
-            type="button"
-            onClick={() => setIsFavorited((currentState) => !currentState)}
-            aria-pressed={isFavorited}
-            aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
-            title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-          >
-            <img
-              src={isFavorited ? markedFavoriteIcon : unmarkedFavoriteIcon}
-              alt=""
-              aria-hidden="true"
-            />
-          </button>
-          </>
+                className={
+                  isFavorited
+                    ? "unmark-as-favorite-button"
+                    : "mark-as-favorite-button"
+                }
+                type="button"
+                onClick={() => setIsFavorited((currentState) => !currentState)}
+                aria-pressed={isFavorited}
+                aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
+                title={
+                  isFavorited ? "Remove from favorites" : "Add to favorites"
+                }
+              >
+                <img
+                  src={isFavorited ? markedFavoriteIcon : unmarkedFavoriteIcon}
+                  alt=""
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           ) : (
             <Link className="sign-in-prompt-button" to="/login">
               Sign in to add
             </Link>
           )}
-
-        
-        </div>
+    
 
         {watchlistError && (
           <p className="anime-card-watchlist-message" role="status">
