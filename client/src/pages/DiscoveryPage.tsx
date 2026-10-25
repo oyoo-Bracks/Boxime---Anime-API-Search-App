@@ -582,30 +582,32 @@ export function DiscoveryPage({
         </div>
       </header>
 
-      {heroLeftAnime ? (
-        <figure className="hero-art hero-art-left">
-          <div className="hero-art-container">
-          <img
-            src={
-              heroLeftAnime.coverImage.extraLarge ||
-              heroLeftAnime.coverImage.large
-            }
-            alt=""
-          />
+      <figure className="hero-art hero-art-left">
+        <div className="hero-art-container">
+          {heroLeftAnime ? (
+            <>
+              <img
+                src={
+                  heroLeftAnime.coverImage.extraLarge ||
+                  heroLeftAnime.coverImage.large
+                }
+                alt=""
+              />
 
-          <figcaption>
-            <span className="anime-title-caption">
-              {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
-            </span>
-          </figcaption>
-          </div>
-        </figure>
-      ) : (
-        <div
-          className="hero-art hero-art-left hero-art-empty"
-          aria-hidden="true"
-        />
-      )}
+              <figcaption>
+                <span className="anime-title-caption">
+                  {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
+                </span>
+              </figcaption>
+            </>
+          ) : (
+            <div
+              className="hero-art hero-art-left hero-art-empty"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+      </figure>
 
       <section className="hero" id="discover">
         <div className="hero-message">
@@ -794,33 +796,35 @@ export function DiscoveryPage({
         )}
       </section>
 
-      {heroRightEntry ? (
-        <figure className="hero-art hero-art-right">
-          <div className="hero-art-container">
-          <img
-            src={
-              heroRightEntry.anime.coverImage.extraLarge ||
-              heroRightEntry.anime.coverImage.large
-            }
-            alt=""
-          />
-          <figcaption>
-            <span className="anime-title-caption">
-              {heroRightEntry.anime.title.english ??
-                heroRightEntry.anime.title.romaji}
-            </span>
-            <span className="hero-art-status">
-              {heroRightEntry.entry.status}
-            </span>
-          </figcaption>
-          </div>
-        </figure>
-      ) : (
-        <div
-          className="hero-art hero-art-right hero-art-empty"
-          aria-hidden="true"
-        />
-      )}
+      <figure className="hero-art hero-art-right">
+        <div className="hero-art-container">
+          {heroRightEntry ? (
+            <>
+              <img
+                src={
+                  heroRightEntry.anime.coverImage.extraLarge ||
+                  heroRightEntry.anime.coverImage.large
+                }
+                alt=""
+              />
+              <figcaption>
+                <span className="anime-title-caption">
+                  {heroRightEntry.anime.title.english ??
+                    heroRightEntry.anime.title.romaji}
+                </span>
+                <span className="hero-art-status">
+                  {heroRightEntry.entry.status}
+                </span>
+              </figcaption>
+            </>
+          ) : (
+            <div
+              className="hero-art hero-art-right hero-art-empty"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+      </figure>
 
       <aside
         className="discovery-side-panel notes-panel"

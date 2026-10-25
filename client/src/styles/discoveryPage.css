@@ -355,7 +355,7 @@
   background: var(--surface-raised);
   padding: 2px 6px;
   border: 1px solid white;
-  width: max-content;
+  max-width: max-content;
 }
 
 .hero-art-empty {
@@ -870,6 +870,7 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
+ 
   gap: 20px;
   width: 100%;
   padding: 15px 13px 15px 0;
@@ -886,9 +887,10 @@
 }
 
 .section-heading h2 {
-  font-size: clamp(23px, 3vw, 30px);
-  letter-spacing: -1px;
+  font-size: 20px;
   font-family: var(--kicker-font);
+  letter-spacing: 2px;
+  
 }
 
 .result-count {
@@ -974,13 +976,13 @@
   flex-direction: column;
   align-items: center;
   justify-self: center;
-  padding: 3px 5px;
-  border: 1px solid var(--accent);
+  padding: 3px 10px;
   border-radius: 8px;
-  background-color: var(--surface);
-  color: var(--accent);
+  background-color: var(--accent);
+  color: var(--background);
   font-family: var(--button-font);
   font-size: 1rem;
+  letter-spacing: 0.5px;
   margin-bottom: 10px;
   cursor: pointer;
   transition:
@@ -990,7 +992,7 @@
 }
 
 .sign-in-prompt-button:hover {
-  background-color: var(--accent);
+  background-color: var(--accent-strong);
   color: var(--background);
 }
 
@@ -1196,6 +1198,8 @@
 .anime-title h3 {
   display: inline-block;
   max-width: max-content;
+  font-family: var(--hero-font);
+  font-size: 18px;
 }
 
 .anime-genres {
