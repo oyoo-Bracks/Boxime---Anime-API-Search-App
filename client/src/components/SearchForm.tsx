@@ -34,18 +34,28 @@ export function SearchForm({ query, isLoading, onFormSubmit, onFormClear, onQuer
         placeholder="Search anime by title..."
         aria-label="Search anime by title"
       />
-      {query && (
+      {query && !isLoading && (
         <button
           className="clear-search"
           type="button"
           onClick={onFormClear}
           aria-label="Clear search"
         >
-          x
+          X
         </button>
       )}
-      <button className="search-button" type="submit" disabled={isLoading}>
-        {isLoading ? "Searching..." : "Search"}
+      <button
+        className="search-button"
+        type="submit"
+        disabled={isLoading}
+        aria-label={isLoading ? "Searching" : "Search anime"}
+        aria-busy={isLoading}
+      >
+        {isLoading ? (
+          <span className="loading-spinner" aria-hidden="true"></span>
+        ) : (
+          "Search"
+        )}
       </button>
     </form>
   );
