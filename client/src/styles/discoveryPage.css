@@ -30,7 +30,6 @@
   height: 100%;
   width: 100%;
   padding: 10px;
-
 }
 
 .side-watchlist-section {
@@ -38,7 +37,6 @@
   width: 100%;
   padding: 10px;
 }
-
 
 .notes-panel {
   grid-area: notes;
@@ -762,7 +760,7 @@
   position: sticky;
   top: 20px;
   min-width: 0;
-  padding: 18px;
+  padding: 4%;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -793,19 +791,21 @@
   scrollbar-color: var(--accent-muted) var(--surface);
 }
 
-
-
 .side-watchlist-list li,
 .side-notes-list li {
   display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
   width: 100%;
-  gap: 5px;
-  padding: 10px;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 10px;
   border: 1px solid transparent;
   border-radius: 9px;
   background: rgb(1 25 54 / 42%);
   color: var(--text);
-  text-align: left;
+  width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .side-notes-list li {
@@ -822,7 +822,7 @@
   display: block;
 }
 
-.side-notes-meta{
+.side-notes-meta {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 10px;
@@ -833,8 +833,22 @@
 .side-anime-meta {
   color: var(--accent);
   font-size: 0.72rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 5px;
+  font-family: var(--small-font);
+  justify-items: center;
+  width: 100%;
+}
+
+.side-anime-status {
+  flex: 0 1 auto;
+  font-size: 14px;
+}
+
+.side-anime-progress {
+  flex: 0 1 auto;
+  font-size: 14px;
 }
 
 .side-panel-heading {
@@ -850,11 +864,11 @@
   white-space: nowrap;
 }
 
-.side-watchlist-list li {
-  overflow-wrap: anywhere;
+.side-anime-title {
+  width:auto;
+  font-size: 18px;
+  font-family: var(--main-font);
 }
-
-
 
 .side-watchlist-list:focus-visible {
   outline: 2px solid var(--accent-strong);

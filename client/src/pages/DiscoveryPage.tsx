@@ -827,10 +827,7 @@ export function DiscoveryPage({
       </figure>
 
       <div className="side-notes-section">
-        <aside
-          className="side-panel notes-panel"
-          aria-labelledby="notes-title"
-        >
+        <aside className="side-panel notes-panel" aria-labelledby="notes-title">
           <h2 id="notes-title">My Notes</h2>
 
           <ul className="side-notes-list">
@@ -911,13 +908,14 @@ export function DiscoveryPage({
             >
               {watchlistPreview.map(({ entry, anime: item }) => (
                 <li key={entry.anime_id}>
-                  <span>{item.title.english ?? item.title.romaji}</span>
+                  <span className="side-anime-title">
+                    {item.title.english ?? item.title.romaji}
+                  </span>
                   <div className="side-anime-meta">
-                    <span className="side-anime-status">
-                      {entry.status} · Episode {entry.progress}
-                    </span>
-                    <span className="side-anime-episodes">
-                      {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                    <span className="side-anime-status">{entry.status}</span>
+                    <span className="side-anime-progress">
+                      Episode {entry.progress} /{" "}
+                      {item.episodes !== null ? `${item.episodes}` : " eps"}
                     </span>
                   </div>
                 </li>
