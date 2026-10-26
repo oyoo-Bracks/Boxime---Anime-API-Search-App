@@ -826,92 +826,110 @@ export function DiscoveryPage({
         </div>
       </figure>
 
-      <aside
-        className="discovery-side-panel notes-panel"
-        aria-labelledby="notes-title"
-      >
-        <h2 id="notes-title">My Notes</h2>
+      <div className="side-notes-section">
+        <aside
+          className="side-panel notes-panel"
+          aria-labelledby="notes-title"
+        >
+          <h2 id="notes-title">My Notes</h2>
 
-        <ul className="side-notes-list">
-          {mockNotes.map((note) => (
-            <li key={note.id}>
-              <p>{note.text}</p>
-              {note.animeTitle && (
-                <span className="side-anime-meta">{note.animeTitle}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </aside>
+          <ul className="side-notes-list">
+            {mockNotes.map((note) => (
+              <li key={note.id}>
+                <p>{note.text}</p>
 
-      <aside
-        className="discovery-side-panel watchlist-preview-panel"
-        aria-labelledby="watchlist-preview-title"
-      >
-        <div className="side-panel-heading">
-          <div>
-            <h2 id="watchlist-preview-title">My Watchlist</h2>
-          </div>
-          <Link to="/watchlist" aria-label="View your full watchlist">
-            View all
-          </Link>
-        </div>
-
-        {USE_MOCK_DATA ? (
-          <>
-            <p className="side-panel-note">Ordered by most recently updated.</p>
-            {watchlistPreview.length > 0 ? (
-              <ul
-                className="side-watchlist-list"
-                tabIndex={0}
-                aria-label="Your anime watchlist, ordered by most recently updated"
-              >
-                {watchlistPreview.map(({ entry, anime: item }) => (
-                  <li key={entry.anime_id}>
-                    <span>{item.title.english ?? item.title.romaji}</span>
-                    <span className="side-anime-meta">
-                      {entry.status} · Episode {entry.progress}
-                      {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="side-panel-note">Your sample watchlist is empty.</p>
-            )}
-          </>
-        ) : isCheckingSession ? (
-          <p className="side-panel-note">Checking your account...</p>
-        ) : !currentUser ? (
-          <p className="side-panel-note">
-            <Link to="/login">Sign in</Link> to see your watchlist here.
-          </p>
-        ) : isWatchlistPreviewLoading ? (
-          <p className="side-panel-note">Loading your watchlist...</p>
-        ) : watchlistPreviewError ? (
-          <p className="error-message">{watchlistPreviewError}</p>
-        ) : watchlistPreview.length > 0 ? (
-          <ul
-            className="side-watchlist-list"
-            tabIndex={0}
-            aria-label="Your anime watchlist, ordered by most recently updated"
-          >
-            {watchlistPreview.map(({ entry, anime: item }) => (
-              <li key={entry.anime_id}>
-                <span>{item.title.english ?? item.title.romaji}</span>
-                <span className="side-anime-meta">
-                  {entry.status} · Episode {entry.progress}
-                  {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
-                </span>
+                <div className="side-notes-meta">
+                  <span className="side-notes-anime-title">
+                    {note.animeTitle}
+                  </span>
+                  <span className="side-notes-date">{note.date}</span>
+                </div>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="side-panel-note">
-            Your list is empty. Add anime from Discovery to start tracking.
-          </p>
-        )}
-      </aside>
+        </aside>
+      </div>
+
+      <div className="side-watchlist-section">
+        <aside
+          className="side-panel watchlist-preview-panel"
+          aria-labelledby="watchlist-preview-title"
+        >
+          <div className="side-panel-heading">
+            <div>
+              <h2 id="watchlist-preview-title">My Watchlist</h2>
+            </div>
+            <Link to="/watchlist" aria-label="View your full watchlist">
+              View all
+            </Link>
+          </div>
+
+          {USE_MOCK_DATA ? (
+            <>
+              <p className="side-panel-note">
+                Ordered by most recently updated.
+              </p>
+              {watchlistPreview.length > 0 ? (
+                <ul
+                  className="side-watchlist-list"
+                  tabIndex={0}
+                  aria-label="Your anime watchlist, ordered by most recently updated"
+                >
+                  {watchlistPreview.map(({ entry, anime: item }) => (
+                    <li key={entry.anime_id}>
+                      <span>{item.title.english ?? item.title.romaji}</span>
+                      <span className="side-anime-meta">
+                        {entry.status} · Episode {entry.progress}
+                        {item.episodes !== null
+                          ? ` / ${item.episodes}`
+                          : " eps"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="side-panel-note">
+                  Your sample watchlist is empty.
+                </p>
+              )}
+            </>
+          ) : isCheckingSession ? (
+            <p className="side-panel-note">Checking your account...</p>
+          ) : !currentUser ? (
+            <p className="side-panel-note">
+              <Link to="/login">Sign in</Link> to see your watchlist here.
+            </p>
+          ) : isWatchlistPreviewLoading ? (
+            <p className="side-panel-note">Loading your watchlist...</p>
+          ) : watchlistPreviewError ? (
+            <p className="error-message">{watchlistPreviewError}</p>
+          ) : watchlistPreview.length > 0 ? (
+            <ul
+              className="side-watchlist-list"
+              tabIndex={0}
+              aria-label="Your anime watchlist, ordered by most recently updated"
+            >
+              {watchlistPreview.map(({ entry, anime: item }) => (
+                <li key={entry.anime_id}>
+                  <span>{item.title.english ?? item.title.romaji}</span>
+                  <div className="side-anime-meta">
+                    <span className="side-anime-status">
+                      {entry.status} · Episode {entry.progress}
+                    </span>
+                    <span className="side-anime-episodes">
+                      {item.episodes !== null ? ` / ${item.episodes}` : " eps"}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="side-panel-note">
+              Your list is empty. Add anime from Discovery to start tracking.
+            </p>
+          )}
+        </aside>
+      </div>
 
       {showBackToTop && (
         <button

@@ -26,12 +26,28 @@
   height: auto;
 }
 
+.side-notes-section {
+  height: 100%;
+  width: 100%;
+  padding: 10px;
+
+}
+
+.side-watchlist-section {
+  height: 100%;
+  width: 100%;
+  padding: 10px;
+}
+
+
 .notes-panel {
   grid-area: notes;
 }
 
 .watchlist-preview-panel {
   grid-area: watchlist-preview;
+  max-height: 100%;
+  height: auto;
 }
 
 .logout-button {
@@ -88,18 +104,6 @@
   justify-content: flex-end;
 }
 
-.brand-mark {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: var(--background);
-  background: var(--accent);
-  border-radius: 11px;
-  font-size: 20px;
-  font-weight: 900;
-}
-
 .brand-text {
   color: var(--accent-strong);
   font-weight: 750;
@@ -128,10 +132,6 @@
 .main-nav a:hover,
 .main-nav .account-menu summary:hover,
 .sign-in:hover {
-  color: var(--text);
-}
-
-.main-nav .nav-active {
   color: var(--text);
 }
 
@@ -755,12 +755,12 @@
   align-items: center;
 }
 
-.discovery-side-panel {
+.side-panel {
   display: flex;
   flex-direction: column;
   gap: 14px;
   position: sticky;
-  top: 18px;
+  top: 20px;
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--border);
@@ -768,7 +768,7 @@
   background: var(--surface);
 }
 
-.discovery-side-panel h2 {
+.side-panel h2 {
   font-size: 1.1rem;
   line-height: 1.35;
 }
@@ -779,16 +779,22 @@
   line-height: 1.55;
 }
 
-.side-anime-list,
 .side-watchlist-list,
 .side-notes-list {
   display: grid;
+  max-height: 70vh;
+  height: auto;
   gap: 8px;
   padding: 0;
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-muted) var(--surface);
 }
 
-.side-anime-list button,
+
+
 .side-watchlist-list li,
 .side-notes-list li {
   display: grid;
@@ -808,32 +814,27 @@
 
 .side-notes-list p {
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 18px;
   line-height: 1.5;
 }
 
-.side-notes-list .side-anime-meta {
+.side-note-anime-title {
   display: block;
 }
 
-.side-anime-list button {
-  font: inherit;
-  cursor: pointer;
-}
-
-.side-anime-list button:hover {
-  border-color: var(--accent-muted);
-  background: rgb(1 25 54 / 68%);
-}
-
-.side-anime-list button:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
+.side-notes-meta{
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--accent);
 }
 
 .side-anime-meta {
   color: var(--accent);
   font-size: 0.72rem;
+  display: flex;
+  gap: 5px;
 }
 
 .side-panel-heading {
@@ -853,13 +854,7 @@
   overflow-wrap: anywhere;
 }
 
-.side-watchlist-list {
-  max-height: 55vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-muted) var(--surface);
-}
+
 
 .side-watchlist-list:focus-visible {
   outline: 2px solid var(--accent-strong);
@@ -870,7 +865,7 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
- 
+
   gap: 20px;
   width: 100%;
   padding: 15px 13px 15px 0;
@@ -890,7 +885,6 @@
   font-size: 20px;
   font-family: var(--kicker-font);
   letter-spacing: 2px;
-  
 }
 
 .result-count {
@@ -995,8 +989,6 @@
   background-color: var(--accent-strong);
   color: var(--background);
 }
-
-
 
 .anime-card {
   display: flex;
@@ -1104,59 +1096,6 @@
   height: 135px;
 }
 
-.poster-solo {
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    var(--accent),
-    #334454 55%,
-    var(--background)
-  );
-}
-
-.poster-violet {
-  background: radial-gradient(
-    ellipse at 50% 40%,
-    var(--danger),
-    #57394c 52%,
-    var(--background)
-  );
-}
-
-.poster-apothecary {
-  background: radial-gradient(
-    ellipse at 50% 40%,
-    var(--accent-strong),
-    #665a3d 52%,
-    var(--background)
-  );
-}
-
-.poster-index,
-.poster-caption {
-  position: absolute;
-  color: rgb(217 217 217 / 75%);
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-
-.poster-index {
-  top: 14px;
-  left: 14px;
-}
-
-.poster-caption {
-  right: 12px;
-  bottom: 14px;
-  left: 12px;
-  text-align: center;
-}
-
-.poster-symbol {
-  color: rgb(217 217 217 / 80%);
-  font-size: 65px;
-  text-shadow: 0 0 35px rgb(217 217 217 / 25%);
-}
-
 .anime-details {
   flex: 1;
   min-width: 0;
@@ -1176,10 +1115,6 @@
   gap: 7px;
   color: var(--muted);
   font-size: 10px;
-}
-
-.meta-dot {
-  color: var(--accent);
 }
 
 .anime-details .anime-title {
@@ -1207,12 +1142,6 @@
   color: var(--muted);
   font-size: 0.75rem;
   line-height: 1.4;
-}
-
-.anime-details p {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
 }
 
 .empty-state {
