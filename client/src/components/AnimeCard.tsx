@@ -63,6 +63,7 @@ export function AnimeCard({
   return (
     <article
       className="anime-card"
+      tabIndex={0}
       onClick={(event) => {
         if (
           event.target instanceof Element &&
@@ -98,7 +99,6 @@ export function AnimeCard({
             openAnimeDetails();
           }
         }}
-        tabIndex={0}
         role="button"
         aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
       >

@@ -1,4 +1,5 @@
 import searchIcon from "../assets/search-icon.svg";
+import { useRef } from "react";
 
 type SearchFormProps = {
   query: string;
@@ -8,7 +9,15 @@ type SearchFormProps = {
   onQueryChange: (query: string) => void;
 };
 
-export function SearchForm({ query, isLoading, onFormSubmit, onFormClear, onQueryChange }: SearchFormProps) {
+export function SearchForm({
+  query,
+  isLoading,
+  onFormSubmit,
+  onFormClear,
+  onQueryChange,
+}: SearchFormProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   return (
     <form
       className="search-form"
@@ -24,11 +33,15 @@ export function SearchForm({ query, isLoading, onFormSubmit, onFormClear, onQuer
       }}
       role="search"
     >
-      <img src={searchIcon} alt="Search Icon" className="search-icon" aria-hidden="true">
-        
-      </img>
+      <img
+        src={searchIcon}
+        alt="Search Icon"
+        className="search-icon"
+        aria-hidden="true"
+      ></img>
       <input
         type="search"
+        ref={inputRef}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder="Search anime by title..."
@@ -47,6 +60,13 @@ export function SearchForm({ query, isLoading, onFormSubmit, onFormClear, onQuer
       <button
         className="search-button"
         type="submit"
+        onClick={() => {
+          if (!query) {
+            if (inputRef.current) {
+              inputRef.current.focus();
+            }
+          }
+        }}
         disabled={isLoading}
         aria-label={isLoading ? "Searching" : "Search anime"}
         aria-busy={isLoading}

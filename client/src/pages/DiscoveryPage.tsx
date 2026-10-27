@@ -572,13 +572,13 @@ export function DiscoveryPage({
             ) : currentUser ? (
               <button
                 type="button"
-                className="sign-in logout-button"
+                className="log-out-button"
                 onClick={() => void onLogout?.()}
               >
                 Log out
               </button>
             ) : (
-              <Link className="sign-in" to="/login">
+              <Link className="sign-in-button" to="/login">
                 Sign in
               </Link>
             )}
@@ -586,7 +586,25 @@ export function DiscoveryPage({
         </header>
 
         <figure className="hero-art hero-art-left">
-          <div className="hero-art-container">
+          <div
+            className="hero-art-container"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleAnimeSelect(
+                  heroLeftAnime,
+                  event.currentTarget as HTMLElement,
+                );
+              }
+            }}
+            onClick={(event) => {
+              handleAnimeSelect(
+                heroLeftAnime,
+                event.currentTarget as HTMLElement,
+              );
+            }}
+          >
             {heroLeftAnime ? (
               <>
                 <img
@@ -802,7 +820,27 @@ export function DiscoveryPage({
         </section>
 
         <figure className="hero-art hero-art-right">
-          <div className="hero-art-container">
+          <div
+            className="hero-art-container"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleAnimeSelect(
+                  heroLeftAnime,
+                  event.currentTarget as HTMLElement,
+                );
+              }
+            }}
+            tabIndex={0}
+            onClick={(event) => {
+              if (heroRightEntry) {
+                handleAnimeSelect(
+                  heroRightEntry.anime,
+                  event.currentTarget as HTMLElement,
+                );
+              }
+            }}
+          >
             {heroRightEntry && currentUser ? (
               <>
                 <img
@@ -817,7 +855,9 @@ export function DiscoveryPage({
                     {heroRightEntry.anime.title.english ??
                       heroRightEntry.anime.title.romaji}
                   </span>
-                  <span  className={`hero-art-status ${heroRightEntry.entry.status.toLowerCase()}`}>
+                  <span
+                    className={`hero-art-status ${heroRightEntry.entry.status.toLowerCase()}`}
+                  >
                     {heroRightEntry.entry.status}
                   </span>
                 </figcaption>
@@ -920,7 +960,11 @@ export function DiscoveryPage({
                       {item.title.english ?? item.title.romaji}
                     </span>
                     <div className="side-anime-meta">
-                      <span className="side-anime-status">{entry.status}</span>
+                      <span
+                        className={`side-anime-status ${entry.status.toLowerCase()}`}
+                      >
+                        {entry.status}
+                      </span>
                       <span className="side-anime-progress">
                         Episode {entry.progress} /{" "}
                         {item.episodes !== null ? `${item.episodes}` : " eps"}
