@@ -34,13 +34,34 @@
 * {
   margin: 0;
   box-sizing: border-box;
-
- 
+  outline: 1px dashed tomato;
 }
 
+/* Firefox */
 html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-muted) var(--surface-raised);
   min-width: 320px;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Chrome, Edge, Opera, Safari */
+html::-webkit-scrollbar {
+  width: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--surface-raised);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--accent-muted);
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
 body {
