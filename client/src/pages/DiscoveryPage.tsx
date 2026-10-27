@@ -532,10 +532,12 @@ export function DiscoveryPage({
           </a>
 
           <div className="header-center">
-            {currentUser && !isCheckingSession && (
+            {currentUser && !isCheckingSession ? (
               <span className="header-greeting">
                 Hi, {currentUser.displayName}
               </span>
+            ) : (
+              <span className="header-greeting">Hi, Guest</span>
             )}
 
             <nav className="main-nav" aria-label="Main navigation">
@@ -801,7 +803,7 @@ export function DiscoveryPage({
 
         <figure className="hero-art hero-art-right">
           <div className="hero-art-container">
-            {heroRightEntry ? (
+            {heroRightEntry && currentUser ? (
               <>
                 <img
                   src={
@@ -815,7 +817,7 @@ export function DiscoveryPage({
                     {heroRightEntry.anime.title.english ??
                       heroRightEntry.anime.title.romaji}
                   </span>
-                  <span className="hero-art-status">
+                  <span  className={`hero-art-status ${heroRightEntry.entry.status.toLowerCase()}`}>
                     {heroRightEntry.entry.status}
                   </span>
                 </figcaption>

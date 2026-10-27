@@ -361,14 +361,50 @@
   z-index: 1;
 }
 
-.anime-title-caption,
-.hero-art-status {
-  border-radius: 6px;
-  background: var(--surface-raised);
-  padding: 2px 6px;
+.anime-title-caption {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--surface-raised) 80%, transparent);
+  padding: 2px 5px;
   border: 1px solid white;
   max-width: max-content;
+  font-size: 1rem;
+  font-family: var(--kicker-font);
 }
+
+.hero-art-status {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 3px;
+  border: 1px solid white;
+  border-radius: 5px;
+  background: #2d394880;
+  max-width: max-content;
+  letter-spacing: 1px;
+}
+
+.hero-art-status.completed {
+  color: var(--completed);
+  border-color: var(--completed);
+}
+.hero-art-status.planning {
+  color: var(--planning);
+  border-color: var(--planning);
+}
+.hero-art-status.onhold {
+  color: var(--on-hold);
+  border-color: var(--on-hold);
+}
+.hero-art-status.dropped {
+  color: var(--dropped);
+  border-color: var(--dropped);
+}
+
+.hero-art-status.watching {
+  color: var(--watching);
+  border-color: var(--watching);
+}
+
 
 .hero-art-empty {
   background:
@@ -603,7 +639,8 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  height: auto;
+  min-height: 60%;
+  max-height: auto;
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -786,6 +823,11 @@
   width: 100%;
 }
 
+.sort-control option:hover {
+  background-color: var(--surface-raised);
+  color: var(--accent-strong);
+}
+
 .catalog-section {
   grid-area: catalog;
   min-width: 0;
@@ -830,8 +872,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--text) var(--accent-muted);
-  
+  scrollbar-color: #8f9eaf var(--accent-muted);
 
   mask-image: linear-gradient(
     to bottom,

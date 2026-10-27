@@ -8,6 +8,12 @@
   --title-font: "Lilita One", cursive;
   --hero-font: "Jua", sans-serif;
 
+  --completed: #A8EF9F;
+  --dropped: #E36A83;
+  --on-hold: #EFDF97;
+  --planning: #8FDBCA;
+  --watching: #daebd8;
+
   font-family: var(--main-font);
   color: var(--text);
   background: var(--background);
@@ -39,8 +45,7 @@
 
 /* Firefox */
 html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-muted) var(--surface-raised);
+  
   min-width: 320px;
   scroll-behavior: smooth;
   scrollbar-gutter: stable both-edges;
@@ -48,20 +53,25 @@ html {
 
 /* Chrome, Edge, Opera, Safari */
 html::-webkit-scrollbar {
-  width: 8px;
+  width: 15px;
+
 }
 
 html::-webkit-scrollbar-track {
-  background: var(--surface-raised);
+  background: transparent;
 }
 
 html::-webkit-scrollbar-thumb {
-  background: var(--accent-muted);
+  background: var(--accent-strong);
   border-radius: 999px;
+  border: 5px solid transparent ;
+  background-clip: content-box;
 }
 
 html::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
+  border: 5px solid transparent ;
+  background-clip: content-box;
 }
 
 body {
