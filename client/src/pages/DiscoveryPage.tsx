@@ -105,21 +105,29 @@ export function DiscoveryPage({
   useEffect(() => {
     const userId = signedInUserId ?? null;
 
+    async function loadMockWatchlist(mockData: WatchlistPreviewItem[]) {
+      setWatchlistPreview(mockData);
+      setWatchlistEntries(mockWatchlistEntries);
+      setWatchlistEntriesUserId(userId);
+      setWatchlistPreviewUserId(userId);
+      setWatchlistPreviewError(null);
+      setWatchlistPreviewLoading(false);
+
+    }
+
     if (USE_MOCK_DATA) {
       const animeById = new Map(mockAnime.map((item) => [item.id, item]));
-      const previewItems = mockWatchlistEntries
+      const mockWatchlist = mockWatchlistEntries
         .toSorted((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
         .flatMap((entry) => {
           const animeItem = animeById.get(entry.anime_id);
           return animeItem ? [{ entry, anime: animeItem }] : [];
         });
 
-      setWatchlistPreview(previewItems);
-      setWatchlistEntries(mockWatchlistEntries);
-      setWatchlistEntriesUserId(userId);
-      setWatchlistPreviewUserId(userId);
-      setWatchlistPreviewError(null);
-      setWatchlistPreviewLoading(false);
+
+
+
+      loadMockWatchlist(mockWatchlist);
       return;
     }
 
@@ -321,7 +329,7 @@ export function DiscoveryPage({
 
     const requestId = ++lastRequestId.current;
 
-    if (USE_MOCK_DATA) {
+    async function loadMockAnime(mockAnime: AniListAnime[]) {
       setAnime(mockAnime);
       setCurrentPage(1);
       setHasNextPage(false);
@@ -329,6 +337,10 @@ export function DiscoveryPage({
       setError(null);
       setIsLoading(false);
       setLoadingMessage("");
+    }
+
+    if (USE_MOCK_DATA) {
+      loadMockAnime(mockAnime);
       return;
     }
 
