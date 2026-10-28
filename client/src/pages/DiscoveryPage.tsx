@@ -112,7 +112,6 @@ export function DiscoveryPage({
       setWatchlistPreviewUserId(userId);
       setWatchlistPreviewError(null);
       setWatchlistPreviewLoading(false);
-
     }
 
     if (USE_MOCK_DATA) {
@@ -123,9 +122,6 @@ export function DiscoveryPage({
           const animeItem = animeById.get(entry.anime_id);
           return animeItem ? [{ entry, anime: animeItem }] : [];
         });
-
-
-
 
       loadMockWatchlist(mockWatchlist);
       return;
@@ -1009,14 +1005,42 @@ export function DiscoveryPage({
         )}
 
         <footer className="site-footer">
-          <section className="about-section" id="about">
-            <span className="about-symbol">✳</span>
-            <p>A home for the stories you watch, love, and remember.</p>
+          <section className="footer-top">
+            <div>
+              <div>
+                <p className="footer-boxime">Boxime</p>
+                <p>Your anime journey, collected in one place.</p>
+                <p>Github repo link</p>
+              </div>
+            </div>
+            <div className="footer-top-about">
+              <div>
+                <p className="footer-about">About</p>
+                <p>
+                  An anime tracking and community app to organize your
+                  watchlist, record reviews, and share your anime journey.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div>
+                <p className="footer-credits">Credits</p>
+                <p>Anime data is provided by Anilist.</p>
+                <p>Anilist API</p>
+              </div>
+            </div>
           </section>
-          <span className="site-footer-brand">BOXIME</span>
-          <span>Made for the stories that stay with you.</span>
+
+          <section className="footer-bottom">
+            <span>
+              &copy; {new Date().getFullYear()} Boxime. All rights reserved.
+              Independent fan project. Anime artwork and related rights belong
+              to their respective owners.
+            </span>
+          </section>
         </footer>
       </div>
+
       {selectedAnime && (
         <AnimeModal
           anime={selectedAnime}

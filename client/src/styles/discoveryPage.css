@@ -1375,15 +1375,40 @@ summary {
 
 .site-footer {
   grid-area: footer;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 24px 0 30px;
+  flex-direction: column;
+
+}
+
+.footer-top {
+  display: flex;
+  align-items: top;
+  width: 100%;
+  gap: 36px;
+  padding: 30px 0;
   border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 10px;
+  font-family: var(--small-font);
+}
+
+.footer-bottom {
+  padding: 30px 0;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--small-font);
+  font-size: 14px;
+}
+
+.footer-top > div {
+  width: 100%;
+  justify-items: center;
+}
+
+.footer-about, .footer-boxime, .footer-credits {
+  font-family: var(--title-font);
 }
 
 .site-footer-brand {
