@@ -1,5 +1,5 @@
-import searchIcon from "../assets/search-icon.svg";
 import { useRef } from "react";
+import { Icons } from "./icons/Icons.tsx";
 
 type SearchFormProps = {
   query: string;
@@ -33,12 +33,9 @@ export function SearchForm({
       }}
       role="search"
     >
-      <img
-        src={searchIcon}
-        alt="Search Icon"
-        className="search-icon"
-        aria-hidden="true"
-      ></img>
+    
+      <Icons name="search" className="search-icon" />
+
       <input
         type="search"
         ref={inputRef}

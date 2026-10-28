@@ -8,6 +8,7 @@ import { SearchForm } from "../components/SearchForm.tsx";
 import "../styles/discoveryPage.css";
 import { Link } from "react-router";
 import type { User } from "../api/auth.ts";
+import { Icons } from "../components/icons/Icons.tsx";
 import {
   addAnimeToWatchlist,
   getWatchList,
@@ -16,8 +17,6 @@ import {
 } from "../api/watchlist.ts";
 import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
-import gridIcon from "../assets/grid-icon.svg";
-import listIcon from "../assets/list-icon.svg";
 import boximeIcon from "../assets/boxime-icon.svg";
 
 // Set to false to use the live AniList API instead of the local sample data.
@@ -751,7 +750,7 @@ export function DiscoveryPage({
                 aria-pressed={viewMode === "grid"}
                 onClick={() => setViewMode("grid")}
               >
-                <img src={gridIcon} alt="" aria-hidden="true" />
+                <Icons name="grid-icon" className="grid-icon" />
                 Grid
               </button>
               <button
@@ -759,7 +758,7 @@ export function DiscoveryPage({
                 aria-pressed={viewMode === "list"}
                 onClick={() => setViewMode("list")}
               >
-                <img src={listIcon} alt="" aria-hidden="true" />
+                <Icons name="list-icon" className="list-icon" />
                 List
               </button>
             </div>
@@ -974,8 +973,9 @@ export function DiscoveryPage({
                         {entry.status}
                       </span>
                       <span className="side-anime-progress">
-                        Episode {entry.progress} /{" "}
-                        {item.episodes !== null ? `${item.episodes}` : " eps"}
+                        {item.episodes
+                          ? `Episode ${entry.progress} / ${item.episodes}`
+                          : `Not yet airing`}
                       </span>
                     </div>
                   </li>
@@ -1010,7 +1010,11 @@ export function DiscoveryPage({
               <div className="footer-section-container">
                 <p className="footer-boxime">Boxime</p>
                 <p>Your anime journey, collected in one place.</p>
-                <a href="https://github.com/oyoo-Bracks/Boxime---Anime-API-Search-App" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="https://github.com/oyoo-Bracks/Boxime---Anime-API-Search-App"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Github Repository
                 </a>
               </div>

@@ -8,9 +8,19 @@
   --title-font: "Lilita One", cursive;
   --hero-font: "Jua", sans-serif;
 
+  --search-icon-color: #C2EABD;
+  --add-to-watchlist-icon-color: #C2EABD;
+  --remove-from-watchlist-icon-color: #cc556d;
+  --add-to-favorites-icon-color: #C2EABD;
+  --remove-from-favorites-icon-color: #dda25e;
+  --grid-icon-color: #C2EABD;
+  --list-icon-color: #C2EABD;
+  --options-open-icon-color: #C2EABD;
+  --options-close-icon-color: #C2EABD;
+
   --completed: #A8EF9F;
   --dropped: #E36A83;
-  --on-hold: #EFDF97;
+  --paused: #EFDF97;
   --planning: #8FDBCA;
   --watching: #daebd8;
 
