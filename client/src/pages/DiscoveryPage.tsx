@@ -1007,14 +1007,16 @@ export function DiscoveryPage({
         <footer className="site-footer">
           <section className="footer-top">
             <div>
-              <div>
+              <div className="footer-section-container">
                 <p className="footer-boxime">Boxime</p>
                 <p>Your anime journey, collected in one place.</p>
-                <p>Github repo link</p>
+                <a href="https://github.com/oyoo-Bracks/Boxime---Anime-API-Search-App" target="_blank" rel="noopener noreferrer">
+                  Github Repository
+                </a>
               </div>
             </div>
             <div className="footer-top-about">
-              <div>
+              <div className="footer-section-container">
                 <p className="footer-about">About</p>
                 <p>
                   An anime tracking and community app to organize your
@@ -1023,7 +1025,7 @@ export function DiscoveryPage({
               </div>
             </div>
             <div>
-              <div>
+              <div className="footer-section-container">
                 <p className="footer-credits">Credits</p>
                 <p>Anime data is provided by Anilist.</p>
                 <p>Anilist API</p>

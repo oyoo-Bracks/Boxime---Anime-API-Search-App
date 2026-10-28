@@ -185,7 +185,7 @@ export function AnimeCard({
                   isFavorited ? "Remove from favorites" : "Add to favorites"
                 }
               >
-                <img
+                <img class  
                   src={isFavorited ? markedFavoriteIcon : unmarkedFavoriteIcon}
                   alt=""
                   aria-hidden="true"
