@@ -47,17 +47,12 @@ export async function fetchAnimePage({
                   extraLarge
                 }
 
-                bannerImage
-                nextAiringEpisode 
-                airingSchedule 
+              
                 seasonYear
-                weightedScore
+            
                 trending
                 genres
-                relations
-                characters
-                studios
-                trailer
+          
                 description(asHtml: false)
               }
             }

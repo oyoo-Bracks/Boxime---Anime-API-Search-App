@@ -106,8 +106,8 @@ export function AnimeCard({
         <div className="anime-meta">
           <span>{anime.seasonYear ?? "Year unknown"}</span>
           <span>
-            {anime.weightedScore !== null
-              ? `★ ${(anime.weightedScore / 10).toFixed(1)}`
+            {anime.averageScore !== null
+              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
               : "No score"}
           </span>
         </div>

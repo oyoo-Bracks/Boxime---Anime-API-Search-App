@@ -77,7 +77,7 @@ export function DiscoveryPage({
     submittedQuery || USE_MOCK_DATA
       ? filteredAnime.toSorted((a, b) => {
           if (sortOption === "score") {
-            return (b.weightedScore ?? 0) - (a.weightedScore ?? 0);
+            return (b.averageScore ?? 0) - (a.averageScore ?? 0);
           }
 
           if (sortOption === "trending") {
@@ -617,7 +617,7 @@ export function DiscoveryPage({
                 <img
                   src={
                     heroLeftAnime.coverImage.extraLarge ||
-                    heroLeftAnime.coverImage.large
+                    heroLeftAnime.coverImage.large || undefined
                   }
                   alt=""
                 />
@@ -853,7 +853,7 @@ export function DiscoveryPage({
                 <img
                   src={
                     heroRightEntry.anime.coverImage.extraLarge ||
-                    heroRightEntry.anime.coverImage.large
+                    heroRightEntry.anime.coverImage.large || undefined
                   }
                   alt=""
                 />

@@ -9,14 +9,12 @@ export type AniListAnime = {
     extraLarge: string | null;
   };
   seasonYear: number | null;
-  weightedScore: number | null;
+  averageScore: number | null;
   trending: number | null;
   genres: string[] | null;
   description: string | null;
   episodes: number | null;
-  bannerImage: string | null;
-  status: string | null;
-  nextAiringEpisode: {
+
 };
 
 export type AniListResponse = {
