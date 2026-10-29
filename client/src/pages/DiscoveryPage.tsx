@@ -77,7 +77,7 @@ export function DiscoveryPage({
     submittedQuery || USE_MOCK_DATA
       ? filteredAnime.toSorted((a, b) => {
           if (sortOption === "score") {
-            return (b.averageScore ?? 0) - (a.averageScore ?? 0);
+            return (b.weightedScore ?? 0) - (a.weightedScore ?? 0);
           }
 
           if (sortOption === "trending") {

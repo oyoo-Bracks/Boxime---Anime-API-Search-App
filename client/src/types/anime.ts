@@ -5,15 +5,18 @@ export type AniListAnime = {
     english: string | null;
   };
   coverImage: {
-    large: string;
-    extraLarge: string;
+    large: string | null;
+    extraLarge: string | null;
   };
   seasonYear: number | null;
-  averageScore: number | null;
+  weightedScore: number | null;
   trending: number | null;
-  genres: string[];
+  genres: string[] | null;
   description: string | null;
   episodes: number | null;
+  bannerImage: string | null;
+  status: string | null;
+  nextAiringEpisode: {
 };
 
 export type AniListResponse = {

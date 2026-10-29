@@ -102,16 +102,24 @@ export function AnimeCard({
         <div className="anime-title">
           <h3>{anime.title.english ?? anime.title.romaji}</h3>
         </div>
+
         <div className="anime-meta">
           <span>{anime.seasonYear ?? "Year unknown"}</span>
           <span>
-            {anime.averageScore !== null
-              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
+            {anime.weightedScore !== null
+              ? `★ ${(anime.weightedScore / 10).toFixed(1)}`
               : "No score"}
           </span>
         </div>
+
         <div className="anime-genres">
-          {anime.genres.slice(0, 2).join(" · ")}
+          {anime.genres?.slice(0, 3).join(" · ")}
+        </div>
+
+        <div className="card-anime-status">
+          <span className="anilist-status">Status: Airing</span>
+
+          <span className="on-list-status">Watching</span>
         </div>
       </div>
 
@@ -162,7 +170,11 @@ export function AnimeCard({
                 name={
                   isInWatchlist ? "remove-from-watchlist" : "add-to-watchlist"
                 }
-                className={isInWatchlist ? "remove-from-watchlist-icon" : "add-to-watchlist-icon"}
+                className={
+                  isInWatchlist
+                    ? "remove-from-watchlist-icon"
+                    : "add-to-watchlist-icon"
+                }
               />
             </button>
 
@@ -182,7 +194,11 @@ export function AnimeCard({
                 name={
                   isFavorited ? "remove-from-favorites" : "add-to-favorites"
                 }
-                className={isFavorited ? "remove-from-favorites-icon" : "add-to-favorites-icon"}
+                className={
+                  isFavorited
+                    ? "remove-from-favorites-icon"
+                    : "add-to-favorites-icon"
+                }
               />
             </button>
           </div>

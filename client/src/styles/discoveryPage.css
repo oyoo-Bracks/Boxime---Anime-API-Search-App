@@ -1274,6 +1274,12 @@ summary {
 }
 
 
+.card-anime-status {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
 
 
 .anime-card-watchlist-message {
