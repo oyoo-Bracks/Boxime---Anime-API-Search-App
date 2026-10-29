@@ -1,3 +1,4 @@
+
 import type {
   AniListResponse,
   AnimeSortOptions,
@@ -27,37 +28,154 @@ export async function fetchAnimePage({
   sort,
 }: FetchAnimePageOptions): Promise<AniListPage> {
   const REQUEST_QUERY = `
-          query ($page: Int, $sort: [MediaSort], $searchTerm: String, $isAdult: Boolean = false) {
-            Page(page: $page, perPage: ${RESULTS_PER_PAGE}) {
-              pageInfo {
-                hasNextPage
-                currentPage
-              }
-              media(type: ANIME, sort: $sort, search: $searchTerm, isAdult: $isAdult) {
+    query (
+      $page: Int,
+      $sort: [MediaSort],
+      $searchTerm: String,
+      $isAdult: Boolean = false
+    ) {
+      Page(page: $page, perPage: ${RESULTS_PER_PAGE}) {
+        pageInfo {
+          hasNextPage
+          currentPage
+        }
+        media(
+          type: ANIME,
+          sort: $sort,
+          search: $searchTerm,
+          isAdult: $isAdult
+        ) {
+          id
+          title {
+            romaji
+            english
+            native
+          }
+
+          episodes
+
+          coverImage {
+            large
+            extraLarge
+            color
+            medium
+          }
+
+          seasonYear
+          trending
+          genres
+          description(asHtml: false)
+
+          # Additional anime details
+          format
+          status
+          duration
+          bannerImage
+          averageScore
+          meanScore
+          popularity
+          season
+
+          startDate {
+            year
+            month
+            day
+          }
+
+          endDate {
+            year
+            month
+            day
+          }
+
+          nextAiringEpisode {
+            episode
+            airingAt
+            timeUntilAiring
+          }
+
+          airingSchedule(
+            notYetAired: true,
+            page: 1,
+            perPage: 5
+          ) {
+            nodes {
+              episode
+              airingAt
+              timeUntilAiring
+            }
+          }
+
+          trailer {
+            id
+            site
+            thumbnail
+          }
+
+          relations {
+            edges {
+              relationType
+              node {
                 id
+                type
+                format
                 title {
                   romaji
                   english
                 }
-
-                episodes
-
                 coverImage {
                   large
-                  extraLarge
                 }
-
-              
-                seasonYear
-            
-                trending
-                genres
-          
-                description(asHtml: false)
               }
             }
           }
-        `;
+
+          characters(page: 1, perPage: 10) {
+            edges {
+              role
+              node {
+                id
+                name {
+                  full
+                  native
+                }
+                image {
+                  large
+                }
+                description
+              }
+              voiceActors(
+                language: JAPANESE,
+                sort: [RELEVANCE]
+              ) {
+                id
+                name {
+                  full
+                }
+                image {
+                  large
+                }
+              }
+            }
+            pageInfo {
+              hasNextPage
+            }
+          }
+
+          studios {
+            edges {
+              isMain
+              node {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
   const VARIABLES = {
     page: currentPage,
     sort: apiSortOptions[sort],
@@ -77,6 +195,7 @@ export async function fetchAnimePage({
 
   const result: AniListResponse = await response.json();
   const resultPage = result.data?.Page;
+
   const apiErrorMessage = result.errors
     ?.map((apiError) => apiError.message)
     .join("; ");
@@ -97,8 +216,9 @@ export async function fetchAnimePage({
   return resultPage;
 }
 
-export async function fetchAnimeByIds(animeIdArray: number[]):Promise<AniListAnime[]> {
-
+export async function fetchAnimeByIds(
+  animeIdArray: number[],
+): Promise<AniListAnime[]> {
   if (animeIdArray.length === 0) {
     return [];
   }
@@ -106,34 +226,60 @@ export async function fetchAnimeByIds(animeIdArray: number[]):Promise<AniListAni
   const REQUEST_QUERY = `
     query ($ids: [Int], $perPage: Int) {
       Page(perPage: $perPage) {
-
         pageInfo {
           hasNextPage
           currentPage
         }
-      
+
         media(id_in: $ids, type: ANIME) {
           id
+
           title {
             romaji
             english
+            native
           }
 
           episodes
-          
+
           coverImage {
             large
             extraLarge
+            color
+            medium
           }
+
           seasonYear
           averageScore
           trending
           genres
           description(asHtml: false)
+
+          # Additional anime details
+          format
+          status
+          duration
+          bannerImage
+          meanScore
+          popularity
+          season
+
+          startDate {
+            year
+            month
+            day
+          }
+
+          endDate {
+            year
+            month
+            day
+          }
         }
-    }
+      }
     }
   `;
+
   const VARIABLES = {
     ids: animeIdArray,
     perPage: animeIdArray.length,
@@ -153,18 +299,22 @@ export async function fetchAnimeByIds(animeIdArray: number[]):Promise<AniListAni
   const result: AniListResponse = await response.json();
   const resultPage = result.data?.Page;
   const resultMedia = resultPage?.media;
+
   const apiErrorMessage = result.errors
-    ?.map((apiError: { message: string }) => apiError.message)
+    ?.map((apiError) => apiError.message)
     .join("; ");
 
   if (!response.ok) {
     throw new Error(
-      `AniList API request failed with status ${response.status}`,
+      apiErrorMessage ??
+        `AniList API request failed with status ${response.status}`,
     );
   }
 
   if (result.errors || !resultMedia) {
-    throw new Error(apiErrorMessage ?? "AniList API response is missing expected data.");
+    throw new Error(
+      apiErrorMessage ?? "AniList API response is missing expected data.",
+    );
   }
 
   return resultMedia;
