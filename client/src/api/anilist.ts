@@ -27,8 +27,18 @@ export async function fetchAnimePage({
   currentPage,
   sort,
 }: FetchAnimePageOptions): Promise<AniListPage> {
+
+  let operationName: string;
+
+  if (searchTerm === null || searchTerm === undefined || searchTerm ==="") {
+    operationName = "CatalogFetch";
+  }
+  else {
+    operationName = "TitleSearchFetch";
+  }
+  
   const REQUEST_QUERY = `
-    query (
+    query ${operationName}(
       $page: Int,
       $sort: [MediaSort],
       $searchTerm: String,

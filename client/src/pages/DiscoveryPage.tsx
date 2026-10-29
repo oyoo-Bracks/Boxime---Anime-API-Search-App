@@ -104,7 +104,7 @@ export function DiscoveryPage({
   useEffect(() => {
     const userId = signedInUserId ?? null;
 
-    async function loadMockWatchlist(mockData: WatchlistPreviewItem[]) {
+    function loadMockWatchlist(mockData: WatchlistPreviewItem[]) {
       setWatchlistPreview(mockData);
       setWatchlistEntries(mockWatchlistEntries);
       setWatchlistEntriesUserId(userId);
@@ -617,7 +617,8 @@ export function DiscoveryPage({
                 <img
                   src={
                     heroLeftAnime.coverImage.extraLarge ||
-                    heroLeftAnime.coverImage.large || undefined
+                    heroLeftAnime.coverImage.large ||
+                    undefined
                   }
                   alt=""
                 />
@@ -853,7 +854,8 @@ export function DiscoveryPage({
                 <img
                   src={
                     heroRightEntry.anime.coverImage.extraLarge ||
-                    heroRightEntry.anime.coverImage.large || undefined
+                    heroRightEntry.anime.coverImage.large ||
+                    undefined
                   }
                   alt=""
                 />

@@ -117,9 +117,9 @@ export function AnimeCard({
         </div>
 
         <div className="card-anime-status">
-          <span className="anilist-status">Status: Airing</span>
+          <span className="anilist-status">Status: {anime.status}</span>
 
-          <span className="on-list-status">Watching</span>
+          <span className="on-list-status">On list: {anime.status}</span>
         </div>
       </div>
 
