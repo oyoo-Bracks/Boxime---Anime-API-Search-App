@@ -25,56 +25,56 @@ export const mockNotes: MockNote[] = [
   },
 
    {
-    id: 3,
+    id: 4,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 5,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 6,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 7,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 8,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 9,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 10,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",
   },
 
    {
-    id: 3,
+    id: 11,
     text: "Continue from the episode where the party reaches the northern lands.",
     animeTitle: "Frieren: Beyond Journey's End",
     date: "June 5, 2019",

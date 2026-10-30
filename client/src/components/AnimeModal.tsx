@@ -129,7 +129,7 @@ export function AnimeModal({
               : "No score"}
           </p>
 
-          <div className="anime-genres">{anime.genres.join(" · ")}</div>
+          <div className="anime-genres">{anime.genres?.join(" · ")}</div>
           <div className="modal-description">
             {anime.description ? (
               <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>

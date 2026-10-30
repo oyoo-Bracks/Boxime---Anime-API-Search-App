@@ -37,6 +37,7 @@ export function SearchForm({
       <Icons name="search" className="search-icon" />
 
       <input
+        name="search"
         type="search"
         ref={inputRef}
         value={query}
