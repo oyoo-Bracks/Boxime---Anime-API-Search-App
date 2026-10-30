@@ -31,8 +31,8 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
               setIsSelectOpen(true);
             }
           }}
-        >
-          <option value="score">Highest score</option>
+        > 
+          <option value="score">`Highest score</option>
           <option value="trending">Trending</option>
           <option value="year">Newest first</option>
           <option value="title">Title (A–Z)</option>
