@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import type { AniListAnime } from "../types/anime";
 import { Icons } from "./icons/Icons.tsx";
+import type { WatchlistEntry } from "../api/watchlist.ts";
 
 type AnimeCardProps = {
   anime: AniListAnime;
@@ -12,6 +13,28 @@ type AnimeCardProps = {
   onAddToWatchlist: (animeId: number) => Promise<void>;
   onRemoveFromWatchlist: (animeId: number) => Promise<void>;
   onSelect: (anime: AniListAnime, cardElement: HTMLElement) => void;
+  watchlistEntry: WatchlistEntry | null;
+};
+
+const BoximeAiringStatusLabel: Record<
+  NonNullable<AniListAnime["status"]>,
+  string
+> = {
+  RELEASING: "Airing",
+  FINISHED: "Finished",
+  NOT_YET_RELEASED: "Not Yet Aired",
+  CANCELLED: "Cancelled",
+  HIATUS: "On Hiatus",
+};
+
+const BoximeFormatLabel: Record<NonNullable<AniListAnime["format"]>, string> = {
+  TV: "Series",
+  TV_SHORT: "TV Short",
+  MOVIE: "Movie",
+  SPECIAL: "Special",
+  OVA: "OVA",
+  ONA: "ONA",
+  MUSIC: "Music",
 };
 
 export function AnimeCard({
@@ -23,6 +46,7 @@ export function AnimeCard({
   onAddToWatchlist,
   onRemoveFromWatchlist,
   onSelect,
+  watchlistEntry,
 }: AnimeCardProps) {
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
@@ -104,7 +128,12 @@ export function AnimeCard({
         </div>
 
         <div className="anime-meta">
-          <span>{anime.seasonYear ?? "Year unknown"}</span>
+          <div>
+            <span>
+              {anime.format ? BoximeFormatLabel[anime.format] : "No Source"} |{" "}
+              {anime.seasonYear ?? "Year unknown"}
+            </span>
+          </div>
           <span>
             {anime.averageScore !== null
               ? `★ ${(anime.averageScore / 10).toFixed(1)}`
@@ -117,9 +146,22 @@ export function AnimeCard({
         </div>
 
         <div className="card-anime-status">
-          <span className="anilist-status">Status: {anime.status}</span>
+          <span className="anilist-status">
+            Status:
+            {anime.status
+              ? BoximeAiringStatusLabel[anime.status]
+              : "Status unknown"}
+          </span>
 
-          <span className="on-list-status">On list: {anime.status}</span>
+          <span
+            className={
+              isInWatchlist
+                ? `card-list-status ${watchlistEntry?.status.toLowerCase()}`
+                : "card-list-status not-on-list"
+            }
+          >
+            {isInWatchlist ? `${watchlistEntry?.status}` : "Not on list"}
+          </span>
         </div>
       </div>
 

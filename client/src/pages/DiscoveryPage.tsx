@@ -741,6 +741,38 @@ export function DiscoveryPage({
               onSortChange={handleSortOptionChange}
             />
 
+            <div className="catalog-extra-filters">
+              <div className="extra-filters">
+                <div
+                  className="format-filters"
+                  role="group"
+                  aria-label="Anime format filters"
+                >
+                  <div>
+                    <label htmlFor="series-filter">Series</label>
+                    <input type="checkbox" id="series-filter" />
+                  </div>
+                  <div>
+                    <label htmlFor="movie-filter">Movie</label>
+                    <input type="checkbox" id="movie-filter" />
+                  </div>
+                  <div>
+                    <label htmlFor="ova-filter">OVA</label>
+                    <input type="checkbox" id="ova-filter" />
+                  </div>
+                  <div>
+                    <label htmlFor="ona-filter">ONA</label>
+                    <input type="checkbox" id="ona-filter" />
+                  </div>
+                </div>
+                <div className="genre-filters">
+                  <span>Genres: drawerIcon </span>
+                </div>
+              </div>
+
+              <div className="filter-action-button">Proceed with filters</div>
+            </div>
+
             <div
               className="view-toggle"
               role="group"
@@ -782,6 +814,11 @@ export function DiscoveryPage({
                       watchlistEntries.some(
                         (entry) => entry.anime_id === item.id,
                       )
+                    }
+                    watchlistEntry={
+                      watchlistEntries.find(
+                        (entry) => entry.anime_id === item.id,
+                      ) ?? null
                     }
                     onAddToWatchlist={handleAddToWatchlist}
                     onRemoveFromWatchlist={handleRemoveFromWatchlist}

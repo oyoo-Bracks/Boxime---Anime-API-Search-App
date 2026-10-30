@@ -183,7 +183,7 @@ export function WatchlistPage({
                       >
                         <img
                           className="watchlist-poster"
-                          src={anime.coverImage.large}
+                          src={anime.coverImage.large ? anime.coverImage.large : undefined}
                           alt=""
                         />
                         <span className="watchlist-entry-summary">

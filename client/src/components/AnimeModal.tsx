@@ -81,7 +81,7 @@ export function AnimeModal({
               src={
                 anime.coverImage.extraLarge
                   ? anime.coverImage.extraLarge
-                  : anime.coverImage.large
+                  : anime.coverImage.large || undefined
               }
               alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
               onLoad={(event) => {

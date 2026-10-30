@@ -413,24 +413,21 @@ summary {
 }
 
 .hero-art-status.completed {
-  color: var(--completed);
   border-color: var(--completed);
 }
 .hero-art-status.planning {
-  color: var(--planning);
   border-color: var(--planning);
 }
 .hero-art-status.paused {
-  color: var(--paused);
   border-color: var(--paused);
 }
 .hero-art-status.dropped {
-  color: var(--dropped);
+  
   border-color: var(--dropped);
 }
 
 .hero-art-status.watching {
-  color: var(--watching);
+
   border-color: var(--watching);
 }
 
@@ -748,6 +745,21 @@ summary {
   max-height: auto;
 }
 
+.catalog-extra-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.extra-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.format-filters {
+  display: flex;
+  gap: 10px;
+}
+
 .log-out-button,
 .sign-in-button {
   padding: 3px 6px;
@@ -1021,20 +1033,22 @@ summary {
   letter-spacing: 1px;
 }
 
-.side-anime-status.completed {
+.completed {
   color: var(--completed);
 }
-.side-anime-status.planning {
+.planning {
   color: var(--planning);
 }
-.side-anime-status.paused {
+.paused {
   color: var(--paused);
 }
-.side-anime-status.dropped {
+.dropped {
   color: var(--dropped);
 }
-.side-anime-status.watching {
+
+.watching {
   color: var(--watching);
+
 }
 
 .side-anime-progress,
@@ -1211,6 +1225,11 @@ summary {
   transition:
     transform 180ms ease,
     border-color 180ms ease;
+}
+
+.card-anime-status {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .anime-card:hover {
