@@ -8,7 +8,9 @@ type IconProps = {
     | "grid-icon"
     | "list-icon"
     | "options-close"
-    | "options-open";
+    | "options-open"
+    | "genre-tag-icon"
+    | "filter-icon";
   className?: string;
 };
 
@@ -172,7 +174,7 @@ export function Icons({ name, className }: IconProps) {
   if (name === "options-open") {
     return (
       <svg
-      className={className}
+        className={className}
         viewBox="0 0 10 10"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -244,6 +246,47 @@ export function Icons({ name, className }: IconProps) {
             />
           </clipPath>
         </defs>
+      </svg>
+    );
+  }
+
+  if (name === "genre-tag-icon") {
+    return (
+      <svg
+        className={className}
+        viewBox="0 0 16 16"
+        fill="none"
+        style={{ color: "var(--genre-tag-icon-color)" }}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g clip-path="url(#clip0_413_1166)">
+          <path
+            d="M10.7812 1.22187L14.775 5.2625C16.4125 6.91875 16.4125 9.58125 14.775 11.2375L11.275 14.7781C10.9844 15.0719 10.5094 15.075 10.2156 14.7844C9.92188 14.4938 9.91875 14.0188 10.2094 13.725L13.7063 10.1844C14.7656 9.1125 14.7656 7.39062 13.7063 6.31875L9.71562 2.27813C9.425 1.98438 9.42813 1.50937 9.72188 1.21875C10.0156 0.928125 10.4906 0.93125 10.7812 1.225V1.22187ZM0 7.17188V2.5C0 1.67188 0.671875 1 1.5 1H6.17188C6.70312 1 7.2125 1.20938 7.5875 1.58438L12.8375 6.83437C13.6187 7.61562 13.6187 8.88125 12.8375 9.6625L8.66562 13.8344C7.88437 14.6156 6.61875 14.6156 5.8375 13.8344L0.5875 8.58438C0.209375 8.20938 0 7.70312 0 7.17188ZM4.5 4.5C4.5 4.23478 4.39464 3.98043 4.20711 3.79289C4.01957 3.60536 3.76522 3.5 3.5 3.5C3.23478 3.5 2.98043 3.60536 2.79289 3.79289C2.60536 3.98043 2.5 4.23478 2.5 4.5C2.5 4.76522 2.60536 5.01957 2.79289 5.20711C2.98043 5.39464 3.23478 5.5 3.5 5.5C3.76522 5.5 4.01957 5.39464 4.20711 5.20711C4.39464 5.01957 4.5 4.76522 4.5 4.5Z"
+            fill="#C2EABD"
+          />
+        </g>
+        <defs>
+          <clipPath id="clip0_413_1166">
+            <rect width="16" height="16" fill="white" />
+          </clipPath>
+        </defs>
+      </svg>
+    );
+  }
+
+  if (name === "filter-icon") {
+    return (
+      <svg
+        className={className}
+        style={{ color: "var(--filter-icon-color)" }}
+        viewBox="0 0 9 9"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5.25 9H3.75C3.3375 9 3 8.6625 3 8.25V5.40375L0.22125 2.625C0.0787501 2.48625 0 2.295 0 2.09625V0.75C0 0.3375 0.3375 0 0.75 0H8.25C8.6625 0 9 0.3375 9 0.75V2.09625C9 2.295 8.92125 2.48625 8.77875 2.625L6 5.40375V8.25C6 8.6625 5.6625 9 5.25 9Z"
+          fill="#C2EABD"
+        />
       </svg>
     );
   }

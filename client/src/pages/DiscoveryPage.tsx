@@ -743,34 +743,47 @@ export function DiscoveryPage({
 
             <div className="catalog-extra-filters">
               <div className="extra-filters">
-                <div
-                  className="format-filters"
-                  role="group"
-                  aria-label="Anime format filters"
-                >
-                  <div>
-                    <label htmlFor="series-filter">Series</label>
-                    <input type="checkbox" id="series-filter" />
-                  </div>
-                  <div>
-                    <label htmlFor="movie-filter">Movie</label>
-                    <input type="checkbox" id="movie-filter" />
-                  </div>
-                  <div>
-                    <label htmlFor="ova-filter">OVA</label>
-                    <input type="checkbox" id="ova-filter" />
-                  </div>
-                  <div>
-                    <label htmlFor="ona-filter">ONA</label>
-                    <input type="checkbox" id="ona-filter" />
-                  </div>
-                </div>
-                <div className="genre-filters">
-                  <span>Genres: drawerIcon </span>
-                </div>
+          
+                <fieldset className="format-filters">
+
+                  <label htmlFor="series-filter">
+                    Series
+                    <input type="checkbox" id="series-filter" value="TV" />
+
+                  </label>
+
+                  <label htmlFor="movie-filter">
+                    Movie
+                    <input type="checkbox" id="movie-filter" value="MOVIE" />
+
+                  </label>
+
+                  <label htmlFor="ova-filter">
+                    OVA
+                    <input type="checkbox" id="ova-filter" value="OVA" />
+
+                  </label>
+
+                  <label htmlFor="ona-filter">
+                    ONA
+                    <input type="checkbox" id="ona-filter" value="ONA" />
+
+                  </label>
+                </fieldset>
+
+              
+                  <button type="button" className="genre-filter-button"> 
+                    <span>Genres</span>
+                    <Icons name="genre-tag-icon" className="genre-tag-icon" />
+                  </button>
+              
               </div>
 
-              <div className="filter-action-button">Proceed with filters</div>
+              {/* Apply filters */}
+              <button type="button" className="filter-action-button">
+                <Icons name="filter-icon" className="filter-icon" />
+                <span>Filters</span>
+              </button>
             </div>
 
             <div

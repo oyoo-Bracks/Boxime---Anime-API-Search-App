@@ -31,6 +31,16 @@
   width: 20px;
 }
 
+.genre-tag-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.filter-icon {
+  width: 9px;
+  height: 9px;
+}
+
 .side-notes-section {
   height: 100%;
   width: 100%;
@@ -422,12 +432,10 @@ summary {
   border-color: var(--paused);
 }
 .hero-art-status.dropped {
-  
   border-color: var(--dropped);
 }
 
 .hero-art-status.watching {
-
   border-color: var(--watching);
 }
 
@@ -734,6 +742,8 @@ summary {
   display: flex;
   align-items: center;
   gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .catalog-controls {
@@ -741,23 +751,82 @@ summary {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  max-width: 100%;
   width: 100%;
-  max-height: auto;
 }
 
 .catalog-extra-filters {
   display: flex;
-  gap: 10px;
+  gap: 40px;
+  color: var(--muted);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+
+.catalog-extra-filters span {
+  color: var(--muted);
+  font-size: 1rem;
+  font-family: var(--small-font);
 }
 
 .extra-filters {
   display: flex;
-  gap: 10px;
+  gap: 20px;
+  align-items: center;
 }
 
 .format-filters {
   display: flex;
   gap: 10px;
+  border: none;
+  padding: 0;
+}
+
+.format-filters label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 1rem;
+  font-weight: 500;
+  max-height: max-content;
+}
+
+.format-filters input[type="checkbox"] {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+
+  border: 1.5px solid var(--accent);
+  border-radius: 1px;
+  background-color: transparent;
+
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+
+
+.genre-filter-button {
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  background: transparent;
+  align-items: center;
+  border: none;
+  height: max-content;
+}
+
+.filter-action-button {
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--text);
+  height: auto;
+  align-items: center;
+  padding: 3px 5px;
+  border-radius: 3px;
 }
 
 .log-out-button,
@@ -790,9 +859,9 @@ summary {
 }
 
 .view-toggle {
-  display: inline-flex;
+  display: flex;
   gap: 5px;
-  height: auto;
+  height: 100%;
   width: auto;
 }
 
@@ -814,17 +883,19 @@ summary {
     color 160ms ease;
 }
 
-.view-toggle button img {
-  display: block;
-  width: 18px;
-  height: 18px;
-}
+
 
 .view-toggle button[aria-pressed="true"] {
   background: var(--surface-raised);
   color: var(--text);
   border-radius: 4px;
   border: 1px solid var(--text);
+}
+
+.view-toggle button {
+  height: auto;
+  width: auto;
+  padding: 3px 5px;
 }
 
 .view-toggle button:hover:not([aria-pressed="true"]) {
@@ -1048,7 +1119,6 @@ summary {
 
 .watching {
   color: var(--watching);
-
 }
 
 .side-anime-progress,
@@ -1279,27 +1349,24 @@ summary {
   cursor: pointer;
 }
 
-
-
 /*actual svg icon sizing*/
-.add-to-watchlist-icon, .add-to-favorites-icon{
+.add-to-watchlist-icon,
+.add-to-favorites-icon {
   width: auto;
   height: auto;
 }
 
-.remove-from-watchlist-icon, .remove-from-favorites-icon{
+.remove-from-watchlist-icon,
+.remove-from-favorites-icon {
   width: 15px;
   height: 15px;
 }
-
 
 .card-anime-status {
   display: flex;
   justify-content: space-between;
   width: 100%;
 }
-
-
 
 .anime-card-watchlist-message {
   grid-column: 1 / -1;
