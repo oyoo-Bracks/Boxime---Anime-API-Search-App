@@ -766,12 +766,21 @@ summary {
   gap: 1.5vw;
 }
 
+.format-filter-label:has(.format-checkbox:checked) {
+  color: var(--accent-strong);
+}
+
 .format-checkbox {
   appearance: none;
-  content: "";
-  width: 16px;
-  height: 16px;
-  background-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  background-color: var(--text);
+  mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+}
+
+.format-checkbox:checked {
+  background-color: var(--accent-strong);
+  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
 }
 
 .catalog-extra-filters span,
@@ -825,9 +834,6 @@ summary {
   padding-left: 10px;
 }
 
-.format-filters input[type="checkbox"] {
-  background: var(--surface);
-}
 
 .genre-filter-button {
   padding: 0;
