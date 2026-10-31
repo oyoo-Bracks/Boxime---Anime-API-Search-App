@@ -744,32 +744,31 @@ export function DiscoveryPage({
             <div className="catalog-extra-filters">
               <div className="extra-filters">
           
-                <fieldset className="format-filters">
+                <div role="group" aria-label="Anime formats" className="format-filters">
 
-                  <label htmlFor="series-filter">
+                  <label className="format-filter-label" htmlFor="series-filter">
                     Series
-                    <input type="checkbox" id="series-filter" value="TV" />
-
+                    <input type="checkbox" className="format-checkbox series-filter" id="series-filter" value="TV" />
                   </label>
 
-                  <label htmlFor="movie-filter">
+                  <label className="format-filter-label" htmlFor="movie-filter">
                     Movie
-                    <input type="checkbox" id="movie-filter" value="MOVIE" />
+                    <input type="checkbox" className="format-checkbox movie-filter" id="movie-filter" value="MOVIE" />
 
                   </label>
 
-                  <label htmlFor="ova-filter">
+                  <label className="format-filter-label" htmlFor="ova-filter">
                     OVA
-                    <input type="checkbox" id="ova-filter" value="OVA" />
+                    <input type="checkbox" className="format-checkbox ova-filter" id="ova-filter" value="OVA" />
 
                   </label>
 
-                  <label htmlFor="ona-filter">
+                  <label className="format-filter-label" htmlFor="ona-filter">
                     ONA
-                    <input type="checkbox" id="ona-filter" value="ONA" />
+                    <input type="checkbox" className="format-checkbox ona-filter" id="ona-filter" value="ONA" />
 
                   </label>
-                </fieldset>
+                </div>
 
               
                   <button type="button" className="genre-filter-button"> 

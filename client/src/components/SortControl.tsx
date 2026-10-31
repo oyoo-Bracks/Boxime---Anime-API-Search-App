@@ -1,5 +1,4 @@
 import type { AnimeSortOptions } from "../types/anime";
-import { Icons } from "./icons/Icons.tsx";
 import { useState } from "react";
 type SortControlProps = {
   sortOption: AnimeSortOptions;
@@ -21,9 +20,7 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
           onChange={(event) =>
             onSortChange(event.target.value as AnimeSortOptions)
           }
-
           onBlur={() => setIsSelectOpen(false)}
-
           onClick={() => {
             if (isSelectOpen) {
               setIsSelectOpen(false);
@@ -31,14 +28,12 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
               setIsSelectOpen(true);
             }
           }}
-        > 
-          <option value="score">`Highest score</option>
+        >
+          <option value="score">Highest score</option>
           <option value="trending">Trending</option>
           <option value="year">Newest first</option>
           <option value="title">Title (A–Z)</option>
         </select>
-
-        <Icons name="options-close"  className= {isSelectOpen ? "options-opened-icon" : "options-closed-icon"}/>
       </div>
     </div>
   );
