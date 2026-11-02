@@ -816,6 +816,7 @@ export function DiscoveryPage({
               >
                 {sortedAnime.map((item) => (
                   <AnimeCard
+                  viewMode={viewMode}
                     key={item.id}
                     anime={item}
                     isCheckingSession={isCheckingSession}
