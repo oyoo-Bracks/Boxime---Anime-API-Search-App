@@ -812,7 +812,7 @@ export function DiscoveryPage({
           {filteredAnime.length > 0 ? (
             <>
               <div
-                className={`anime-grid ${viewMode === "list" ? "anime-grid--list" : ""}`}
+                className={`anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
               >
                 {sortedAnime.map((item) => (
                   <AnimeCard
