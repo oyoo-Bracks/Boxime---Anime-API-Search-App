@@ -62,6 +62,7 @@ function App() {
           <WatchlistPage
             currentUser={currentUser}
             isCheckingSession={isCheckingSession}
+            onLogout={handleLogout}
           />
         }
       />

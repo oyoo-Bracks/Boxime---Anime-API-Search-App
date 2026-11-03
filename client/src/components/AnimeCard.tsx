@@ -154,7 +154,7 @@ export function AnimeCard({
 
           <span className="anime-airing-status">
             {anime.status
-              ? BoximeAiringStatusLabel[anime.status]
+              ? `Status: ${BoximeAiringStatusLabel[anime.status]}`
               : "Status unknown"}
           </span>
 
@@ -281,14 +281,12 @@ export function AnimeCard({
         }}
       >
         <div className="anime-poster">
-        
           {posterFailedToLoadState || !anime.coverImage.large ? (
             <div className="card-poster-fallback" aria-hidden="true">
               <span>BOXIME</span>
               <span>No poster available</span>
             </div>
           ) : (
-
             <img
               className="anime-poster-image"
               src={anime.coverImage.large}
@@ -314,7 +312,7 @@ export function AnimeCard({
             {anime.title.english ?? anime.title.romaji}
           </h3>
 
-          <div className= "anime-info">
+          <div className="anime-info">
             <span className="anime-format">
               {anime.format ? BoximeFormatLabel[anime.format] : "No Source"}
             </span>

@@ -950,7 +950,6 @@ select::picker-icon {
   content:"";
   width: 12px;
   height:12px;
-
   background-color: var(--text);
   mask: url("../assets/options-close.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
@@ -976,7 +975,16 @@ option::checkmark {
 #anime-sort option {
   background-color: var(--surface);
   color: var(--text);
-  padding: 0px 5px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+}
+
+#anime-sort option:checked {
+  color: var(--accent);
+}
+
+#anime-sort option:hover {
+  filter: brightness(1.2);
 }
 
 .sort-control option:hover {

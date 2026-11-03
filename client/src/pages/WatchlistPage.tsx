@@ -10,15 +10,18 @@ import {
 } from "../api/watchlist.ts";
 import type { AniListAnime } from "../types/anime.ts";
 import "../styles/watchListPage.css";
+import { BoximeHeader } from "../components/BoximeHeader.tsx";
 
 type WatchlistPageProps = {
   currentUser: User | null;
   isCheckingSession: boolean;
+  onLogout?: () => Promise<void>;
 };
 
 export function WatchlistPage({
   currentUser,
   isCheckingSession,
+  onLogout,
 }: WatchlistPageProps) {
   const [entries, setEntries] = useState<WatchlistEntry[]>([]);
   const [animeWatchlist, setAnimeWatchlist] = useState<AniListAnime[]>([]);
@@ -153,6 +156,13 @@ export function WatchlistPage({
 
   return (
     <main className="watchlist-page">
+
+      <BoximeHeader
+        currentUser={currentUser}
+        isCheckingSession={isCheckingSession}
+        onLogout={onLogout}
+      />
+
       <h1>My Watchlist</h1>
 
       {isCheckingSession ? (
@@ -183,7 +193,11 @@ export function WatchlistPage({
                       >
                         <img
                           className="watchlist-poster"
-                          src={anime.coverImage.large ? anime.coverImage.large : undefined}
+                          src={
+                            anime.coverImage.large
+                              ? anime.coverImage.large
+                              : undefined
+                          }
                           alt=""
                         />
                         <span className="watchlist-entry-summary">
@@ -254,7 +268,8 @@ export function WatchlistPage({
                   Episodes watched ({selectedEntry.progress}
                   {selectedAnime.episodes !== null
                     ? ` / ${selectedAnime.episodes}`
-                    : ""})
+                    : ""}
+                  )
                 </legend>
 
                 {selectedAnime.episodes === null ? (
@@ -298,6 +313,6 @@ export function WatchlistPage({
           }
         />
       )}
-     </main>
+    </main>
   );
 }

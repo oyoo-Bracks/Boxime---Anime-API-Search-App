@@ -1,6 +1,5 @@
 .watchlist-page {
-  width: min(1160px, calc(100% - 48px));
-  padding: 48px 0 64px;
+  width:100%;
 }
 
 .watchlist-page > h1 {
