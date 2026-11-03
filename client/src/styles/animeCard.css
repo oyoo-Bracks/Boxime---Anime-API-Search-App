@@ -1,15 +1,13 @@
-.card-poster-fallback {
-  position: absolute;
-  inset: 0;
+﻿.card-poster-fallback {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 16px;
   background: linear-gradient(145deg, var(--surface-raised), var(--background));
   color: var(--accent);
   text-align: center;
+  width: 100%;
+  height: 100%;
 }
 
 .card-poster-fallback span:first-child {
@@ -25,7 +23,6 @@
 
 .anime-card {
   overflow: hidden;
-  border: 1px solid var(--accent-muted);
   background: var(--surface);
   transition:
     transform 180ms ease,
@@ -40,12 +37,13 @@
 
 .anime-card h3.anime-title {
   font-family: var(--hero-font);
+  font-size: 1rem;
 }
 
 .list-view .anime-card {
   display: grid;
-  grid-template-columns: 1fr 6fr auto;
-  grid-template-rows: auto;
+  grid-template-columns: 2fr 12fr auto;
+  grid-template-rows: 1fr;
   gap: 10px;
   background-color: transparent;
   height: max-content;
@@ -53,26 +51,88 @@
 }
 
 .list-view .anime-poster {
-  display: grid;
-  place-items: center;
+  height: 100%;
+  width: 100%;
+  position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 4.6;
-
+  border-radius: 8px;
+  border: 1px solid var(--border);
 }
 
 .list-view .anime-poster .anime-poster-image {
- 
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
 }
 
 .list-view .anime-details {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
   gap: 6px;
   background-color: var(--surface);
   height: max-content;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  height: 100%;
+  padding: 5px;
 }
 
-.list-view .anime
+.list-view .anime-title {
+  justify-self: start;
+}
+
+.list-view .anime-info {
+  display: grid;
+  grid-template-columns: auto auto auto auto auto 1fr;
+  grid-template-rows: auto;
+  grid-template-areas: "rating format year genreTags airingStatus watchlistStatus";
+  gap: 10px;
+}
+
+.list-view .anime-info .anime-rating {
+  grid-area: rating;
+}
+
+.list-view .anime-info .anime-format {
+  grid-area: format;
+}
+
+.list-view .anime-info .anime-year {
+  grid-area: year;
+}
+
+.list-view .anime-info .anime-genres {
+  grid-area: genreTags;
+}
+
+.list-view .anime-info .anime-airing-status {
+  grid-area: airingStatus;
+}
+.list-view .anime-info .anime-watchlist-status {
+  grid-area: watchlistStatus;
+  justify-self: end;
+}
+
+.list-view .anime-card-actions {
+  height: auto;
+  width: auto;
+}
+
+.list-view .anime-card-actions-buttons {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  gap: 5px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.list-view .anime-card:hover :is(.anime-poster, .anime-details, .anime-card-actions-buttons) {
+  border: 1px solid var(--muted);
+}
 
 .sign-in-prompt-button {
   display: flex;
@@ -107,30 +167,20 @@
   width: 100%;
 }
 
-.anime-card:hover {
+.grid-view .anime-card:hover {
   transform: translateY(-4px);
-  border-color: var(--border);
+  border-color: var(--muted);
   box-shadow: rgba(0, 0, 3, 0.644) 0 7px 20px 2px;
+}
+
+.list-view .anime-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--muted);
 }
 
 .anime-details:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: -3px;
-}
-
-.grid-view .anime-card-actions {
-  width: 100%;
-  align-items: top;
-  justify-items: end;
-}
-
-.grid-view .anime-card-actions-buttons {
-  display: flex;
-  gap: 8px;
-  height: auto;
-  width: auto;
-  padding: 0 24px 10px 0;
-  align-items: center;
 }
 
 .add-to-watchlist-button,
@@ -177,6 +227,7 @@
   height: 100%;
   gap: 10px;
   color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .grid-view .anime-poster {
@@ -208,6 +259,8 @@
     "genre genre";
   gap: 6px;
   padding: 0 5px;
+  width: 100%;
+  height: 100%;
 }
 
 .grid-view .anime-title {
@@ -219,6 +272,7 @@
   border: 1px dashed var(--text);
   padding: 5px;
   border-radius: 6px;
+  width: 100%;
 }
 
 .grid-view .anime-format-and-year {
@@ -245,6 +299,23 @@
 .grid-view .anime-watchlist-status {
   grid-area: watchlistStatus;
   justify-self: end;
+  width: 100%;
+  text-align: end;
+}
+
+.grid-view .anime-card-actions {
+  width: 100%;
+  align-items: top;
+  justify-items: end;
+}
+
+.grid-view .anime-card-actions-buttons {
+  display: flex;
+  gap: 8px;
+  height: auto;
+  width: auto;
+  padding: 0 24px 10px 0;
+  align-items: center;
 }
 
 @media (max-width: 600px) {
