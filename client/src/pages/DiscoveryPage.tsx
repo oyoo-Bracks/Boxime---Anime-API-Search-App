@@ -1037,7 +1037,7 @@ export function DiscoveryPage({
                 </a>
               </div>
             </div>
-            <div className="footer-top-about">
+            <div id="about" className="footer-top-about">
               <div className="footer-section-container">
                 <p className="footer-about">About</p>
                 <p>

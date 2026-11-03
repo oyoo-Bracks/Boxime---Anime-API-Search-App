@@ -12,10 +12,10 @@ type BoximeHeaderProps = {
 export function BoximeHeader({ currentUser, isCheckingSession, onLogout }: BoximeHeaderProps) {
   return (
     <header className="site-header">
-      <a className="brand" href="#" aria-label="Boxime Home">
+      <Link to="/" className="brand" aria-label="Boxime Home">
         <img className="brand-icon" src={boximeIcon} alt="Boxime Logo" />
         <span className="brand-text">Boxime</span>
-      </a>
+      </Link>
 
       <div className="header-center">
         {currentUser && !isCheckingSession ? (
