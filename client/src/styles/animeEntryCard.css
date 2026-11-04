@@ -6,8 +6,23 @@
         "poster data"; 
     width: 100%;
     gap: 5px;
-
+    transition:
+     transform 180ms ease;
+    font-size: 14px;
 }
+
+.anime-entry-card:hover {
+    transform: translateY(-2px);
+    cursor: pointer;
+}
+
+
+.anime-entry-card:hover .anime-entry-poster,
+.anime-entry-card:hover .anime-entry-data {
+    border: 1px solid var(--text);
+}
+
+
 
 .anime-entry-poster {
     grid-area: poster;
@@ -16,7 +31,11 @@
     place-items: center;
     isolation: isolate;
     position: relative;
-    border-radius: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    transition:
+     transform 180ms ease,
+     border-color 180ms ease;
 }
 
 .anime-entry-poster img {
@@ -33,19 +52,33 @@
 .anime-entry-data {
     grid-area: data;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto  1fr auto;
     grid-template-rows: 1fr auto auto auto;
     grid-template-areas:
-        "title title"
-        "genres format"
-        "year airingStatus"
-        "watchlistStatus progress";
-    gap:5px;
+        "title title title"
+        "genres genres genres"
+        "format year airingStatus"
+        "watchlistStatus watchlistStatus progress";
+    gap:2px;
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 3px 5px;
+    border: 1px solid var(--border);
+    transition:
+     transform 180ms ease,
+     border-color 180ms ease;
     
 }
 
 .anime-entry-title {
     grid-area: title;
+    border-bottom: 1px solid var(--border);
+    width: 100%;
+    justify-self: center;
+    justify-content: center;
+    padding-bottom: 2px;
+    font-size: 1rem;
+    text-align: center;
 }
 
 .anime-entry-genres {
@@ -54,14 +87,21 @@
 .anime-entry-format {
     grid-area: format;
 }
+
+.anime-entry-format::after {
+    content: " |";
+}
+
 .anime-entry-year {
     grid-area: year;
 }
 .anime-entry-airing-status {
     grid-area: airingStatus;
+    justify-self: end;
 }
 .anime-entry-watchlist-status {
     grid-area: watchlistStatus;
+    letter-spacing: 1px;
 }
 .anime-entry-progress {
     grid-area: progress;

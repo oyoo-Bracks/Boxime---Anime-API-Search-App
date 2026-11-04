@@ -453,47 +453,7 @@ export function WatchlistPage({
         )}
       </div>
 
-      <footer className="site-footer">
-        <section className="footer-top">
-          <div>
-            <div className="footer-section-container">
-              <p className="footer-boxime">Boxime</p>
-              <p>Your anime journey, collected in one place.</p>
-              <a
-                href="https://github.com/oyoo-Bracks/Boxime---Anime-API-Search-App"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Github Repository
-              </a>
-            </div>
-          </div>
-          <div id="about" className="footer-top-about">
-            <div className="footer-section-container">
-              <p className="footer-about">About</p>
-              <p>
-                An anime tracking and community app to organize your watchlist,
-                record reviews, and share your anime journey.
-              </p>
-            </div>
-          </div>
-          <div>
-            <div className="footer-section-container">
-              <p className="footer-credits">Credits</p>
-              <p>Anime data is provided by Anilist.</p>
-              <p>Anilist API</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="footer-bottom">
-          <span>
-            &copy; {new Date().getFullYear()} Boxime. All rights reserved.
-            Independent fan project. Anime artwork and related rights belong to
-            their respective owners.
-          </span>
-        </section>
-      </footer>
+     
     </main>
   );
 }

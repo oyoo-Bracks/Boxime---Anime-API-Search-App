@@ -54,7 +54,7 @@ export function AnimeEntryCard({
             ? BoximeAiringStatusLabel[anime.status]
             : "No status available"}
         </span>
-        <span className="anime-entry-watchlist-status">
+        <span className={`anime-entry-watchlist-status ${entry.status.toLowerCase()}`}>
           {entry.status || "No watchlist status available"}
         </span>
         <span className="anime-entry-progress">
