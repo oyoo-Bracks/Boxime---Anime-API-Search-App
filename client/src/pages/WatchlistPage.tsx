@@ -11,6 +11,8 @@ import type { AniListAnime } from "../types/anime.ts";
 import "../styles/watchListPage.css";
 import "../styles/discoveryPage.css"; //styling for the site-header and site-footer, currently declared in discoveryPage.css
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
+import { AnimeEntryCard } from "../components/AnimeEntryCard.tsx";
+import "../styles/animeEntryCard.css";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -31,7 +33,13 @@ export function WatchlistPage({
   const [updateError, setUpdateError] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedEntry = useRef<HTMLButtonElement | null>(null);
+  const [watchingAnime, setWatchingAnime] = useState<AniListAnime[]>([]);
+  const [completedAnime, setCompletedAnime] = useState<AniListAnime[]>([]);
+  const [planningAnime, setPlanningAnime] = useState<AniListAnime[]>([]);
+  const [pausedAnime, setPausedAnime] = useState<AniListAnime[]>([]);
+  const [droppedAnime, setDroppedAnime] = useState<AniListAnime[]>([]);
 
+  // Load the users watchlist on Load
   useEffect(() => {
     let isActive = true;
 
@@ -43,10 +51,50 @@ export function WatchlistPage({
         const result = await getWatchList();
         const animeIds = result.map((entry) => entry.anime_id);
         const animeDetails = await fetchAnimeByIds(animeIds);
+        const watchingEntries = result.filter(
+          (entry) => entry.status === "WATCHING",
+        );
+        const completedEntries = result.filter(
+          (entry) => entry.status === "COMPLETED",
+        );
+        const planningEntries = result.filter(
+          (entry) => entry.status === "PLANNING",
+        );
+        const pausedEntries = result.filter(
+          (entry) => entry.status === "PAUSED",
+        );
+        const droppedEntries = result.filter(
+          (entry) => entry.status === "DROPPED",
+        );
 
         if (isActive) {
           setEntries(result);
           setAnimeWatchlist(animeDetails);
+          setWatchingAnime(
+            animeDetails.filter((anime) =>
+              watchingEntries.some((entry) => entry.anime_id === anime.id),
+            ),
+          );
+          setCompletedAnime(
+            animeDetails.filter((anime) =>
+              completedEntries.some((entry) => entry.anime_id === anime.id),
+            ),
+          );
+          setPlanningAnime(
+            animeDetails.filter((anime) =>
+              planningEntries.some((entry) => entry.anime_id === anime.id),
+            ),
+          );
+          setPausedAnime(
+            animeDetails.filter((anime) =>
+              pausedEntries.some((entry) => entry.anime_id === anime.id),
+            ),
+          );
+          setDroppedAnime(
+            animeDetails.filter((anime) =>
+              droppedEntries.some((entry) => entry.anime_id === anime.id),
+            ),
+          );
         }
       } catch (error) {
         if (isActive) {
@@ -72,6 +120,7 @@ export function WatchlistPage({
     };
   }, [currentUser?.id]);
 
+  //modal focus trap and escape key handling
   useEffect(() => {
     if (selectedAnimeId === null) {
       lastFocusedEntry.current?.focus();
@@ -148,11 +197,18 @@ export function WatchlistPage({
     }
   }
 
+  function handleAnimeSelected(animeId: number) {
+    lastFocusedEntry.current = document.activeElement as HTMLButtonElement;
+    setSelectedAnimeId(animeId);
+  }
+
   const animeById = new Map(animeWatchlist.map((anime) => [anime.id, anime]));
   const selectedAnime = animeById.get(selectedAnimeId ?? -1) ?? null;
   const selectedEntry = entries.find(
     (entry) => entry.anime_id === selectedAnimeId,
   );
+
+
 
   return (
     <main className="watchlist-page">
@@ -165,72 +221,154 @@ export function WatchlistPage({
       <div className="watchlist-controller">Controller Here</div>
 
       <div className="watchlist-main-content">
-        <h3 className="list-header">Watching</h3>
-
         {isCheckingSession ? (
-          <p>Checking session...</p>
-        ) : currentUser ? (
-          isLoading ? (
-            <p>Loading your watchlist...</p>
-          ) : error ? (
-            <p className="error">{error}</p>
-          ) : entries.length === 0 ? (
-            <p>Your watchlist is empty.</p>
-          ) : (    
-            <ul className="watchlist">
-              {entries.map((entry) => {
-                const anime = animeById.get(entry.anime_id);
-
-                return (
-                  <li key={entry.anime_id}>
-                    {anime ? (
-                      <article className="watchlist-entry">
-                        <button
-                          className="watchlist-entry-open"
-                          type="button"
-                          onClick={(event) => {
-                            lastFocusedEntry.current = event.currentTarget;
-                            setSelectedAnimeId(entry.anime_id);
-                          }}
-                        >
-                          <img
-                            className="watchlist-poster"
-                            src={
-                              anime.coverImage.large
-                                ? anime.coverImage.large
-                                : undefined
-                            }
-                            alt=""
-                          />
-                          <span className="watchlist-entry-summary">
-                            <span className="watchlist-entry-title">
-                              {anime.title.english ?? anime.title.romaji}
-                            </span>
-                            <span>{entry.status}</span>
-                            <span>
-                              Episodes watched: {entry.progress}
-                              {anime.episodes !== null
-                                ? ` / ${anime.episodes}`
-                                : ""}
-                            </span>
-                          </span>
-                        </button>
-                      </article>
-                    ) : (
-                      <p>
-                        Anime details unavailable (ID: {entry.anime_id}).
-                        Status: {entry.status}; progress: {entry.progress}.
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )
+          <p>Checking your account...</p>
+        ) : !currentUser ? (
+          <p>You need to be logged in to view your watchlist.</p>
         ) : (
-          <p>Please sign in to view your watchlist.</p>
+          <>
+            <section className="watchlist-list-section watching-section">
+              <h3 className="list-header">Watching</h3>
+
+              {isLoading ? (
+                <p>Loading your watchlist...</p>
+              ) : error ? (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              ) : watchingAnime.length === 0 ? (
+                <p>Empty List</p>
+              ) : (
+                <ul className="watchlist">
+                  {watchingAnime.map((anime) => (
+                    <li key={anime.id}>
+                      <AnimeEntryCard
+                        anime={anime}
+                        entry={
+                          entries.find((entry) => entry.anime_id === anime.id)!
+                        }
+                        onSelected={() => handleAnimeSelected(anime.id)}
+                      ></AnimeEntryCard>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="watchlist-list-section planning-section">
+              <h3 className="list-header">Planning</h3>
+
+              {isLoading ? (
+                <p>Loading your watchlist...</p>
+              ) : error ? (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              ) : planningAnime.length === 0 ? (
+                <p>Empty List</p>
+              ) : (
+                <ul className="watchlist">
+                  {planningAnime.map((anime) => (
+                    <li key={anime.id}>
+                      <AnimeEntryCard
+                        anime={anime}
+                        entry={
+                          entries.find((entry) => entry.anime_id === anime.id)!
+                        }
+                        onSelected={() => handleAnimeSelected(anime.id)}
+                      ></AnimeEntryCard>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="watchlist-list-section completed-section">
+              <h3 className="list-header">Completed</h3>
+
+              {isLoading ? (
+                <p>Loading your watchlist...</p>
+              ) : error ? (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              ) : completedAnime.length === 0 ? (
+                <p>Empty List</p>
+              ) : (
+                <ul className="watchlist">
+                  {completedAnime.map((anime) => (
+                    <li key={anime.id}>
+                      <AnimeEntryCard
+                        anime={anime}
+                        entry={
+                          entries.find((entry) => entry.anime_id === anime.id)!
+                        }
+                        onSelected={() => handleAnimeSelected(anime.id)}
+                      ></AnimeEntryCard>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="watchlist-list-section paused-section">
+              <h3 className="list-header">Paused</h3>
+
+              {isLoading ? (
+                <p>Loading your watchlist...</p>
+              ) : error ? (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              ) : pausedAnime.length === 0 ? (
+                <p>Empty List</p>
+              ) : (
+                <ul className="watchlist">
+                  {pausedAnime.map((anime) => (
+                    <li key={anime.id}>
+                      <AnimeEntryCard
+                        anime={anime}
+                        entry={
+                          entries.find((entry) => entry.anime_id === anime.id)!
+                        }
+                        onSelected={() => handleAnimeSelected(anime.id)}
+                      ></AnimeEntryCard>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="watchlist-list-section dropped-section">
+              <h3 className="list-header">Dropped</h3>
+              {isLoading ? (
+                <p>Loading your watchlist...</p>
+              ) : error ? (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              ) : droppedAnime.length === 0 ? (
+                <p>Empty List</p>
+              ) : (
+                <ul className="watchlist">
+                  {droppedAnime.map((anime) => (
+                    <li key={anime.id}>
+                      <AnimeEntryCard
+                        anime={anime}
+                        entry={
+                          entries.find((entry) => entry.anime_id === anime.id)!
+                        }
+                        onSelected={() => handleAnimeSelected(anime.id)}
+                      ></AnimeEntryCard>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
         )}
 
+        {/* Render the AnimeModal if an anime is selected */}
         {selectedAnime && selectedEntry && (
           <AnimeModal
             anime={selectedAnime}

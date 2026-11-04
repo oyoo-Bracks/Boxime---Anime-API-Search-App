@@ -1,0 +1,17 @@
+.anime-entry-card {
+    display: grid;
+    grid-template-columns: 1fr 12fr;
+    grid-template-rows: 1fr;
+    grid-template-areas:
+        "poster data"; 
+
+}
+
+.anime-entry-poster {
+    grid-area: poster;
+    overflow: hidden;
+}
+
+.anime-entry-data {
+    grid-area: data;
+}

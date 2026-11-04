@@ -1,19 +1,44 @@
-type AnimeEntryCardProps = {};
+import type { AniListAnime } from "../types/anime";
+import type { WatchlistEntry } from "../api/watchlist.ts";
+import { useState } from "react";
 
-export function AnimeEntryCard() {
+type AnimeEntryCardProps = {
+  anime: AniListAnime;
+  entry: WatchlistEntry;
+  onSelected: () => void;
+};
+
+export function AnimeEntryCard({
+  anime,
+  entry,
+  onSelected,
+}: AnimeEntryCardProps) {
+  const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
+    useState(false);
+
   return (
-    <article>
+    <article className="anime-entry-card" onClick={onSelected}>
       <div className="anime-entry-poster">
-        <img src="" alt="Anime Poster" />
+        {entryPosterFailedToLoadState || !anime.coverImage.large ? (
+          <div className="anime-entry-poster-fallback">No Image Available</div>
+        ) : (
+          <img className="anime-entry-poster-image"
+            src={anime.coverImage.large}
+            alt="Anime Poster"
+            onError={() => setEntryPosterFailedToLoadState(true)}
+          />
+        )}
       </div>
       <div className="anime-entry-data">
-        <span>Anime Title</span>
-        <span>Anime Genre</span>
-        <span>Anime Year</span>
-        <span>Anime Format</span>
-        <span>Anime Airing Status</span>
-        <span>Anime Watchlist Status</span>
-        <span>Anime Progress</span>
+        <span>{anime.title.english ?? anime.title.romaji}</span>
+        <span>
+          {anime.genres?.slice(0, 3).join(", ") || "No genres available"}
+        </span>
+        <span>{anime.seasonYear || "No year available"}</span>
+        <span>{anime.format || "No format available"}</span>
+        <span>{anime.status || "No status available"}</span>
+        <span>{entry.status || "No watchlist status available"}</span>
+        <span>{entry.progress || "No progress available"}</span>
       </div>
     </article>
   );
