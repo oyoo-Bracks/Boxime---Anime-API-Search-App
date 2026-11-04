@@ -136,3 +136,24 @@ export type AniListPage = {
   };
   media: AniListAnime[];
 };
+
+export const BoximeAiringStatusLabel: Record<
+  NonNullable<AniListAnime["status"]>,
+  string
+> = {
+  RELEASING: "Airing",
+  FINISHED: "Finished",
+  NOT_YET_RELEASED: "Not Yet Aired",
+  CANCELLED: "Cancelled",
+  HIATUS: "On Hiatus",
+};
+
+export const BoximeFormatLabel: Record<NonNullable<AniListAnime["format"]>, string> = {
+  TV: "Series",
+  TV_SHORT: "TV Short",
+  MOVIE: "Movie",
+  SPECIAL: "Special",
+  OVA: "OVA",
+  ONA: "ONA",
+  MUSIC: "Music",
+};

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import type { AniListAnime } from "../types/anime";
+import { type AniListAnime, BoximeAiringStatusLabel, BoximeFormatLabel } from "../types/anime";
 import { Icons } from "./icons/Icons.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import "../styles/animeCard.css";
@@ -18,26 +18,7 @@ type AnimeCardProps = {
   viewMode: "grid" | "list";
 };
 
-const BoximeAiringStatusLabel: Record<
-  NonNullable<AniListAnime["status"]>,
-  string
-> = {
-  RELEASING: "Airing",
-  FINISHED: "Finished",
-  NOT_YET_RELEASED: "Not Yet Aired",
-  CANCELLED: "Cancelled",
-  HIATUS: "On Hiatus",
-};
 
-const BoximeFormatLabel: Record<NonNullable<AniListAnime["format"]>, string> = {
-  TV: "Series",
-  TV_SHORT: "TV Short",
-  MOVIE: "Movie",
-  SPECIAL: "Special",
-  OVA: "OVA",
-  ONA: "ONA",
-  MUSIC: "Music",
-};
 
 export function AnimeCard({
   anime,
