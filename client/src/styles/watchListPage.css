@@ -1,11 +1,30 @@
 .watchlist-page {
   width: 100%;
+  min-height: 100vh;
   padding-inline: clamp(14px, 2vw, 28px);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "watchlist-controller"
+    "watchlist-main-content"
+    "footer";
+  gap: 20px;
 }
 
 .watchlist-main-content {
   display: grid;
+  grid-area: watchlist-main-content;
   gap: 10px;
+  height: 100%;
+}
+
+.site-header {
+  grid-area: header;
+}
+.site-footer {
+  grid-area: footer;
 }
 
 .watchlist-page > h1 {

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import { fetchAnimeByIds } from "../api/anilist.ts";
 import type { User } from "../api/auth.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
@@ -166,6 +165,7 @@ export function WatchlistPage({
       <div className="watchlist-controller">Controller Here</div>
 
       <div className="watchlist-main-content">
+        <h3 className="list-header">Watching</h3>
 
         {isCheckingSession ? (
           <p>Checking session...</p>
@@ -176,7 +176,7 @@ export function WatchlistPage({
             <p className="error">{error}</p>
           ) : entries.length === 0 ? (
             <p>Your watchlist is empty.</p>
-          ) : (
+          ) : (    
             <ul className="watchlist">
               {entries.map((entry) => {
                 const anime = animeById.get(entry.anime_id);
@@ -230,8 +230,6 @@ export function WatchlistPage({
         ) : (
           <p>Please sign in to view your watchlist.</p>
         )}
-
-        <Link to="/">Back to discovery</Link>
 
         {selectedAnime && selectedEntry && (
           <AnimeModal
