@@ -1,6 +1,10 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { type AniListAnime, BoximeAiringStatusLabel, BoximeFormatLabel } from "../types/anime";
+import {
+  type AniListAnime,
+  BoximeAiringStatusLabel,
+  BoximeFormatLabel,
+} from "../types/anime";
 import { Icons } from "./icons/Icons.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import "../styles/animeCard.css";
@@ -17,8 +21,6 @@ type AnimeCardProps = {
   watchlistEntry: WatchlistEntry | null;
   viewMode: "grid" | "list";
 };
-
-
 
 export function AnimeCard({
   anime,
@@ -70,6 +72,13 @@ export function AnimeCard({
       <article
         className="anime-card"
         tabIndex={0}
+        ref={detailsRef}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openAnimeDetails();
+          }
+        }}
         onClick={(event) => {
           if (
             event.target instanceof Element &&
@@ -99,13 +108,6 @@ export function AnimeCard({
 
         <div
           className="anime-details"
-          ref={detailsRef}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              openAnimeDetails();
-            }
-          }}
           role="button"
           aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
         >

@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
+import { useAnime } from "../hooks/useAnime.ts";
+import { useSearch } from "../hooks/useSearch.ts";
 import type { AniListAnime, AnimeSortOptions } from "../types/anime.ts";
-import { fetchAnimeByIds, fetchAnimePage } from "../api/anilist.ts";
+import { fetchAnimeByIds } from "../api/anilist.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
 import { AnimeCard } from "../components/AnimeCard.tsx";
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
@@ -19,7 +21,8 @@ import {
 import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
 
-// Set to false to use the live AniList API instead of the local sample data.
+
+// Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
 
 type WatchlistPreviewItem = {
@@ -38,25 +41,16 @@ export function DiscoveryPage({
   isCheckingSession,
   onLogout,
 }: DiscoveryPageProps) {
+  const search = useSearch();
+  const animeData = useAnime();
 
-  const [query, setQuery] = useState("");
-  const [submittedQuery, setSubmittedQuery] = useState("");
-  const [displayedQuery, setDisplayedQuery] = useState("");
-  const [anime, setAnime] = useState<AniListAnime[]>([]);
   const [selectedAnime, setSelectedAnime] = useState<AniListAnime | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasNextPage, setHasNextPage] = useState(true);
-  const [sortOption, setSortOption] = useState<AnimeSortOptions>("trending");
   const lastFocusedCard = useRef<HTMLElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const lastRequestId = useRef(0);
-  const [loadingMessage, setLoadingMessage] = useState("");
-  const [sideWatchlist, setSideWatchlist] = useState<
-    WatchlistPreviewItem[]
-  >([]);
+  const [sideWatchlist, setSideWatchlist] = useState<WatchlistPreviewItem[]>(
+    [],
+  );
   const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>(
     [],
   );
@@ -71,25 +65,27 @@ export function DiscoveryPage({
     number | null
   >(null);
   const [watchlistRefreshKey, setWatchlistRefreshKey] = useState(0);
-  const filteredAnime = anime;
+  const filteredAnime = animeData.anime;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
+  const {fetchInitialAnimeCatalog} = animeData;
+
   const sortedAnime =
-    submittedQuery || USE_MOCK_DATA
+    search.submittedQuery || USE_MOCK_DATA
       ? filteredAnime.toSorted((a, b) => {
-          if (sortOption === "score") {
+          if (search.sortOption === "score") {
             return (b.averageScore ?? 0) - (a.averageScore ?? 0);
           }
 
-          if (sortOption === "trending") {
+          if (search.sortOption === "trending") {
             return (b.trending ?? 0) - (a.trending ?? 0);
           }
 
-          if (sortOption === "year") {
+          if (search.sortOption === "year") {
             return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
           }
 
-          if (sortOption === "title") {
+          if (search.sortOption === "title") {
             const titleA = a.title.english ?? a.title.romaji;
             const titleB = b.title.english ?? b.title.romaji;
 
@@ -98,10 +94,11 @@ export function DiscoveryPage({
 
           return 0;
         })
-      : anime;
+      : animeData.anime;
 
   const signedInUserId = currentUser?.id;
 
+  // for fetching and loading the watchlist on the side panel
   useEffect(() => {
     const userId = signedInUserId ?? null;
 
@@ -182,209 +179,42 @@ export function DiscoveryPage({
     };
   }, [signedInUserId, watchlistRefreshKey]);
 
-  async function getAnime(
-    searchTerm = submittedQuery,
-    requestSort: AnimeSortOptions = sortOption,
-    appendUnique = false,
-  ) {
-    const requestId = ++lastRequestId.current;
-
-    if (USE_MOCK_DATA) {
-      const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
-      const mockResults = mockAnime.filter((item) => {
-        const title = `${item.title.english ?? ""} ${item.title.romaji}`;
-        return title.toLocaleLowerCase().includes(normalizedSearchTerm);
-      });
-
-      setAnime(mockResults);
-      setCurrentPage(1);
-      setHasNextPage(false);
-      setDisplayedQuery(searchTerm);
-      setError(null);
-      setIsLoading(false);
-      setLoadingMessage("");
-      return;
-    }
-
-    console.log("fetching specific anime for search term:", searchTerm);
-    setIsLoading(true);
-    setLoadingMessage(`Searching for "${searchTerm}"...`);
-    setError(null);
-    setCurrentPage(1);
-    try {
-      const resultPage = await fetchAnimePage({
-        searchTerm,
-        currentPage: 1,
-        sort: requestSort,
-      });
-      if (requestId !== lastRequestId.current) {
-        console.log("ignoring stale response for search term:", searchTerm);
-        return;
-      }
-      const animeResults = resultPage.media;
-
-      if (appendUnique) {
-        setAnime((previousAnime) => {
-          const knownIds = new Set(previousAnime.map((item) => item.id));
-          const newAnime = animeResults.filter((item) => {
-            if (knownIds.has(item.id)) {
-              return false;
-            }
-
-            knownIds.add(item.id);
-            return true;
-          });
-
-          return [...previousAnime, ...newAnime];
-        });
-      } else {
-        setAnime(animeResults);
-      }
-
-      setCurrentPage(resultPage.pageInfo.currentPage);
-      setHasNextPage(resultPage.pageInfo.hasNextPage);
-      setDisplayedQuery(searchTerm);
-    } catch (error) {
-      if (requestId === lastRequestId.current) {
-        console.error(`Failed to search AniList for "${searchTerm}":`, error);
-        setError("Failed to fetch anime data. Please try again later.");
-      }
-    } finally {
-      if (requestId === lastRequestId.current) {
-        setIsLoading(false);
-      }
-    }
-  }
-
-  async function loadMoreAnime() {
-    if (!hasNextPage || isLoading) {
-      return;
-    }
-    const requestId = ++lastRequestId.current;
-
-    console.log(
-      "loading more anime for search term:",
-      submittedQuery,
-      "Sort option:",
-      sortOption,
-    );
-
-    setIsLoading(true);
-    setLoadingMessage(`Loading more anime for "${submittedQuery}"...`);
-    setError(null);
-
-    try {
-      const resultPage = await fetchAnimePage({
-        searchTerm: submittedQuery || null,
-        currentPage: currentPage + 1,
-        sort: sortOption,
-      });
-
-      if (requestId !== lastRequestId.current) {
-        console.log("ignoring stale response for load more anime");
-        return;
-      }
-      const animeResults = resultPage.media;
-
-      setAnime((previousAnime) => {
-        const knownIds = new Set(previousAnime.map((item) => item.id));
-        const newAnime = animeResults.filter((item) => {
-          if (knownIds.has(item.id)) {
-            return false;
-          }
-
-          knownIds.add(item.id);
-          return true;
-        });
-
-        return [...previousAnime, ...newAnime];
-      });
-      setCurrentPage(resultPage.pageInfo.currentPage);
-      setHasNextPage(resultPage.pageInfo.hasNextPage);
-    } catch (error) {
-      if (requestId === lastRequestId.current) {
-        console.error(
-          `Failed to load more AniList results for "${submittedQuery}":`,
-          error,
-        );
-        setError("Failed to load more anime. Please try again.");
-      }
-    } finally {
-      if (requestId === lastRequestId.current) {
-        setIsLoading(false);
-      }
-    }
-  }
-
   useEffect(() => {
-    // Search results are sorted locally. Only fetch from AniList when showing
-    // the unfiltered catalog (initial load, sort change, or cleared search).
-    if (submittedQuery) {
+  if (!selectedAnime) {
+    return;
+  }
+
+  document.body.style.overflow = "hidden";
+
+  return () => {
+    document.body.style.overflow = "";
+  };
+}, [selectedAnime]);
+
+
+
+  // Fetch the unfiltered catalog when the page first loads, the sort changes,
+  // or the search is cleared. Search results are fetched by handleSearchSubmit.
+  useEffect(() => {
+    if (search.submittedQuery) {
       return;
     }
 
-    const requestId = ++lastRequestId.current;
+    void fetchInitialAnimeCatalog(search.sortOption);
+  }, [
+    search.submittedQuery,
+    search.sortOption,
+    fetchInitialAnimeCatalog,
+  ]);
 
-    async function loadMockAnime(mockAnime: AniListAnime[]) {
-      setAnime(mockAnime);
-      setCurrentPage(1);
-      setHasNextPage(false);
-      setDisplayedQuery("");
-      setError(null);
-      setIsLoading(false);
-      setLoadingMessage("");
-    }
-
-    if (USE_MOCK_DATA) {
-      loadMockAnime(mockAnime);
-      return;
-    }
-
-    async function fetchInitialAnime() {
-      setIsLoading(true);
-      setLoadingMessage("Loading anime catalog...");
-      setError(null);
-
-      try {
-        const resultPage = await fetchAnimePage({
-          searchTerm: null,
-          currentPage: 1,
-          sort: sortOption,
-        });
-
-        if (requestId !== lastRequestId.current) {
-          console.log("ignoring stale response for initial anime fetch");
-          return;
-        }
-
-        setAnime(resultPage.media);
-        setCurrentPage(resultPage.pageInfo.currentPage);
-        setHasNextPage(resultPage.pageInfo.hasNextPage);
-        setDisplayedQuery("");
-      } catch (error) {
-        if (requestId === lastRequestId.current) {
-          console.error(
-            `Failed to load the AniList catalog sorted by "${sortOption}":`,
-            error,
-          );
-          setError("Failed to load anime. Please try again later.");
-        }
-      } finally {
-        if (requestId === lastRequestId.current) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    fetchInitialAnime();
-  }, [sortOption, submittedQuery]);
-
+  // giving focus back to the last selected card when the modal is closed
   useEffect(() => {
     if (selectedAnime === null) {
       lastFocusedCard.current?.focus();
     }
   }, [selectedAnime]);
 
+  //for modal focus trap: keep the focus within the modal when it's open
   useEffect(() => {
     if (!selectedAnime) {
       return;
@@ -440,6 +270,7 @@ export function DiscoveryPage({
     };
   }, [selectedAnime]);
 
+  // for showing the back to top button when the user scrolls down the page
   useEffect(() => {
     function handleScroll() {
       setShowBackToTop(window.scrollY > 400);
@@ -452,44 +283,18 @@ export function DiscoveryPage({
     };
   }, []);
 
-  useEffect(() => {
-    if (!selectedAnime) {
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selectedAnime]);
-
   function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
     lastFocusedCard.current = cardElement;
     setSelectedAnime(anime);
   }
 
+  function handleSearchSubmit(searchTerm: string) {
+    search.handleFormSubmit(searchTerm);
+    void animeData.getAnime(searchTerm, search.sortOption);
+  }
+
   function handleSortOptionChange(option: AnimeSortOptions) {
-    setSortOption(option);
-    if (submittedQuery) {
-      getAnime(submittedQuery, option, true);
-    }
-  }
-
-  function handleFormSubmit(searchTerm: string) {
-    setSubmittedQuery(searchTerm);
-    setDisplayedQuery(searchTerm);
-    getAnime(searchTerm);
-  }
-
-  function handleFormClear() {
-    setQuery("");
-    setSubmittedQuery("");
-    setDisplayedQuery("");
-  }
-
-  function handleQueryChange(newQuery: string) {
-    setQuery(newQuery);
+    search.setSortOption(option);
   }
 
   async function handleAddToWatchlist(animeId: number) {
@@ -525,12 +330,15 @@ export function DiscoveryPage({
     label,
     count: statEntries.filter((entry) => entry.status === status).length,
   }));
+  
   const isWatchlistPreviewLoading =
     !USE_MOCK_DATA &&
     Boolean(signedInUserId) &&
     (watchlistPreviewLoading || watchlistPreviewUserId !== signedInUserId);
+  console.log("Selected anime:", selectedAnime);
 
   return (
+
     <>
       <div className="app" inert={!!selectedAnime}>
         <BoximeHeader
@@ -611,24 +419,24 @@ export function DiscoveryPage({
 
           <div className="hero-search">
             <SearchForm
-              query={query}
-              isLoading={isLoading}
-              onFormSubmit={handleFormSubmit}
-              onFormClear={handleFormClear}
-              onQueryChange={handleQueryChange}
+              query={search.query}
+              isLoading={animeData.isLoading}
+              onFormSubmit={handleSearchSubmit}
+              onFormClear={search.handleFormClear}
+              onQueryChange={search.handleQueryChange}
             />
 
             <p className="search-hint">
               Start with a title you love. There’s always another story.
             </p>
 
-            {error ? (
-              <p className="error-message">{error}</p>
+            {animeData.error ? (
+              <p className="error-message">{animeData.error}</p>
             ) : (
               <p
-                className={`loading-message ${isLoading ? "visible" : "invisible"}`}
+                className={`loading-message ${animeData.isLoading ? "visible" : "invisible"}`}
               >
-                {isLoading ? loadingMessage : "loading anime..."}
+                {animeData.isLoading ? animeData.loadingMessage : "loading anime..."}
               </p>
             )}
           </div>
@@ -672,8 +480,8 @@ export function DiscoveryPage({
             <div>
               <p className="section-kicker">A FEW PLACES TO BEGIN</p>
               <h2>
-                {displayedQuery
-                  ? `Search results for "${displayedQuery}"`
+                {animeData.displayedQuery
+                  ? `Search results for "${animeData.displayedQuery}"`
                   : "Stories worth discovering"}
               </h2>
             </div>
@@ -684,7 +492,7 @@ export function DiscoveryPage({
           </div>
           <div className="catalog-controls">
             <SortControl
-              sortOption={sortOption}
+              sortOption={search.sortOption}
               onSortChange={handleSortOptionChange}
             />
 
@@ -807,14 +615,14 @@ export function DiscoveryPage({
                 ))}
               </div>
 
-              {hasNextPage && (
+              {animeData.hasNextPage && (
                 <button
                   type="button"
                   className="load-more-button"
-                  onClick={loadMoreAnime}
-                  disabled={isLoading}
+                  onClick={() => animeData.loadMoreAnime(search.submittedQuery, search.sortOption)}
+                  disabled={animeData.isLoading}
                 >
-                  {isLoading ? "Loading..." : "Load more anime"}
+                  {animeData.isLoading ? "Loading..." : "Load more anime"}
                 </button>
               )}
             </>
@@ -822,19 +630,17 @@ export function DiscoveryPage({
             <div className="empty-state">
               <span className="empty-symbol">⌕</span>
               <h3>
-                {displayedQuery ? "No titles found" : "No anime to display"}
+                {animeData.displayedQuery ? "No titles found" : "No anime to display"}
               </h3>
               <p>
-                {displayedQuery
-                  ? `We couldn't find any anime for "${displayedQuery}". Try another title.`
+                {animeData.displayedQuery
+                  ? `We couldn't find any anime for "${animeData.displayedQuery}". Try another title.`
                   : "Search for an anime title to get started."}
               </p>
               <button
                 className="reset-button"
                 onClick={() => {
-                  setQuery("");
-                  setSubmittedQuery("");
-                  setDisplayedQuery("");
+                  search.handleFormClear();
                 }}
                 type="button"
               >
