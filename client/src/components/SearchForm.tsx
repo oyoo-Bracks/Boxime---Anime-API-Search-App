@@ -7,6 +7,7 @@ type SearchFormProps = {
   onFormSubmit: (query: string) => void;
   onFormClear: () => void;
   onQueryChange: (query: string) => void;
+  className?: string;
 };
 
 export function SearchForm({
@@ -15,12 +16,13 @@ export function SearchForm({
   onFormSubmit,
   onFormClear,
   onQueryChange,
+  className,
 }: SearchFormProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <form
-      className="search-form"
+      className={className}
       onSubmit={(event) => {
         event.preventDefault();
         const searchTerm = query.trim();

@@ -419,6 +419,7 @@ export function DiscoveryPage({
 
           <div className="hero-search">
             <SearchForm
+            className="search-form"
               query={search.query}
               isLoading={animeData.isLoading}
               onFormSubmit={handleSearchSubmit}

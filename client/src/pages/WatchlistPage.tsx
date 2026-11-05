@@ -13,6 +13,7 @@ import "../styles/discoveryPage.css"; //styling for the site-header and site-foo
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
 import { WatchlistSection } from "../components/WatchlistSection.tsx";
+import { WatchlistController } from "../components/WatchlistController.tsx";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -216,7 +217,7 @@ export function WatchlistPage({
         onLogout={onLogout}
       />
 
-      <div className="watchlist-controller">Controller Here</div>
+      <WatchlistController/>
 
       <div className="watchlist-main-content">
         {isCheckingSession ? (

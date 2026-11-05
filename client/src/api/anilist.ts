@@ -10,6 +10,8 @@ type FetchAnimePageOptions = {
   searchTerm?: string | null;
   currentPage: number;
   sort: AnimeSortOptions;
+  genres?: string[];
+  formats?: string[];
 };
 
 const apiSortOptions: Record<AnimeSortOptions, string> = {
@@ -26,6 +28,8 @@ export async function fetchAnimePage({
   searchTerm,
   currentPage,
   sort,
+  genres,
+  formats,
 }: FetchAnimePageOptions): Promise<AniListPage> {
 
   let operationName: string;

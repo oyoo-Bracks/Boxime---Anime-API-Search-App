@@ -3,6 +3,27 @@ import type { AniListAnime, AnimeSortOptions } from "../types/anime";
 import { fetchAnimePage } from "../api/anilist";
 import { mockAnime } from "../data/mockAnime";
 
+type GetAnimeOptions = {
+  searchTerm: string;
+  requestSort: AnimeSortOptions;
+  genres: string[];
+  formats: string[];
+  appendUnique?: boolean;
+};
+
+type FetchInitialAnimeCatalogOptions = {
+  requestSort: AnimeSortOptions;
+  genres: string[];
+  formats: string[];
+};
+
+type LoadMoreAnimeOptions = {
+  searchTerm: string;
+  requestSort: AnimeSortOptions;
+  genres: string[];
+  formats: string[];
+};
+
 export function useAnime() {
   const [anime, setAnime] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -12,15 +33,17 @@ export function useAnime() {
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
-  
+
   const USE_MOCK_DATA = false;
 
   // for specific search term
-  async function getAnime(
-    searchTerm: string,
-    requestSort: AnimeSortOptions,
+  async function getAnime({
+    searchTerm,
+    requestSort,
+    genres,
+    formats,
     appendUnique = false,
-  ) {
+  }: GetAnimeOptions) {
     const requestId = ++lastRequestId.current;
 
     if (USE_MOCK_DATA) {
@@ -50,6 +73,8 @@ export function useAnime() {
         searchTerm,
         currentPage: 1,
         sort: requestSort,
+        genres,
+        formats,
       });
       if (requestId !== lastRequestId.current) {
         console.log("ignoring stale response for search term:", searchTerm);
@@ -92,7 +117,11 @@ export function useAnime() {
 
   //for initial catalog fetching on site load
   const fetchInitialAnimeCatalog = useCallback(
-    async (requestSort: AnimeSortOptions) => {
+    async ({
+      requestSort,
+      genres,
+      formats,
+    }: FetchInitialAnimeCatalogOptions) => {
       const requestId = ++lastRequestId.current;
 
       if (USE_MOCK_DATA) {
@@ -115,6 +144,8 @@ export function useAnime() {
           searchTerm: null,
           currentPage: 1,
           sort: requestSort,
+          genres,
+          formats,
         });
 
         if (requestId !== lastRequestId.current) {
@@ -144,10 +175,12 @@ export function useAnime() {
   );
 
   // getting the next page of anime result from Anilist
-  async function loadMoreAnime(
-    searchTerm: string,
-    requestSort: AnimeSortOptions,
-  ) {
+  async function loadMoreAnime({
+    searchTerm,
+    requestSort,
+    genres,
+    formats,
+  }: LoadMoreAnimeOptions) {
     if (!hasNextPage || isLoading) {
       return;
     }
@@ -169,6 +202,8 @@ export function useAnime() {
         searchTerm: searchTerm || null,
         currentPage: currentPage + 1,
         sort: requestSort,
+        genres,
+        formats,
       });
 
       if (requestId !== lastRequestId.current) {
