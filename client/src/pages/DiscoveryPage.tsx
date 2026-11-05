@@ -38,6 +38,7 @@ export function DiscoveryPage({
   isCheckingSession,
   onLogout,
 }: DiscoveryPageProps) {
+
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
@@ -53,7 +54,7 @@ export function DiscoveryPage({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
-  const [watchlistPreview, setWatchlistPreview] = useState<
+  const [sideWatchlist, setSideWatchlist] = useState<
     WatchlistPreviewItem[]
   >([]);
   const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>(
@@ -105,7 +106,7 @@ export function DiscoveryPage({
     const userId = signedInUserId ?? null;
 
     function loadMockWatchlist(mockData: WatchlistPreviewItem[]) {
-      setWatchlistPreview(mockData);
+      setSideWatchlist(mockData);
       setWatchlistEntries(mockWatchlistEntries);
       setWatchlistEntriesUserId(userId);
       setWatchlistPreviewUserId(userId);
@@ -155,7 +156,7 @@ export function DiscoveryPage({
         });
 
         if (isActive) {
-          setWatchlistPreview(previewItems);
+          setSideWatchlist(previewItems);
           setWatchlistPreviewUserId(userId);
         }
       } catch (error) {
@@ -512,7 +513,7 @@ export function DiscoveryPage({
   }
 
   const heroLeftAnime = sortedAnime[4];
-  const heroRightEntry = watchlistPreview[0];
+  const heroRightEntry = sideWatchlist[0];
   const statEntries = USE_MOCK_DATA ? mockWatchlistEntries : watchlistEntries;
   const watchlistStats = [
     { label: "Watching", status: "WATCHING" },
@@ -939,13 +940,13 @@ export function DiscoveryPage({
                 <p className="side-panel-note">
                   Ordered by most recently updated.
                 </p>
-                {watchlistPreview.length > 0 ? (
+                {sideWatchlist.length > 0 ? (
                   <ul
                     className="side-watchlist-list"
                     tabIndex={0}
                     aria-label="Your anime watchlist, ordered by most recently updated"
                   >
-                    {watchlistPreview.map(({ entry, anime: item }) => (
+                    {sideWatchlist.map(({ entry, anime: item }) => (
                       <li key={entry.anime_id}>
                         <span>{item.title.english ?? item.title.romaji}</span>
                         <span className="side-anime-meta">
@@ -973,13 +974,13 @@ export function DiscoveryPage({
               <p className="side-panel-note">Loading your watchlist...</p>
             ) : watchlistPreviewError ? (
               <p className="error-message">{watchlistPreviewError}</p>
-            ) : watchlistPreview.length > 0 ? (
+            ) : sideWatchlist.length > 0 ? (
               <ul
                 className="side-watchlist-list"
                 tabIndex={0}
                 aria-label="Your anime watchlist, ordered by most recently updated"
               >
-                {watchlistPreview.map(({ entry, anime: item }) => (
+                {sideWatchlist.map(({ entry, anime: item }) => (
                   <li key={entry.anime_id}>
                     <span className="side-anime-title">
                       {item.title.english ?? item.title.romaji}
