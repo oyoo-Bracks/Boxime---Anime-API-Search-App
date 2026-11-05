@@ -5,6 +5,7 @@ import { Icons } from "./icons/Icons.tsx";
 type WatchlistControllerProps = {
   searchMode: "watchlist" | "anilist";
   setSearchMode: (mode: "watchlist" | "anilist") => void;
+
 };
 
 export function WatchlistController({
@@ -42,19 +43,19 @@ export function WatchlistController({
         <div className="format-filters">
           <label>
             Series
-            <input type="checkbox" name="format" value="Series" />
+            <input type="checkbox" name="format" value="series" />
           </label>
           <label>
             Movie
-            <input type="checkbox" name="format" value="Movie" />
+            <input type="checkbox" name="format" value="movie" />
           </label>
           <label>
             OVA
-            <input type="checkbox" name="format" value="OVA" />
+            <input type="checkbox" name="format" value="ova" />
           </label>
           <label>
             ONA
-            <input type="checkbox" name="format" value="ONA" />
+            <input type="checkbox" name="format" value="ona" />
           </label>
         </div>
         <div className="genre-filters">

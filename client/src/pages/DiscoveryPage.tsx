@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useAnime } from "../hooks/useAnime.ts";
 import { useSearch } from "../hooks/useSearch.ts";
-import type { AniListAnime, AnimeSortOptions } from "../types/anime.ts";
+import type { AniListAnime, BoximeSortOptions } from "../types/anime.ts";
 import { fetchAnimeByIds } from "../api/anilist.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
 import { AnimeCard } from "../components/AnimeCard.tsx";
@@ -200,7 +200,7 @@ export function DiscoveryPage({
       return;
     }
 
-    void fetchInitialAnimeCatalog(search.sortOption);
+    void fetchInitialAnimeCatalog({ requestSort: search.sortOption });
   }, [
     search.submittedQuery,
     search.sortOption,
@@ -290,10 +290,10 @@ export function DiscoveryPage({
 
   function handleSearchSubmit(searchTerm: string) {
     search.handleFormSubmit(searchTerm);
-    void animeData.getAnime(searchTerm, search.sortOption);
+    void animeData.getAnime({ searchTerm: searchTerm, requestSort: search.sortOption });
   }
 
-  function handleSortOptionChange(option: AnimeSortOptions) {
+  function handleSortOptionChange(option: BoximeSortOptions) {
     search.setSortOption(option);
   }
 
@@ -620,7 +620,7 @@ export function DiscoveryPage({
                 <button
                   type="button"
                   className="load-more-button"
-                  onClick={() => animeData.loadMoreAnime(search.submittedQuery, search.sortOption)}
+                  onClick={() => animeData.loadMoreAnime({ searchTerm: search.submittedQuery, requestSort: search.sortOption })}
                   disabled={animeData.isLoading}
                 >
                   {animeData.isLoading ? "Loading..." : "Load more anime"}

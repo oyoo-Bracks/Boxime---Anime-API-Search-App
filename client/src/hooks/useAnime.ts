@@ -1,27 +1,27 @@
 import { useCallback, useRef, useState } from "react";
-import type { AniListAnime, AnimeSortOptions } from "../types/anime";
+import type { AniListAnime, BoximeSortOptions } from "../types/anime";
 import { fetchAnimePage } from "../api/anilist";
 import { mockAnime } from "../data/mockAnime";
 
 type GetAnimeOptions = {
   searchTerm: string;
-  requestSort: AnimeSortOptions;
-  genres: string[];
-  formats: string[];
+  requestSort: BoximeSortOptions;
+  genres?: string[];
+  formats?: string[];
   appendUnique?: boolean;
 };
 
 type FetchInitialAnimeCatalogOptions = {
-  requestSort: AnimeSortOptions;
-  genres: string[];
-  formats: string[];
+  requestSort: BoximeSortOptions;
+  genres?: string[];
+  formats?: string[];
 };
 
 type LoadMoreAnimeOptions = {
   searchTerm: string;
-  requestSort: AnimeSortOptions;
-  genres: string[];
-  formats: string[];
+  requestSort: BoximeSortOptions;
+  genres?: string[];
+  formats?: string[];
 };
 
 export function useAnime() {

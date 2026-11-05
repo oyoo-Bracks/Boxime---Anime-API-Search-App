@@ -127,7 +127,10 @@ export type AniListResponse = {
   }[];
 };
 
-export type AnimeSortOptions = "score" | "year" | "title" | "trending";
+export type BoximeSortOptions = "score" | "year" | "title" | "trending";
+
+export type BoximeFormatOptions = "series" | "movie" | "ova" | "ona";
+
 
 export type AniListPage = {
   pageInfo: {

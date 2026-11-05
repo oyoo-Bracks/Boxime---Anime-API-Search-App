@@ -1,8 +1,8 @@
-import type { AnimeSortOptions } from "../types/anime";
+import type { BoximeSortOptions } from "../types/anime";
 import { useState } from "react";
 type SortControlProps = {
-  sortOption: AnimeSortOptions;
-  onSortChange: (option: AnimeSortOptions) => void;
+  sortOption: BoximeSortOptions;
+  onSortChange: (option: BoximeSortOptions) => void;
 };
 
 export function SortControl({ sortOption, onSortChange }: SortControlProps) {
@@ -18,7 +18,7 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
           className={isSelectOpen ? "opened-option" : "closed-option"}
           value={sortOption}
           onChange={(event) =>
-            onSortChange(event.target.value as AnimeSortOptions)
+            onSortChange(event.target.value as BoximeSortOptions)
           }
           onBlur={() => setIsSelectOpen(false)}
           onClick={() => {

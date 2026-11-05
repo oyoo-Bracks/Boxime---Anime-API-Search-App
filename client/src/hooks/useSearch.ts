@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { AnimeSortOptions } from "../types/anime";
+import type { BoximeSortOptions } from "../types/anime";
 
 
 export function useSearch() {
   const [query, setQuery] = useState("");
-  const [sortOption, setSortOption] = useState<AnimeSortOptions>("trending");
+  const [sortOption, setSortOption] = useState<BoximeSortOptions>("trending");
   const [formatOptions, setFormatOptions] = useState<string[]>([]); 
   const [genreOptions, setGenreOptions] = useState<string[]>([]);
 

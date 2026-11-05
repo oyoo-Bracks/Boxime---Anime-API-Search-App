@@ -1,20 +1,27 @@
-
 import type {
   AniListResponse,
-  AnimeSortOptions,
   AniListPage,
   AniListAnime,
+  BoximeSortOptions,
+  BoximeFormatOptions,
 } from "../types/anime";
 
 type FetchAnimePageOptions = {
   searchTerm?: string | null;
   currentPage: number;
-  sort: AnimeSortOptions;
+  sort: BoximeSortOptions;
   genres?: string[];
   formats?: string[];
 };
 
-const apiSortOptions: Record<AnimeSortOptions, string> = {
+const apiFormatOptions: Record<BoximeFormatOptions, string> = {
+  series: "TV",
+  movie: "MOVIE",
+  ova: "OVA",
+  ona: "ONA",
+};
+
+const apiSortOptions: Record<BoximeSortOptions, string> = {
   score: "SCORE_DESC",
   year: "START_DATE_DESC",
   title: "TITLE_ROMAJI",
@@ -31,16 +38,14 @@ export async function fetchAnimePage({
   genres,
   formats,
 }: FetchAnimePageOptions): Promise<AniListPage> {
-
   let operationName: string;
 
-  if (searchTerm === null || searchTerm === undefined || searchTerm ==="") {
+  if (searchTerm === null || searchTerm === undefined || searchTerm === "") {
     operationName = "CatalogFetch";
-  }
-  else {
+  } else {
     operationName = "TitleSearchFetch";
   }
-  
+
   const REQUEST_QUERY = `
     query ${operationName}(
       $page: Int,
