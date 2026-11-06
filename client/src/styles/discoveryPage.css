@@ -1171,7 +1171,7 @@ option::checkmark {
   grid-area: filter-indicators;
   display: flex;
   flex-direction: column;
-  gap : 10px;
+  gap : 5px;
   height: 100%;
   width: max-content;
   justify-self: center;

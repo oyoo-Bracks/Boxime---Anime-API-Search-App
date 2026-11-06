@@ -29,7 +29,7 @@ export function FilterControls({
   }
 
   function handleGenreChange() {
-    const sampleGenres = ["Action", "Adventure", "Comedy", "Drama", "Fantasy"];
+    const sampleGenres = ["action", "adventure", "comedy", "drama", "fantasy"];
     onGenreChange(sampleGenres);
   }
 

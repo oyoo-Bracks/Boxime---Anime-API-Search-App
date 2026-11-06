@@ -47,16 +47,16 @@ export function SearchForm({
         placeholder="Search anime by title..."
         aria-label="Search anime by title"
       />
-      {query && !isLoading && (
+     
         <button
           className="clear-search"
           type="button"
           onClick={onFormClear}
           aria-label="Clear search"
         >
-          X
+          {query && !isLoading ? "X" : ""}
         </button>
-      )}
+      
       <button
         className="search-button"
         type="submit"

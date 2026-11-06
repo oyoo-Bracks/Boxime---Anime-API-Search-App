@@ -2,15 +2,39 @@
   grid-area: watchlist-controller;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto auto;
   grid-template-areas:
     "search filters selections"
     "sort indicators selections";
+  gap: 10px;
 }
 
 .search-section {
   grid-area: search;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0 5px 0 0;
+  height: max-content;
+  align-self: center;
+  justify-self: center;
+  overflow: hidden;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+width:100%
+}
+
+.search-section:hover {
+  border-color: var(--text);
+  transform: translateY(-1px);
+}
+
+.search-section:hover .watchlist-search-form  {
+  border-right: 1px solid var(--text);
 }
 
 .filters-section {
@@ -21,31 +45,74 @@
   grid-area: sort;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: start;
 }
 
 .watchlist-selections {
   grid-area: selections;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.mode-view-selections {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid var(--border);
 }
 
 .watchlist-indicators {
   grid-area: indicators;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-content: center;
   justify-content: center;
+  justify-self: center;
+  height: 100%;
+  gap: 5px;
+  width: 100%;
 }
+
 
 .watchlist-search-form {
   background: var(--surface);
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 5px 10px;
+  border-right: 1px solid var(--border);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.watchlist-indicators:not(:has(.genre-container.is-empty))
+  .format-container::after {
+  content: " | ";
+  display: grid;
+    align-items: center;
+}
+
+
+.search-mode-container {
   display: flex;
   align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .watchlist-search-form input {
   background: var(--surface);
   border: none;
   color: var(--text);
+}
+
+.search-section label {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
 }
 
 .watchlist-search-form input::placeholder {
@@ -70,3 +137,14 @@
   font: inherit;
   font-size: 1rem;
 }
+
+.watchlist-controller .format-container, .watchlist-controller .genre-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.watchlist-controller .selected-container.is-empty {
+  display: none;
+}
+

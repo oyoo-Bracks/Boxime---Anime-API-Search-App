@@ -46,27 +46,29 @@ export function WatchlistController({
           onQueryChange={(q) => onQueryChange(q)}
           isLoading={isLoading}
         />
-        <label>
-          Watchlist
-          <input
-            type="radio"
-            name="searchMode"
-            value="watchlist"
-            checked={searchMode === "watchlist"}
-            onChange={() => setSearchMode("watchlist")}
-          />
-        </label>
+        <div className="search-mode-container">
+          <label>
+            Watchlist
+            <input
+              type="radio"
+              name="searchMode"
+              value="watchlist"
+              checked={searchMode === "watchlist"}
+              onChange={() => setSearchMode("watchlist")}
+            />
+          </label>
 
-        <label>
-          AniList
-          <input
-            type="radio"
-            name="searchMode"
-            value="anilist"
-            checked={searchMode === "anilist"}
-            onChange={() => setSearchMode("anilist")}
-          />
-        </label>
+          <label>
+            AniList
+            <input
+              type="radio"
+              name="searchMode"
+              value="anilist"
+              checked={searchMode === "anilist"}
+              onChange={() => setSearchMode("anilist")}
+            />
+          </label>
+        </div>
       </div>
       <FilterControls
         formatOptions={formatOptions}
@@ -83,40 +85,27 @@ export function WatchlistController({
         genreOptions={genreOptions}
       />
 
-      <span className="selected-genres"></span>
 
       <div className="watchlist-selections">
         <div className="mode-view-selections">
           <div className="view-selection">
             <label>
               Compact
-              <input type="radio"
-                name="view"
-                value="compact"
-              />
+              <input type="radio" name="view" value="compact" />
             </label>
             <label>
               Card
-              <input type="radio" 
-                name="view"
-                value="card"
-              />
+              <input type="radio" name="view" value="card" />
             </label>
           </div>
           <div className="mode-selection">
             <label>
               Normal Mode
-              <input type="radio" 
-              name="mode"
-              value="normal"
-              />
+              <input type="radio" name="mode" value="normal" />
             </label>
             <label>
               Organize Mode
-              <input type="radio" 
-                name="mode"
-                value="organize"
-              />
+              <input type="radio" name="mode" value="organize" />
             </label>
           </div>
         </div>
