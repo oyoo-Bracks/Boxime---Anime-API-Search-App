@@ -230,6 +230,8 @@ export function WatchlistPage({
         onFormClear={search.handleFormClear}
         onQueryChange={search.handleQueryChange}
         isLoading={animeData.isLoading}
+        sortOption={search.sortOption}
+        onSortChange={search.handleSortChange}
       />
 
       <div className="watchlist-main-content">

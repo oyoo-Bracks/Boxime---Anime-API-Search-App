@@ -54,6 +54,8 @@ export async function fetchAnimePage({
       $isAdult: Boolean = false,
       $genres: [String],
       $formats: [MediaFormat]
+      
+  
     ) {
       Page(page: $page, perPage: ${RESULTS_PER_PAGE}) {
         pageInfo {
@@ -67,6 +69,7 @@ export async function fetchAnimePage({
           isAdult: $isAdult,
           genre_in: $genres,
           format_in: $formats
+      
         ) {
           id
           title {
@@ -206,7 +209,7 @@ export async function fetchAnimePage({
     genres: genres?.length ? genres : null,
     formats: formats?.length
       ? formats.map((format) => apiFormatOptions[format])
-      : null,
+      : ["MOVIE", "TV", "OVA", "ONA"], // Default to "MOVIE" if formats is undefined or empty
   };
 
   const response = await fetch(ANILIST_API_URL, {

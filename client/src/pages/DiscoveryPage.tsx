@@ -20,6 +20,8 @@ import {
 } from "../api/watchlist.ts";
 import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
+import { FilterControls } from "../components/FilterControls.tsx";
+import { ViewToggle } from "../components/ViewToggle.tsx";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -199,7 +201,11 @@ export function DiscoveryPage({
     }
 
     void fetchInitialAnimeCatalog({ requestSort: search.submittedSortOption });
-  }, [search.submittedQuery, search.submittedSortOption, fetchInitialAnimeCatalog]);
+  }, [
+    search.submittedQuery,
+    search.submittedSortOption,
+    fetchInitialAnimeCatalog,
+  ]);
 
   // giving focus back to the last selected card when the modal is closed
   useEffect(() => {
@@ -495,92 +501,9 @@ export function DiscoveryPage({
               onSortChange={handleSortOptionChange}
             />
 
-            <div className="catalog-extra-filters">
-              <div className="extra-filters">
-                <div
-                  role="group"
-                  aria-label="Anime formats"
-                  className="format-filters"
-                >
-                  <label
-                    className="format-filter-label"
-                    htmlFor="series-filter"
-                  >
-                    Series
-                    <input
-                      type="checkbox"
-                      className="format-checkbox series-filter"
-                      id="series-filter"
-                      value="TV"
-                    />
-                  </label>
+            <FilterControls className="catalog-extra-filters" />
 
-                  <label className="format-filter-label" htmlFor="movie-filter">
-                    Movie
-                    <input
-                      type="checkbox"
-                      className="format-checkbox movie-filter"
-                      id="movie-filter"
-                      value="MOVIE"
-                    />
-                  </label>
-
-                  <label className="format-filter-label" htmlFor="ova-filter">
-                    OVA
-                    <input
-                      type="checkbox"
-                      className="format-checkbox ova-filter"
-                      id="ova-filter"
-                      value="OVA"
-                    />
-                  </label>
-
-                  <label className="format-filter-label" htmlFor="ona-filter">
-                    ONA
-                    <input
-                      type="checkbox"
-                      className="format-checkbox ona-filter"
-                      id="ona-filter"
-                      value="ONA"
-                    />
-                  </label>
-                </div>
-
-                <button type="button" className="genre-filter-button">
-                  <span>Genres</span>
-                  <Icons name="genre-tag-icon" className="genre-tag-icon" />
-                </button>
-              </div>
-
-              {/* Apply filters */}
-              <button type="button" className="filter-action-button">
-                <Icons name="filter-icon" className="filter-icon" />
-                <span>Filters</span>
-              </button>
-            </div>
-
-            <div
-              className="view-toggle"
-              role="group"
-              aria-label="Anime display mode"
-            >
-              <button
-                type="button"
-                aria-pressed={viewMode === "grid"}
-                onClick={() => setViewMode("grid")}
-              >
-                <Icons name="grid-icon" className="grid-icon" />
-                Grid
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === "list"}
-                onClick={() => setViewMode("list")}
-              >
-                <Icons name="list-icon" className="list-icon" />
-                List
-              </button>
-            </div>
+            <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
 
           {filteredAnime.length > 0 ? (

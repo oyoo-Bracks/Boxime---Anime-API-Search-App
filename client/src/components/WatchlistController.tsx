@@ -1,3 +1,4 @@
+import type { BoximeSortOptions } from "../types/anime.ts";
 import { SearchForm } from "./SearchForm.tsx";
 import { SortControl } from "./SortControl.tsx";
 import { Icons } from "./icons/Icons.tsx";
@@ -10,8 +11,8 @@ type WatchlistControllerProps = {
   onFormClear: () => void;
   onQueryChange: (query: string) => void;
   isLoading: boolean;
-
-
+  sortOption: BoximeSortOptions;
+  onSortChange: (sort: BoximeSortOptions) => void;
 };
 
 export function WatchlistController({
@@ -22,13 +23,15 @@ export function WatchlistController({
   onFormClear,
   onQueryChange,
   isLoading,
+  sortOption,
+  onSortChange,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
       <div className="search-section">
-        <SearchForm 
-          query={query} 
-          className="search-form" 
+        <SearchForm
+          query={query}
+          className="search-form"
           onFormSubmit={(q) => onFormSubmit(q)}
           onFormClear={() => onFormClear()}
           onQueryChange={(q) => onQueryChange(q)}
@@ -83,7 +86,7 @@ export function WatchlistController({
         </div>
       </div>
 
-      <SortControl />
+      <SortControl sortOption={sortOption} onSortChange={onSortChange} />
 
       <span className="selected-genres"></span>
 
@@ -111,30 +114,30 @@ export function WatchlistController({
           </div>
         </div>
         <div className="status-selection">
-            <label>
-              All
-              <input type="checkbox" />
-            </label>
-            <label>
-              Completed
-              <input type="checkbox" />
-            </label>
-            <label>
-              Watching
-              <input type="checkbox" />
-            </label>
-            <label>
-              Planning
-              <input type="checkbox" />
-            </label>
-               <label>
-              Paused
-              <input type="checkbox" />
-            </label>
-               <label>
-              Dropped
-              <input type="checkbox" />
-            </label>
+          <label>
+            All
+            <input type="checkbox" />
+          </label>
+          <label>
+            Completed
+            <input type="checkbox" />
+          </label>
+          <label>
+            Watching
+            <input type="checkbox" />
+          </label>
+          <label>
+            Planning
+            <input type="checkbox" />
+          </label>
+          <label>
+            Paused
+            <input type="checkbox" />
+          </label>
+          <label>
+            Dropped
+            <input type="checkbox" />
+          </label>
         </div>
       </div>
     </div>
