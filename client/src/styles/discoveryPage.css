@@ -724,8 +724,9 @@ summary {
   font-size: 0.65rem;
 }
 
-.sort-control {
+.catalog-controls .sort-control {
   display: flex;
+  grid-area: sort;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
@@ -735,6 +736,8 @@ summary {
 .catalog-controls {
   display: grid;
   grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "sort catalog-extra-filters view-toggle";
   align-items: center;
   max-width: 100%;
   width: 100%;
@@ -743,6 +746,7 @@ summary {
 
 .catalog-extra-filters {
   display: flex;
+  grid-area: catalog-extra-filters;
   width: 100%;
   max-width: 100%;
   align-items: center;
@@ -865,8 +869,9 @@ summary {
   color: var(--background);
 }
 
-.view-toggle {
+.catalog-controls .view-toggle {
   display: flex;
+  grid-area: view-toggle;
   flex-wrap: wrap;
   gap: 5px;
   width: 100%;
@@ -976,6 +981,11 @@ option::checkmark {
   color: var(--text);
   padding: 0 5px;
   border: 1px solid transparent;
+}
+
+#anime-sort:hover {
+  transform: translateY(-1px);
+  transition: transform 150ms ease;
 }
 
 #anime-sort option:checked {

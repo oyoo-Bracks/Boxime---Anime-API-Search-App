@@ -34,7 +34,7 @@ export function FilterControls({
   }
 
   return (
-    <div className={`catalog-extra-filters ${className || ""}`}>
+    <div className={className}>
       <div className="extra-filters">
         <div role="group" aria-label="Anime formats" className="format-filters">
           <label className="format-filter-label" htmlFor="series-filter">

@@ -494,7 +494,6 @@ export function DiscoveryPage({
 
             <FilterIndicator 
             className="selected-filter-indicator"
-              formatOptions={search.formatOptions}
               genreOptions={search.genreOptions}
             />
 

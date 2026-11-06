@@ -1,3 +1,7 @@
 .selected-container.is-empty {
   display: none;
 }
+
+.selected-container span {
+    color: var(--muted);
+}

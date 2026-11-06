@@ -81,7 +81,6 @@ export function WatchlistController({
 
       <FilterIndicator
         className="watchlist-indicators"
-        formatOptions={formatOptions}
         genreOptions={genreOptions}
       />
 
@@ -109,7 +108,7 @@ export function WatchlistController({
             </label>
           </div>
         </div>
-        <div className="status-selection">
+        <div className="status-selections">
           <label>
             All
             <input type="checkbox" />
