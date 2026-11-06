@@ -1150,13 +1150,36 @@ option::checkmark {
 }
 
 .section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-
-  gap: 20px;
+  display: grid;
+gap: 10px;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto;
+  grid-template-areas: "kicker filter-indicators result-count";
   width: 100%;
   padding: 15px 13px 15px 0;
+}
+
+.section-heading-text {
+  grid-area: kicker;
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+
+.selected-filter-indicator {
+  grid-area: filter-indicators;
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.selected-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  width: 100%;
 }
 
 .section-heading div {

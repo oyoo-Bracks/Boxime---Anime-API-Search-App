@@ -5,24 +5,32 @@ type FilterControlsProps = {
   className?: string;
   formatOptions: BoximeFormatOptions[];
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
+  onGenreChange?: (selectedGenres: string[]) => void;
 };
 
 export function FilterControls({
   className,
   formatOptions,
   onFormatChange,
+  onGenreChange,
 }: FilterControlsProps) {
+
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
+    const selectedFormat = value as BoximeFormatOptions;
 
     const newFormats = checked
-      ? [...formatOptions, value as BoximeFormatOptions]
-      : formatOptions.filter((format) => format !== value);
+      ? [...formatOptions, selectedFormat]
+      : formatOptions.filter((format) => format !== selectedFormat);
 
     onFormatChange(newFormats);
+
     console.log("Selected formats:", newFormats);
-    console.log("Current formatOptions state:", formatOptions);
-    console.log("Current submittedFormats state:", formatOptions);
+  }
+
+  function handleGenreChange() {
+    const sampleGenres = ["Action", "Adventure", "Comedy", "Drama", "Fantasy"];
+    onGenreChange(sampleGenres);
   }
 
   return (
@@ -37,7 +45,7 @@ export function FilterControls({
               className="format-checkbox series-filter"
               id="series-filter"
               value="series"
-              onChange={(event) => handleFormatChange(event)}
+              onChange={handleFormatChange}
             />
           </label>
 
@@ -45,9 +53,11 @@ export function FilterControls({
             Movie
             <input
               type="checkbox"
+              checked={formatOptions.includes("movie")}
               className="format-checkbox movie-filter"
               id="movie-filter"
               value="movie"
+              onChange={handleFormatChange}
             />
           </label>
 
@@ -55,9 +65,11 @@ export function FilterControls({
             OVA
             <input
               type="checkbox"
+              checked={formatOptions.includes("ova")}
               className="format-checkbox ova-filter"
               id="ova-filter"
               value="ova"
+              onChange={handleFormatChange}
             />
           </label>
 
@@ -65,14 +77,20 @@ export function FilterControls({
             ONA
             <input
               type="checkbox"
+              checked={formatOptions.includes("ona")}
               className="format-checkbox ona-filter"
               id="ona-filter"
               value="ona"
+              onChange={handleFormatChange}
             />
           </label>
         </div>
 
-        <button type="button" className="genre-filter-button">
+        <button
+          onClick={handleGenreChange}
+          type="button"
+          className="genre-filter-button"
+        >
           <span>Genres</span>
           <Icons name="genre-tag-icon" className="genre-tag-icon" />
         </button>

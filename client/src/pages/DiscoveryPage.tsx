@@ -481,7 +481,7 @@ export function DiscoveryPage({
 
         <section className="catalog-section" id="featured">
           <div className="section-heading">
-            <div>
+            <div className="section-heading-text">
               <p className="section-kicker">A FEW PLACES TO BEGIN</p>
               <h2>
                 {animeData.displayedQuery
@@ -489,6 +489,33 @@ export function DiscoveryPage({
                   : "Stories worth discovering"}
               </h2>
             </div>
+
+            <div
+              className="selected-filter-indicator"
+              aria-label="Selected filters"
+            >
+              {search.formatOptions.length > 0 && (
+                <div className="selected-container format-container">
+                  <span className="selected-filters-label format">
+                    Formats:
+                  </span>
+                  <span className="selected-formats">
+                    {search.formatOptions.join(", ")}
+                  </span>
+                </div>
+              )}
+              {search.genreOptions.length > 0 && (
+                <div className="selected-container genre-container">
+                  <span className="selected-filters-label genre">
+                    Genres:
+                  </span>
+                  <span className="selected-genres">
+                    {search.genreOptions.join(", ")}
+                  </span>
+                </div>
+              )}
+            </div>
+
             <span className="result-count">
               {filteredAnime.length}{" "}
               {filteredAnime.length === 1 ? "title" : "titles"}
@@ -500,7 +527,12 @@ export function DiscoveryPage({
               onSortChange={handleSortOptionChange}
             />
 
-            <FilterControls className="catalog-extra-filters" formatOptions={search.formatOptions} onFormatChange={search.handleFormatOptionsChange} />
+            <FilterControls
+              className="catalog-extra-filters"
+              formatOptions={search.formatOptions}
+              onFormatChange={search.handleFormatOptionsChange}
+              onGenreChange={search.handleGenreOptionsChange}
+            />
 
             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
