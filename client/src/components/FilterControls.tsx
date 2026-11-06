@@ -5,7 +5,7 @@ type FilterControlsProps = {
   className?: string;
   formatOptions: BoximeFormatOptions[];
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
-  onGenreChange?: (selectedGenres: string[]) => void;
+  onGenreChange: (selectedGenres: string[]) => void;
 };
 
 export function FilterControls({

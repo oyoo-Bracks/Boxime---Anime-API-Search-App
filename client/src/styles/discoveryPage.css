@@ -805,7 +805,6 @@ summary {
   padding-bottom: 3px;
 }
 
-
 .format-filters label:not(:last-child) {
   border-right: 2px solid var(--accent);
   padding-right: 10px;
@@ -814,7 +813,6 @@ summary {
 .format-filters label:not(:first-child) {
   padding-left: 10px;
 }
-
 
 .genre-filter-button {
   padding: 0;
@@ -948,9 +946,9 @@ select#anime-sort::picker(select) {
 }
 
 select::picker-icon {
-  content:"";
+  content: "";
   width: 12px;
-  height:12px;
+  height: 12px;
   background-color: var(--text);
   mask: url("../assets/options-close.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
@@ -1151,7 +1149,7 @@ option::checkmark {
 
 .section-heading {
   display: grid;
-gap: 10px;
+  gap: 10px;
   grid-template-columns: auto 1fr auto;
   grid-template-rows: auto;
   grid-template-areas: "kicker filter-indicators result-count";
@@ -1162,30 +1160,29 @@ gap: 10px;
 .section-heading-text {
   grid-area: kicker;
   display: flex;
+  flex-direction: column;
   align-items: start;
   gap: 10px;
+
+  
 }
 
 .selected-filter-indicator {
   grid-area: filter-indicators;
   display: flex;
+  flex-direction: column;
+  gap : 10px;
   height: 100%;
-  width: 100%;
+  width: max-content;
+  justify-self: center;
 }
 
 .selected-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
   gap: 10px;
   height: 100%;
-  width: 100%;
-}
-
-.section-heading div {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-content: center;
 }
 
 .section-kicker {
@@ -1206,6 +1203,8 @@ gap: 10px;
   font-size: 16px;
   white-space: nowrap;
   font-family: var(--small-font);
+  height: max-content;
+  align-self: end;
 }
 
 .modal-poster-fallback {
