@@ -11,7 +11,7 @@ type FetchAnimePageOptions = {
   currentPage: number;
   sort: BoximeSortOptions;
   genres?: string[];
-  formats?: string[];
+  formats?: BoximeFormatOptions[];
 };
 
 const apiFormatOptions: Record<BoximeFormatOptions, string> = {
@@ -51,7 +51,9 @@ export async function fetchAnimePage({
       $page: Int,
       $sort: [MediaSort],
       $searchTerm: String,
-      $isAdult: Boolean = false
+      $isAdult: Boolean = false,
+      $genres: [String],
+      $formats: [MediaFormat]
     ) {
       Page(page: $page, perPage: ${RESULTS_PER_PAGE}) {
         pageInfo {
@@ -62,7 +64,9 @@ export async function fetchAnimePage({
           type: ANIME,
           sort: $sort,
           search: $searchTerm,
-          isAdult: $isAdult
+          isAdult: $isAdult,
+          genre_in: $genres,
+          format_in: $formats
         ) {
           id
           title {
@@ -199,6 +203,10 @@ export async function fetchAnimePage({
     page: currentPage,
     sort: apiSortOptions[sort],
     searchTerm,
+    genres: genres?.length ? genres : null,
+    formats: formats?.length
+      ? formats.map((format) => apiFormatOptions[format])
+      : null,
   };
 
   const response = await fetch(ANILIST_API_URL, {

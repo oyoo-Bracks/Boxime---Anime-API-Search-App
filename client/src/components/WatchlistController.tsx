@@ -5,17 +5,35 @@ import { Icons } from "./icons/Icons.tsx";
 type WatchlistControllerProps = {
   searchMode: "watchlist" | "anilist";
   setSearchMode: (mode: "watchlist" | "anilist") => void;
+  query: string;
+  onFormSubmit: (query: string) => void;
+  onFormClear: () => void;
+  onQueryChange: (query: string) => void;
+  isLoading: boolean;
+
 
 };
 
 export function WatchlistController({
   searchMode,
   setSearchMode,
+  query,
+  onFormSubmit,
+  onFormClear,
+  onQueryChange,
+  isLoading,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
       <div className="search-section">
-        <SearchForm className="search-form" />
+        <SearchForm 
+          query={query} 
+          className="search-form" 
+          onFormSubmit={(q) => onFormSubmit(q)}
+          onFormClear={() => onFormClear()}
+          onQueryChange={(q) => onQueryChange(q)}
+          isLoading={isLoading}
+        />
         <label>
           Watchlist
           <input

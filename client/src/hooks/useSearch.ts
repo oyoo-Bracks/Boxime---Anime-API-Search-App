@@ -1,20 +1,27 @@
 import { useState } from "react";
-import type { BoximeSortOptions } from "../types/anime";
-
+import type { BoximeSortOptions, BoximeFormatOptions } from "../types/anime";
 
 export function useSearch() {
   const [query, setQuery] = useState("");
   const [sortOption, setSortOption] = useState<BoximeSortOptions>("trending");
-  const [formatOptions, setFormatOptions] = useState<string[]>([]); 
+  const [formatOptions, setFormatOptions] = useState<BoximeFormatOptions[]>([]);
   const [genreOptions, setGenreOptions] = useState<string[]>([]);
-
+  const [submittedSortOption, setSubmittedSortOption] = useState<BoximeSortOptions>(
+    "trending"
+  );
   const [submittedQuery, setSubmittedQuery] = useState("");
-  const [submittedFormatOptions, setSubmittedFormatOptions] = useState<string[]>([]);
-  const [submittedGenreOptions, setSubmittedGenreOptions] = useState<string[]>([]);
-
+  const [submittedFormatOptions, setSubmittedFormatOptions] = useState<
+    string[]
+  >([]);
+  const [submittedGenreOptions, setSubmittedGenreOptions] = useState<string[]>(
+    [],
+  );
 
   function handleFormSubmit(searchTerm: string) {
     setSubmittedQuery(searchTerm);
+    setSubmittedSortOption(sortOption);
+    setSubmittedFormatOptions(formatOptions);
+    setSubmittedGenreOptions(genreOptions);
   }
 
   function handleFormClear() {
@@ -26,7 +33,12 @@ export function useSearch() {
     setQuery(newQuery);
   }
 
-  function handleFormatOptionsChange(newFormatOptions: string[]) {
+  function handleSortChange(newSortOption: BoximeSortOptions) {
+    setSortOption(newSortOption);
+    setSubmittedSortOption(newSortOption);
+  }
+
+  function handleFormatOptionsChange(newFormatOptions: BoximeFormatOptions[]) {
     setFormatOptions(newFormatOptions);
   }
 
@@ -39,20 +51,32 @@ export function useSearch() {
     setSubmittedGenreOptions(genreOptions);
   }
 
+  function resetSearch() {
+    setQuery("");
+    setSubmittedQuery("");
+    setSortOption("trending");
+    setFormatOptions([]);
+    setGenreOptions([]);
+    setSubmittedFormatOptions([]);
+    setSubmittedGenreOptions([]);
+  }
+
   return {
     query,
     submittedQuery,
     submittedFormatOptions,
     submittedGenreOptions,
+    submittedSortOption,
     sortOption,
-    setSortOption,
     formatOptions,
     genreOptions,
+    handleSortChange,
     handleFormSubmit,
     handleFormClear,
     handleQueryChange,
     handleFormatOptionsChange,
     handleGenreOptionsChange,
     handleFilterSubmit,
+    resetSearch,
   };
 }

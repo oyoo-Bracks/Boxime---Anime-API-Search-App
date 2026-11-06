@@ -14,6 +14,8 @@ import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
 import { WatchlistSection } from "../components/WatchlistSection.tsx";
 import { WatchlistController } from "../components/WatchlistController.tsx";
+import {useAnime} from "../hooks/useAnime.ts";
+import {useSearch} from "../hooks/useSearch.ts";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -39,6 +41,9 @@ export function WatchlistPage({
   const [planningAnime, setPlanningAnime] = useState<AniListAnime[]>([]);
   const [pausedAnime, setPausedAnime] = useState<AniListAnime[]>([]);
   const [droppedAnime, setDroppedAnime] = useState<AniListAnime[]>([]);
+  const [searchMode, setSearchMode] = useState<"watchlist" | "anilist">("watchlist");
+  const animeData = useAnime();
+  const search = useSearch();
 
   // Load the users watchlist on Load
   useEffect(() => {
@@ -217,7 +222,15 @@ export function WatchlistPage({
         onLogout={onLogout}
       />
 
-      <WatchlistController/>
+      <WatchlistController 
+        searchMode={searchMode}
+        setSearchMode={setSearchMode}
+        query={search.query}
+        onFormSubmit={search.handleFormSubmit}
+        onFormClear={search.handleFormClear}
+        onQueryChange={search.handleQueryChange}
+        isLoading={animeData.isLoading}
+      />
 
       <div className="watchlist-main-content">
         {isCheckingSession ? (

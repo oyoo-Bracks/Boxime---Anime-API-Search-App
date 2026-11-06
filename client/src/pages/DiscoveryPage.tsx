@@ -21,7 +21,6 @@ import {
 import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
 
-
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
 
@@ -68,7 +67,7 @@ export function DiscoveryPage({
   const filteredAnime = animeData.anime;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const {fetchInitialAnimeCatalog} = animeData;
+  const { fetchInitialAnimeCatalog } = animeData;
 
   const sortedAnime =
     search.submittedQuery || USE_MOCK_DATA
@@ -179,19 +178,18 @@ export function DiscoveryPage({
     };
   }, [signedInUserId, watchlistRefreshKey]);
 
+  //making the background unscrollable when the modal is open
   useEffect(() => {
-  if (!selectedAnime) {
-    return;
-  }
+    if (!selectedAnime) {
+      return;
+    }
 
-  document.body.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
 
-  return () => {
-    document.body.style.overflow = "";
-  };
-}, [selectedAnime]);
-
-
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedAnime]);
 
   // Fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
@@ -200,12 +198,8 @@ export function DiscoveryPage({
       return;
     }
 
-    void fetchInitialAnimeCatalog({ requestSort: search.sortOption });
-  }, [
-    search.submittedQuery,
-    search.sortOption,
-    fetchInitialAnimeCatalog,
-  ]);
+    void fetchInitialAnimeCatalog({ requestSort: search.submittedSortOption });
+  }, [search.submittedQuery, search.submittedSortOption, fetchInitialAnimeCatalog]);
 
   // giving focus back to the last selected card when the modal is closed
   useEffect(() => {
@@ -290,11 +284,14 @@ export function DiscoveryPage({
 
   function handleSearchSubmit(searchTerm: string) {
     search.handleFormSubmit(searchTerm);
-    void animeData.getAnime({ searchTerm: searchTerm, requestSort: search.sortOption });
+    void animeData.getAnime({
+      searchTerm: searchTerm,
+      requestSort: search.sortOption,
+    });
   }
 
   function handleSortOptionChange(option: BoximeSortOptions) {
-    search.setSortOption(option);
+    search.handleSortChange(option);
   }
 
   async function handleAddToWatchlist(animeId: number) {
@@ -330,7 +327,7 @@ export function DiscoveryPage({
     label,
     count: statEntries.filter((entry) => entry.status === status).length,
   }));
-  
+
   const isWatchlistPreviewLoading =
     !USE_MOCK_DATA &&
     Boolean(signedInUserId) &&
@@ -338,7 +335,6 @@ export function DiscoveryPage({
   console.log("Selected anime:", selectedAnime);
 
   return (
-
     <>
       <div className="app" inert={!!selectedAnime}>
         <BoximeHeader
@@ -419,7 +415,7 @@ export function DiscoveryPage({
 
           <div className="hero-search">
             <SearchForm
-            className="search-form"
+              className="search-form"
               query={search.query}
               isLoading={animeData.isLoading}
               onFormSubmit={handleSearchSubmit}
@@ -437,7 +433,9 @@ export function DiscoveryPage({
               <p
                 className={`loading-message ${animeData.isLoading ? "visible" : "invisible"}`}
               >
-                {animeData.isLoading ? animeData.loadingMessage : "loading anime..."}
+                {animeData.isLoading
+                  ? animeData.loadingMessage
+                  : "loading anime..."}
               </p>
             )}
           </div>
@@ -620,7 +618,12 @@ export function DiscoveryPage({
                 <button
                   type="button"
                   className="load-more-button"
-                  onClick={() => animeData.loadMoreAnime({ searchTerm: search.submittedQuery, requestSort: search.sortOption })}
+                  onClick={() =>
+                    animeData.loadMoreAnime({
+                      searchTerm: search.submittedQuery,
+                      requestSort: search.sortOption,
+                    })
+                  }
                   disabled={animeData.isLoading}
                 >
                   {animeData.isLoading ? "Loading..." : "Load more anime"}
@@ -631,7 +634,9 @@ export function DiscoveryPage({
             <div className="empty-state">
               <span className="empty-symbol">⌕</span>
               <h3>
-                {animeData.displayedQuery ? "No titles found" : "No anime to display"}
+                {animeData.displayedQuery
+                  ? "No titles found"
+                  : "No anime to display"}
               </h3>
               <p>
                 {animeData.displayedQuery
