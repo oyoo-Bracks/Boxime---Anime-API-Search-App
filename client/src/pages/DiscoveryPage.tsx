@@ -21,6 +21,7 @@ import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
 import { mockNotes } from "../data/mockNotes.ts";
 import { FilterControls } from "../components/FilterControls.tsx";
 import { ViewToggle } from "../components/ViewToggle.tsx";
+import { FilterIndicator } from "../components/FilterIndicator.tsx";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -490,31 +491,12 @@ export function DiscoveryPage({
               </h2>
             </div>
 
-            <div
-              className="selected-filter-indicator"
-              aria-label="Selected filters"
-            >
-              {search.formatOptions.length > 0 && (
-                <div className="selected-container format-container">
-                  <span className="selected-filters-label format">
-                    Formats:
-                  </span>
-                  <span className="selected-formats">
-                    {search.formatOptions.join(", ")}
-                  </span>
-                </div>
-              )}
-              {search.genreOptions.length > 0 && (
-                <div className="selected-container genre-container">
-                  <span className="selected-filters-label genre">
-                    Genres:
-                  </span>
-                  <span className="selected-genres">
-                    {search.genreOptions.join(", ")}
-                  </span>
-                </div>
-              )}
-            </div>
+
+            <FilterIndicator 
+            className="selected-filter-indicator"
+              formatOptions={search.formatOptions}
+              genreOptions={search.genreOptions}
+            />
 
             <span className="result-count">
               {filteredAnime.length}{" "}

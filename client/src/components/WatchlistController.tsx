@@ -1,9 +1,12 @@
-import type { BoximeSortOptions } from "../types/anime.ts";
+import type { BoximeFormatOptions, BoximeSortOptions } from "../types/anime.ts";
 import { SearchForm } from "./SearchForm.tsx";
 import { SortControl } from "./SortControl.tsx";
-import { Icons } from "./icons/Icons.tsx";
+import { FilterIndicator } from "./FilterIndicator.tsx";
+import { FilterControls } from "./FilterControls.tsx";
 
 type WatchlistControllerProps = {
+  formatOptions: BoximeFormatOptions[];
+  genreOptions: string[];
   searchMode: "watchlist" | "anilist";
   setSearchMode: (mode: "watchlist" | "anilist") => void;
   query: string;
@@ -13,6 +16,8 @@ type WatchlistControllerProps = {
   isLoading: boolean;
   sortOption: BoximeSortOptions;
   onSortChange: (sort: BoximeSortOptions) => void;
+  onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
+  onGenreChange: (selectedGenres: string[]) => void;
 };
 
 export function WatchlistController({
@@ -25,13 +30,17 @@ export function WatchlistController({
   isLoading,
   sortOption,
   onSortChange,
+  formatOptions,
+  genreOptions,
+  onFormatChange,
+  onGenreChange,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
       <div className="search-section">
         <SearchForm
           query={query}
-          className="search-form"
+          className="watchlist-search-form"
           onFormSubmit={(q) => onFormSubmit(q)}
           onFormClear={() => onFormClear()}
           onQueryChange={(q) => onQueryChange(q)}
@@ -59,34 +68,20 @@ export function WatchlistController({
           />
         </label>
       </div>
-
-      <div className="filter-section">
-        <div className="format-filters">
-          <label>
-            Series
-            <input type="checkbox" name="format" value="series" />
-          </label>
-          <label>
-            Movie
-            <input type="checkbox" name="format" value="movie" />
-          </label>
-          <label>
-            OVA
-            <input type="checkbox" name="format" value="ova" />
-          </label>
-          <label>
-            ONA
-            <input type="checkbox" name="format" value="ona" />
-          </label>
-        </div>
-        <div className="genre-filters">
-          <button>
-            Genres <Icons name="genre-tag-icon" />
-          </button>
-        </div>
-      </div>
+      <FilterControls
+        formatOptions={formatOptions}
+        className="catalog-extra-filters"
+        onFormatChange={onFormatChange}
+        onGenreChange={onGenreChange}
+      />
 
       <SortControl sortOption={sortOption} onSortChange={onSortChange} />
+
+      <FilterIndicator
+        className="watchlist-indicators"
+        formatOptions={formatOptions}
+        genreOptions={genreOptions}
+      />
 
       <span className="selected-genres"></span>
 
@@ -95,21 +90,33 @@ export function WatchlistController({
           <div className="view-selection">
             <label>
               Compact
-              <input type="checkbox" />
+              <input type="radio"
+                name="view"
+                value="compact"
+              />
             </label>
             <label>
               Card
-              <input type="checkbox" />
+              <input type="radio" 
+                name="view"
+                value="card"
+              />
             </label>
           </div>
           <div className="mode-selection">
             <label>
               Normal Mode
-              <input type="checkbox" />
+              <input type="radio" 
+              name="mode"
+              value="normal"
+              />
             </label>
             <label>
               Organize Mode
-              <input type="checkbox" />
+              <input type="radio" 
+                name="mode"
+                value="organize"
+              />
             </label>
           </div>
         </div>

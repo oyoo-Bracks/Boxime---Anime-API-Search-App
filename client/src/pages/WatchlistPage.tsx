@@ -7,8 +7,9 @@ import {
   type WatchlistEntry,
   editAnimeWatchlistEntry,
 } from "../api/watchlist.ts";
-import type { AniListAnime } from "../types/anime.ts";
+import type { AniListAnime} from "../types/anime.ts";
 import "../styles/watchListPage.css";
+import "../styles/watchlistController.css";
 import "../styles/discoveryPage.css"; //styling for the site-header and site-footer, currently declared in discoveryPage.css
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
@@ -232,6 +233,10 @@ export function WatchlistPage({
         isLoading={animeData.isLoading}
         sortOption={search.sortOption}
         onSortChange={search.handleSortChange}
+        formatOptions={search.formatOptions}
+        genreOptions={search.genreOptions}
+        onFormatChange={search.handleFormatOptionsChange}
+        onGenreChange={search.handleGenreOptionsChange}
       />
 
       <div className="watchlist-main-content">

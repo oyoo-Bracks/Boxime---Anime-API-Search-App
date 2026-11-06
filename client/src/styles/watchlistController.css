@@ -1,0 +1,72 @@
+.watchlist-controller {
+  grid-area: watchlist-controller;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "search filters selections"
+    "sort indicators selections";
+}
+
+.search-section {
+  grid-area: search;
+  display: flex;
+}
+
+.filters-section {
+  grid-area: filters;
+}
+
+.sort-control {
+  grid-area: sort;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.watchlist-selections {
+  grid-area: selections;
+}
+
+.watchlist-indicators {
+  grid-area: indicators;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.watchlist-search-form {
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+}
+
+.watchlist-search-form input {
+  background: var(--surface);
+  border: none;
+  color: var(--text);
+}
+
+.watchlist-search-form input::placeholder {
+  color: var(--border);
+}
+
+.watchlist-search-form input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.watchlist-search-form .search-button {
+  height: max-content;
+  border: none;
+  border-radius: 8px;
+  min-width: 88px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  background: var(--accent);
+  color: var(--background);
+  font: inherit;
+  font-size: 1rem;
+}
