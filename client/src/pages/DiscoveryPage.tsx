@@ -11,7 +11,6 @@ import { SearchForm } from "../components/SearchForm.tsx";
 import "../styles/discoveryPage.css";
 import { Link } from "react-router";
 import type { User } from "../api/auth.ts";
-import { Icons } from "../components/icons/Icons.tsx";
 import {
   addAnimeToWatchlist,
   getWatchList,
@@ -501,7 +500,7 @@ export function DiscoveryPage({
               onSortChange={handleSortOptionChange}
             />
 
-            <FilterControls className="catalog-extra-filters" />
+            <FilterControls className="catalog-extra-filters" formatOptions={search.formatOptions} onFormatChange={search.handleFormatOptionsChange} />
 
             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
