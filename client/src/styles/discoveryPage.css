@@ -478,7 +478,7 @@ summary {
   font-family: var(--main-font);
 }
 
-.search-form {
+.hero-search .search-form {
   max-width: 80%;
   display: flex;
   align-items: center;
@@ -557,11 +557,11 @@ summary {
   transform: none;
 }
 
-.search-icon {
+.hero-search .search-icon {
   width: 20px;
 }
 
-.search-form input {
+.hero-search .search-form input {
   width: 100%;
   border: none;
   min-height: 100%;
@@ -574,7 +574,7 @@ summary {
   padding: 0;
 }
 
-.search-form input::placeholder {
+.hero-search .search-form input::placeholder {
   color: var(--muted);
   opacity: 0.5;
 }
@@ -593,8 +593,7 @@ summary {
     transform 160ms ease,
     filter 160ms ease;
 }
-
-.search-button {
+.hero-search .search-button {
   border: none;
   border-radius: 8px;
   min-width: 88px;
@@ -627,7 +626,7 @@ summary {
   }
 }
 
-.clear-search {
+.hero-search .clear-search {
   display: grid;
   place-items: center;
   flex: 0 0 18px;
@@ -736,8 +735,7 @@ summary {
 .catalog-controls {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    "sort catalog-extra-filters view-toggle";
+  grid-template-areas: "sort catalog-extra-filters view-toggle";
   align-items: center;
   max-width: 100%;
   width: 100%;
@@ -780,7 +778,7 @@ summary {
   font-family: var(--main-font);
 }
 
-.extra-filters {
+.catalog-controls .extra-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 1vw;
@@ -789,7 +787,7 @@ summary {
   align-items: center;
 }
 
-.format-filters {
+.catalog-controls .format-filters {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -799,7 +797,7 @@ summary {
   padding: 0;
 }
 
-.format-filters label {
+.catalog-controls .format-filters label {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -809,12 +807,12 @@ summary {
   padding-bottom: 3px;
 }
 
-.format-filters label:not(:last-child) {
+.catalog-controls .format-filters label:not(:last-child) {
   border-right: 2px solid var(--accent);
   padding-right: 10px;
 }
 
-.format-filters label:not(:first-child) {
+.catalog-controls .format-filters label:not(:first-child) {
   padding-left: 10px;
 }
 
@@ -1173,15 +1171,13 @@ option::checkmark {
   flex-direction: column;
   align-items: start;
   gap: 10px;
-
-  
 }
 
 .selected-filter-indicator {
   grid-area: filter-indicators;
   display: flex;
   flex-direction: column;
-  gap : 5px;
+  gap: 5px;
   height: 100%;
   width: max-content;
   justify-self: center;

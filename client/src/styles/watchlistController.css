@@ -1,7 +1,7 @@
 .watchlist-controller {
   grid-area: watchlist-controller;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: auto 1fr auto;
   grid-template-rows: auto auto;
   grid-template-areas:
     "search filters selections"
@@ -11,13 +11,11 @@
 
 .search-section {
   grid-area: search;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
   gap: 5px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  padding: 0 5px 0 0;
   max-height: 100%;
   min-height: max-content;
   align-self: center;
@@ -26,7 +24,7 @@
   transition:
     border-color 150ms ease,
     transform 150ms ease;
-width:100%
+  width: 100%;
 }
 
 .search-section:hover {
@@ -34,12 +32,45 @@ width:100%
   transform: translateY(-1px);
 }
 
-.search-section:hover .watchlist-search-form  {
+.search-section:hover .watchlist-search-form {
   border-right: 1px solid var(--text);
 }
 
 .watchlist-controller .catalog-extra-filters {
   grid-area: filters;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.watchlist-controller .extra-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.watchlist-controller .format-filters {
+  padding: 5px 10px 5px 5px;
+  border-right: 1px solid var(--border);
+}
+
+.watchlist-controller .genre-filter-button {
+  padding: 5px;
+}
+
+.watchlist-controller .format-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.format-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
 }
 
 .sort-control {
@@ -56,40 +87,48 @@ width:100%
   grid-template-rows: 1fr 1fr;
   border: 1px solid var(--border);
   border-radius: 5px;
+  width: 100%;
 }
 
 .mode-view-selections {
-  display: grid;
-    grid-template-columns: auto auto;
+  display: flex;
+  width: 100%;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   border-bottom: 1px solid var(--border);
   justify-items: center;
-  padding:0 10px;
+  padding: 0 10px;
 }
 
 .view-selection {
-    display: flex;
-    gap: 5px;
-    justify-content: center;
-    width: 100%;
-    border-right: 1px dashed var(--border);
-    text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  width: auto;
+  border-right: 1px dashed var(--border);
+  text-align: center;
+  padding: 5px;
 }
 .mode-selection {
-    display: flex;
-    gap: 5px;
-    justify-content: center;
-    border-left: 1px dashed var(--border);
-    width: 100%;
-    text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  border-left: 1px dashed var(--border);
+  width: auto;
+  text-align: center;
+  padding: 5px;
 }
 
 .status-selections {
-    display: grid;
-    grid-template-columns: repeat(6, auto);
-    align-items: center;
-    padding: 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px;
 }
 
 .watchlist-indicators {
@@ -103,42 +142,68 @@ width:100%
   width: 100%;
 }
 
-
 .watchlist-search-form {
   background: var(--surface);
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
-  height: 100%;
-  width: 100%;
-  padding: 5px 10px;
+  width: auto;
+  padding: 3px 5px;
   border-right: 1px solid var(--border);
   transition:
     border-color 150ms ease,
     transform 150ms ease;
 }
 
+.clear-search {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+}
+
 .watchlist-indicators:not(:has(.genre-container.is-empty))
   .format-container::after {
   content: " | ";
   display: grid;
-    align-items: center;
+  align-items: center;
 }
-
 
 .search-mode-container {
   display: flex;
-  align-items: center;
-  width: 100%;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: auto;
   gap: 5px;
+  padding: 0 5px;
 }
 
 .watchlist-search-form input {
   background: var(--surface);
   border: none;
   color: var(--text);
+  width: auto;
+  border: none;
+  outline: none;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  padding: 0;
+}
+
+.watchlist-search-form .search-icon {
+  width: 20px;
 }
 
 .search-section label {
@@ -148,8 +213,8 @@ width:100%
 }
 
 .watchlist-controller label {
-    display: flex;
-    gap: 5px;
+  display: flex;
+  gap: 5px;
 }
 
 .watchlist-search-form input::placeholder {
@@ -175,13 +240,13 @@ width:100%
   font-size: 1rem;
 }
 
-.watchlist-controller .format-container, .watchlist-controller .genre-container {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+.watchlist-controller .format-container,
+.watchlist-controller .genre-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .watchlist-controller .selected-container.is-empty {
   display: none;
 }
-
