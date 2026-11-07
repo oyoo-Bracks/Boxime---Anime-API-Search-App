@@ -129,7 +129,7 @@ export type AniListResponse = {
 
 export type BoximeSortOptions = "score" | "year" | "title" | "trending";
 
-export type BoximeFormatOptions = "series" | "movie" | "ova" | "ona";
+export type BoximeFormatOptions = "series" | "movie" | "ova" | "ona" | "special";
 
 
 export type AniListPage = {

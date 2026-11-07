@@ -9,7 +9,6 @@ import {
 } from "../api/watchlist.ts";
 import type { AniListAnime} from "../types/anime.ts";
 import "../styles/watchListPage.css";
-import "../styles/watchlistController.css";
 import "../styles/discoveryPage.css"; //styling for the site-header and site-footer, currently declared in discoveryPage.css
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
@@ -267,7 +266,7 @@ export function WatchlistPage({
             />
             <WatchlistSection
               sectionTitle="Completed"
-              sectionClassName="completed-section"
+              sectionClassName="completed-section" 
               animeList={completedAnime}
               isLoading={isLoading}
               entries={entries}

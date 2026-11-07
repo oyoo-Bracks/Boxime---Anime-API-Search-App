@@ -1,9 +1,11 @@
 import { Icons } from "./icons/Icons.tsx";
 import type { BoximeFormatOptions } from "../types/anime.ts";
+import "../styles/filterControl.css";
 
 type FilterControlsProps = {
   className?: string;
   formatOptions: BoximeFormatOptions[];
+  genreOptions: string[];
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
   onGenreChange: (selectedGenres: string[]) => void;
 };
@@ -11,10 +13,10 @@ type FilterControlsProps = {
 export function FilterControls({
   className,
   formatOptions,
+  genreOptions,
   onFormatChange,
   onGenreChange,
 }: FilterControlsProps) {
-
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
     const selectedFormat = value as BoximeFormatOptions;
@@ -33,8 +35,22 @@ export function FilterControls({
     onGenreChange(sampleGenres);
   }
 
+  // shows the reset button when any filter is active (format or genre)
+  const isFilterActive = formatOptions.length > 0 || genreOptions.length > 0;
+
   return (
     <div className={className}>
+      <button
+        type="button"
+        className={`reset-button ${!isFilterActive ? "disabled" : ""}`}
+        disabled={!isFilterActive}
+        onClick={() => {
+          onFormatChange([]);
+          onGenreChange([]);
+        }}
+      >
+        X
+      </button>
       <div className="extra-filters">
         <div role="group" aria-label="Anime formats" className="format-filters">
           <label className="format-filter-label" htmlFor="series-filter">
@@ -81,6 +97,18 @@ export function FilterControls({
               className="format-checkbox ona-filter"
               id="ona-filter"
               value="ona"
+              onChange={handleFormatChange}
+            />
+          </label>
+
+          <label className="format-filter-label" htmlFor="special-filter">
+          Special
+            <input
+              type="checkbox"
+              checked={formatOptions.includes("special")}
+              className="format-checkbox special-filter"
+              id="special-filter"
+              value="special"
               onChange={handleFormatChange}
             />
           </label>

@@ -1,0 +1,146 @@
+.filter-controls {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.extra-filters span,
+.extra-filters label {
+  color: var(--text);
+  font-size: 1rem;
+  font-family: var(--main-font);
+}
+
+.format-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 5px;
+}
+
+.filter-controls .filter-action-button {
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--text);
+  max-height: max-content;
+  align-items: center;
+  padding: 3px 5px;
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: var(--small-font);
+}
+
+.extra-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.format-filters {
+  padding: 5px 10px 5px 5px;
+  border-right: 1px solid var(--border);
+}
+
+.genre-filter-button {
+  padding: 5px;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+}
+
+.format-filter-label,
+.status-selections label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.format-filter-label:has(.format-checkbox:checked),
+.status-selections label:has(input[type="checkbox"]:checked) {
+  color: var(--accent-strong);
+}
+
+.format-checkbox,
+input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--muted);
+  mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+}
+
+.format-checkbox:checked,
+input[type="checkbox"]:checked {
+  background-color: var(--accent-strong);
+  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+}
+
+input[type="radio"] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+
+input[type="radio"]:checked {
+  border-color: var(--accent-strong);
+}
+
+input[type="radio"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent-strong);
+  transform: scale(0);
+  transition: transform 150ms ease;
+}
+
+input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+input[type="radio"]:not(:checked):hover{
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:not(:checked):hover {
+  background-color: var(--accent);
+}
+
+.search-mode-container label:hover,
+.format-filter-label:hover,
+.status-selections label:hover,
+label:hover {
+  color: var(--accent);
+}
+
+.genre-tag-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.filter-icon {
+  width: 9px;
+  height: 9px;
+}
+
+.search-mode-container label:has(input[type="radio"]:checked),
+.format-filter-label:has(.format-checkbox:checked),
+.status-selections label:has(input[type="checkbox"]:checked),
+label:has(input[type="radio"]:checked) {
+  color: var(--accent-strong);
+}

@@ -1,109 +1,102 @@
 .anime-entry-card {
-    display: grid;
-    grid-template-columns: 1fr 5fr;
-    grid-template-rows: 1fr;
-    grid-template-areas:
-        "poster data"; 
-    width: 100%;
-    gap: 5px;
-    transition:
-     transform 180ms ease;
-    font-size: 14px;
+  display: grid;
+  grid-template-columns: 1fr 5fr;
+  grid-template-rows: 1fr;
+  grid-template-areas: "poster data";
+  width: 100%;
+  gap: 5px;
+  transition: transform 180ms ease;
+  font-size: 14px;
 }
 
 .anime-entry-card:hover {
-    transform: translateY(-2px);
-    cursor: pointer;
+  transform: translateY(-2px);
+  cursor: pointer;
 }
-
 
 .anime-entry-card:hover .anime-entry-poster,
 .anime-entry-card:hover .anime-entry-data {
-    border: 1px solid var(--text);
+  border: 1px solid var(--text);
 }
 
-
-
 .anime-entry-poster {
-    grid-area: poster;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    isolation: isolate;
-    position: relative;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    transition:
-     transform 180ms ease,
-     border-color 180ms ease;
+  grid-area: poster;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
 }
 
 .anime-entry-poster img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    position: absolute;
-    inset: 0;
-    align-self: center;
-    justify-self: center;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  align-self: center;
+  justify-self: center;
 }
 
 .anime-entry-data {
-    grid-area: data;
-    display: grid;
-    grid-template-columns: auto  1fr auto;
-    grid-template-rows: 1fr auto auto auto;
-    grid-template-areas:
-        "title title title"
-        "genres genres genres"
-        "format year airingStatus"
-        "watchlistStatus watchlistStatus progress";
-    gap:2px;
-    background: var(--surface);
-    border-radius: 6px;
-    padding: 3px 5px;
-    border: 1px solid var(--border);
-    transition:
-     transform 180ms ease,
-     border-color 180ms ease;
-    
+  grid-area: data;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 1fr auto auto auto;
+  grid-template-areas:
+    "title title title"
+    "genres genres genres"
+    "format year airingStatus"
+    "watchlistStatus watchlistStatus progress";
+  gap: 2px;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 3px 5px;
+  border: 1px solid var(--border);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
 }
 
 .anime-entry-title {
-    grid-area: title;
-    border-bottom: 1px solid var(--border);
-    width: 100%;
-    justify-self: center;
-    justify-content: center;
-    padding-bottom: 2px;
-    font-size: 1rem;
-    text-align: center;
+  grid-area: title;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  justify-self: center;
+  justify-content: center;
+  padding-bottom: 2px;
+  font-size: 1rem;
+  text-align: center;
 }
 
 .anime-entry-genres {
-    grid-area: genres;
+  grid-area: genres;
 }
 .anime-entry-format {
-    grid-area: format;
+  grid-area: format;
 }
 
 .anime-entry-format::after {
-    content: " |";
+  content: " |";
 }
 
 .anime-entry-year {
-    grid-area: year;
+  grid-area: year;
 }
 .anime-entry-airing-status {
-    grid-area: airingStatus;
-    justify-self: end;
+  grid-area: airingStatus;
+  justify-self: end;
 }
 .anime-entry-watchlist-status {
-    grid-area: watchlistStatus;
-    letter-spacing: 1px;
+  grid-area: watchlistStatus;
+  letter-spacing: 1px;
 }
 .anime-entry-progress {
-    grid-area: progress;
+  grid-area: progress;
 }
-

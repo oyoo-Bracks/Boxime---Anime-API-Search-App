@@ -31,15 +31,7 @@
   width: 20px;
 }
 
-.genre-tag-icon {
-  width: 16px;
-  height: 16px;
-}
 
-.filter-icon {
-  width: 9px;
-  height: 9px;
-}
 
 .side-notes-section,
 .side-watchlist-section {
@@ -735,108 +727,20 @@ summary {
 .catalog-controls {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas: "sort catalog-extra-filters view-toggle";
+  grid-template-areas: "sort filter-controls view-toggle";
   align-items: center;
   max-width: 100%;
   width: 100%;
   gap: 0.5vw;
 }
 
-.catalog-extra-filters {
-  display: flex;
-  grid-area: catalog-extra-filters;
-  width: 100%;
-  max-width: 100%;
-  align-items: center;
-  color: var(--muted);
-  height: 100%;
+.filter-controls.discovery-filters {
+  grid-area: filter-controls;
   justify-content: center;
-  gap: 1.5vw;
 }
 
-.format-filter-label:has(.format-checkbox:checked) {
-  color: var(--accent-strong);
-}
 
-.format-checkbox {
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  background-color: var(--text);
-  mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
-}
 
-.format-checkbox:checked {
-  background-color: var(--accent-strong);
-  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
-}
-
-.catalog-extra-filters span,
-.extra-filters label {
-  color: var(--muted);
-  font-size: 1rem;
-  font-family: var(--main-font);
-}
-
-.catalog-controls .extra-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1vw;
-  height: 100%;
-  justify-content: center;
-  align-items: center;
-}
-
-.catalog-controls .format-filters {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  justify-items: center;
-  border: none;
-  margin: 0;
-  padding: 0;
-}
-
-.catalog-controls .format-filters label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 5px;
-  padding-top: 3px;
-  padding-bottom: 3px;
-}
-
-.catalog-controls .format-filters label:not(:last-child) {
-  border-right: 2px solid var(--accent);
-  padding-right: 10px;
-}
-
-.catalog-controls .format-filters label:not(:first-child) {
-  padding-left: 10px;
-}
-
-.genre-filter-button {
-  padding: 0;
-  display: flex;
-  gap: 5px;
-  background: transparent;
-  align-items: center;
-  border: none;
-  max-height: max-content;
-}
-
-.filter-action-button {
-  padding: 0;
-  display: flex;
-  gap: 5px;
-  background: var(--surface);
-  border: 1px solid var(--text);
-  max-height: max-content;
-  align-items: center;
-  padding: 3px 5px;
-  border-radius: 3px;
-}
 
 .log-out-button,
 .sign-in-button {
@@ -1099,6 +1003,19 @@ option::checkmark {
   font-family: var(--small-font);
   justify-items: center;
   width: 100%;
+}
+
+.reset-button.disabled {
+  visibility: hidden;
+}
+
+.reset-button {
+  padding: 5px;
+  border-radius: 3px;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .side-anime-status {

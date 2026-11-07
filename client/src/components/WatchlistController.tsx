@@ -3,6 +3,7 @@ import { SearchForm } from "./SearchForm.tsx";
 import { SortControl } from "./SortControl.tsx";
 import { FilterIndicator } from "./FilterIndicator.tsx";
 import { FilterControls } from "./FilterControls.tsx";
+import "../styles/watchlistController.css";
 
 type WatchlistControllerProps = {
   formatOptions: BoximeFormatOptions[];
@@ -71,8 +72,9 @@ export function WatchlistController({
         </div>
       </div>
       <FilterControls
+        genreOptions={genreOptions}
         formatOptions={formatOptions}
-        className="catalog-extra-filters"
+        className="filter-controls watchlist-filters"
         onFormatChange={onFormatChange}
         onGenreChange={onGenreChange}
       />
@@ -83,7 +85,6 @@ export function WatchlistController({
         className="watchlist-indicators"
         genreOptions={genreOptions}
       />
-
 
       <div className="watchlist-selections">
         <div className="mode-view-selections">

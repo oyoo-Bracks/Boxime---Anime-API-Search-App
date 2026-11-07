@@ -509,7 +509,8 @@ export function DiscoveryPage({
             />
 
             <FilterControls
-              className="catalog-extra-filters"
+            genreOptions={search.genreOptions}
+              className="filter-controls discovery-filters"
               formatOptions={search.formatOptions}
               onFormatChange={search.handleFormatOptionsChange}
               onGenreChange={search.handleGenreOptionsChange}
