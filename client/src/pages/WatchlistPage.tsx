@@ -222,6 +222,8 @@ export function WatchlistPage({
         onLogout={onLogout}
       />
 
+      <div className="watchlist-workspace">
+
       <WatchlistController 
         searchMode={searchMode}
         setSearchMode={setSearchMode}
@@ -378,6 +380,7 @@ export function WatchlistPage({
             }
           />
         )}
+      </div>
       </div>
     </main>
   );

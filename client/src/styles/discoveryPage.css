@@ -4,7 +4,7 @@
 
 .app {
   width: 100%;
-  padding-inline: clamp(14px, 2vw, 28px);
+  padding-inline: clamp(14px, 2vw, 20px);
   display: grid;
   grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
   grid-template-areas:

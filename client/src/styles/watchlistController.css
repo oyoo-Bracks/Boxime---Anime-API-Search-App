@@ -76,9 +76,8 @@
   gap: 5px;
   justify-content: end;
   width: auto;
-  border-right: 1px dashed var(--border);
   text-align: center;
-  padding: 5px;
+  padding: 5px 0 5px 5px;
 }
 .mode-selection {
   display: flex;
@@ -118,7 +117,8 @@
   align-items: center;
   gap: 5px;
   width: auto;
-  padding: 3px 5px;
+  height: 100%;
+  padding: 5px;
   border-right: 1px solid var(--border);
   transition:
     border-color 150ms ease,
