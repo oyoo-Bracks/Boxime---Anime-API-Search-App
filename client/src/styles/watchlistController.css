@@ -40,7 +40,6 @@
 .filter-controls {
   grid-area: filters;
   justify-content: center;
-
 }
 
 .sort-control {
