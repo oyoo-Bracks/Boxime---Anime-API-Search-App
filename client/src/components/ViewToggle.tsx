@@ -1,4 +1,5 @@
 import { Icons } from "./icons/Icons.tsx";
+import "../styles/viewToggle.css";
 
 type ViewToggleProps = {
   viewMode: "grid" | "list";

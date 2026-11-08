@@ -1,0 +1,99 @@
+.sort-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.sort-control label {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.sort-control select:hover {
+  border-color: var(--accent-muted);
+}
+.sort-control select:focus-visible {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgb(194 234 189 / 20%);
+}
+.sort-control option:hover {
+  background-color: var(--surface-raised);
+  color: var(--accent-strong);
+}
+
+select#anime-sort {
+  appearance: base-select;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+  background-color: var(--surface);
+  width: 125px;
+  padding: 3px 5px;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.select-container {
+  display: flex;
+  position: relative;
+}
+
+select#anime-sort::picker(select) {
+  appearance: base-select;
+  position: absolute;
+  top: calc(anchor(bottom) + 4px);
+  left: anchor(left);
+  margin: 0;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+}
+
+select#anime-sort::picker-icon {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: var(--text);
+  mask: url("../assets/options-close.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
+}
+
+select#anime-sort:open::picker-icon {
+  transform: scaleY(-1);
+}
+
+select#anime-sort option::checkmark {
+  display: none;
+}
+
+select#anime-sort option {
+  background-color: var(--surface);
+  color: var(--text);
+  padding: 0 5px;
+  border: 1px solid transparent;
+}
+
+select#anime-sort:hover {
+  transform: translateY(-1px);
+  transition: transform 150ms ease;
+}
+
+select#anime-sort:open {
+    transform: translateY(-1px);
+}
+
+
+select#anime-sort option:hover {
+  filter: brightness(1.2);
+}

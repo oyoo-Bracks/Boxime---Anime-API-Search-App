@@ -1,6 +1,7 @@
 import type { User } from "../api/auth.ts";
 import { Link } from "react-router";
 import boximeIcon from "../assets/boxime-icon.svg";
+import "../styles/boximeHeader.css";
 
 
 type BoximeHeaderProps = {

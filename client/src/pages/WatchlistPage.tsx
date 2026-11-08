@@ -7,15 +7,14 @@ import {
   type WatchlistEntry,
   editAnimeWatchlistEntry,
 } from "../api/watchlist.ts";
-import type { AniListAnime} from "../types/anime.ts";
+import type { AniListAnime } from "../types/anime.ts";
 import "../styles/watchListPage.css";
-import "../styles/discoveryPage.css"; //styling for the site-header and site-footer, currently declared in discoveryPage.css
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
 import { WatchlistSection } from "../components/WatchlistSection.tsx";
 import { WatchlistController } from "../components/WatchlistController.tsx";
-import {useAnime} from "../hooks/useAnime.ts";
-import {useSearch} from "../hooks/useSearch.ts";
+import { useAnime } from "../hooks/useAnime.ts";
+import { useSearch } from "../hooks/useSearch.ts";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -41,7 +40,9 @@ export function WatchlistPage({
   const [planningAnime, setPlanningAnime] = useState<AniListAnime[]>([]);
   const [pausedAnime, setPausedAnime] = useState<AniListAnime[]>([]);
   const [droppedAnime, setDroppedAnime] = useState<AniListAnime[]>([]);
-  const [searchMode, setSearchMode] = useState<"watchlist" | "anilist">("watchlist");
+  const [searchMode, setSearchMode] = useState<"watchlist" | "anilist">(
+    "watchlist",
+  );
   const animeData = useAnime();
   const search = useSearch();
 
@@ -222,9 +223,7 @@ export function WatchlistPage({
         onLogout={onLogout}
       />
 
-      <div className="watchlist-workspace">
-
-      <WatchlistController 
+      <WatchlistController
         searchMode={searchMode}
         setSearchMode={setSearchMode}
         query={search.query}
@@ -268,7 +267,7 @@ export function WatchlistPage({
             />
             <WatchlistSection
               sectionTitle="Completed"
-              sectionClassName="completed-section" 
+              sectionClassName="completed-section"
               animeList={completedAnime}
               isLoading={isLoading}
               entries={entries}
@@ -380,7 +379,6 @@ export function WatchlistPage({
             }
           />
         )}
-      </div>
       </div>
     </main>
   );

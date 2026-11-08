@@ -1,0 +1,156 @@
+.site-header {
+  grid-area: header;
+  min-height: auto;
+  padding: 20px 0;
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
+  grid-template-areas: "brand center action";
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  grid-area: brand;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  text-decoration: none;
+  white-space: nowrap;
+  width: max-content;
+}
+
+.header-center {
+  grid-area: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+}
+
+.header-greeting {
+  color: var(--muted);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.header-account-action {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.brand-text {
+  color: var(--accent-strong);
+  font-weight: 750;
+  font-family: var(--title-font);
+  letter-spacing: 20%;
+  font-size: 23px;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-family: var(--small-font);
+  font-size: 20px;
+}
+
+.main-nav a,
+summary {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.sign-in {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.main-nav a:hover,
+.main-nav .account-menu summary:hover,
+.sign-in:hover {
+  color: var(--text);
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 180px;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.account-menu-panel a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.account-menu-panel a:hover {
+  color: var(--text);
+}
+
+
+.sign-in {
+  white-space: nowrap;
+}
+
+.log-out-button,
+.sign-in-button {
+  padding: 3px 6px;
+  border: 0;
+  cursor: pointer;
+  border-radius: 6px;
+  font-family: var(--button-font);
+  border: 1px solid transparent;
+}
+
+.log-out-button {
+  color: #cebcbc;
+  background: #93253c;
+  font-size: 1rem;
+}
+
+.sign-in-button {
+  text-decoration: none;
+  color: var(--background);
+  background: var(--accent-strong);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.sign-in-button:hover {
+  background: var(--accent);
+  color: var(--background);
+}

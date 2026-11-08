@@ -10,7 +10,7 @@
 }
 
 .anime-entry-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   cursor: pointer;
 }
 
