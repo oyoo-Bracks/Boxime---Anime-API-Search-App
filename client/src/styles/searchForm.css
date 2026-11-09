@@ -1,0 +1,10 @@
+button.search-button {
+}
+
+.search-icon {
+
+  width: 20px;
+  height: 20px;
+  background-color: var(--muted);
+  mask: url("../assets/search-icon.svg") center / contain no-repeat;
+}

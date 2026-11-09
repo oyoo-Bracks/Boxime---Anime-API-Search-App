@@ -36,17 +36,16 @@ export function FilterControls({
   }
 
   // shows the reset button when any filter is active (format or genre)
-  const isFilterActive = formatOptions.length > 0 || genreOptions.length > 0;
+  const isFilterActive = formatOptions.length > 0;
 
   return (
     <div className={className}>
       <button
         type="button"
-        className={`reset-button ${!isFilterActive ? "disabled" : ""}`}
+        className={`clear-format-filters ${!isFilterActive ? "disabled" : ""}`}
         disabled={!isFilterActive}
         onClick={() => {
           onFormatChange([]);
-          onGenreChange([]);
         }}
       >
         X

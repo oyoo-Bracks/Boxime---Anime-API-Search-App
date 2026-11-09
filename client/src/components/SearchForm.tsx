@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Icons } from "./icons/Icons.tsx";
+import "../styles/searchForm.css";
 
 type SearchFormProps = {
   query: string;
@@ -36,7 +36,7 @@ export function SearchForm({
       role="search"
     >
     
-      <Icons name="search" className="search-icon" />
+      <div className="search-icon" ></div>
 
       <input
         name="search"

@@ -493,6 +493,7 @@ export function DiscoveryPage({
 
 
             <FilterIndicator 
+            onGenreChange={search.handleGenreOptionsChange}
             className="selected-filter-indicator"
               genreOptions={search.genreOptions}
             />

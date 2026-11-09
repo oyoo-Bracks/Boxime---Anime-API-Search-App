@@ -3,11 +3,13 @@ import "../styles/filterIndicator.css";
 type FilterIndicatorProps = {
   className?: string;
   genreOptions: string[];
+  onGenreChange: (genres: string[]) => void;
 };
 
 export function FilterIndicator({
   className,
   genreOptions,
+  onGenreChange,
 }: FilterIndicatorProps) {
   const visibleGenres = genreOptions.slice(0, 3);
   const remainingGenresCount = genreOptions.length - visibleGenres.length;
@@ -19,6 +21,16 @@ export function FilterIndicator({
           genreOptions.length === 0 ? "is-empty" : ""
         }`}
       >
+        <button
+          className="clear-genre-button"
+          type="button"
+          onClick={() => {
+            onGenreChange([]);
+          }}
+          aria-label="Remove active genre filter"
+        >
+          X
+        </button>
         <span className="selected-filters-label genre-label">
           Selected Genres:
         </span>

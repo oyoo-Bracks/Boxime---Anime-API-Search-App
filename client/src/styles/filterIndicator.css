@@ -3,6 +3,31 @@
 }
 
 .selected-container span {
-    color: var(--muted);
-    font-size: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.selected-container {
+  display: flex;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-content: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: var(--text);
+}
+
+button.clear-genre-button {
+  font-size: 14px;
+  font-family: var(--title-font);
+  background-color: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 5px;
+  cursor: pointer;
+  color: var(--text);
+  height: max-content;
 }

@@ -47,17 +47,6 @@
   grid-area: header;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 .watchlist-add-button {
   padding: 10px 16px;
   border: 0;
@@ -352,8 +341,8 @@
 }
 
 .hero-search .search-form {
-  max-width: 80%;
   display: flex;
+  width: 80%;
   align-items: center;
   gap: 12px;
   padding: 5px 10px;
@@ -364,6 +353,13 @@
     border-color 0.3s ease,
     transform 0.3s ease,
     box-shadow 0.3s ease;
+}
+
+.hero-search .search-icon {
+
+  width: 40px;
+  height: 40px;
+
 }
 
 .search-form:hover {
@@ -430,9 +426,7 @@
   transform: none;
 }
 
-.hero-search .search-icon {
-  width: 20px;
-}
+
 
 .hero-search .search-form input {
   width: 100%;
@@ -452,20 +446,6 @@
   opacity: 0.5;
 }
 
-.reset-button {
-  border: none;
-  border-radius: 8px;
-  padding: 11px 16px;
-  background: var(--accent);
-  color: var(--background);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 750;
-  cursor: pointer;
-  transition:
-    transform 160ms ease,
-    filter 160ms ease;
-}
 .hero-search .search-button {
   border: none;
   border-radius: 8px;
@@ -615,8 +595,6 @@
   justify-content: center;
 }
 
-
-
 .catalog-controls .view-toggle {
   grid-area: view-toggle;
 }
@@ -723,19 +701,6 @@
   width: 100%;
 }
 
-.reset-button.disabled {
-  visibility: hidden;
-}
-
-.reset-button {
-  padding: 5px;
-  border-radius: 3px;
-  background-color: transparent;
-  color: var(--muted);
-  font-size: 16px;
-  font-weight: 600;
-}
-
 .side-anime-status {
   flex: 0 1 auto;
   font-size: 14px;
@@ -810,20 +775,8 @@
 
 .selected-filter-indicator {
   grid-area: filter-indicators;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  height: 100%;
-  width: max-content;
   justify-self: center;
-}
-
-.selected-container {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-  height: 100%;
-  align-content: center;
+  align-self: center;
 }
 
 .section-kicker {

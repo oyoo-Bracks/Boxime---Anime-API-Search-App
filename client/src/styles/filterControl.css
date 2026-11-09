@@ -113,7 +113,7 @@ input[type="radio"]:checked::before {
   transform: scale(1);
 }
 
-input[type="radio"]:not(:checked):hover{
+input[type="radio"]:not(:checked):hover {
   border-color: var(--accent);
 }
 
@@ -144,3 +144,24 @@ label:hover {
 label:has(input[type="radio"]:checked) {
   color: var(--accent-strong);
 }
+
+button.clear-format-filters {
+  border: 1px solid var(--border);
+  font-family: var(--title-font);
+  cursor: pointer;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+}
+
+.clear-format-filters.disabled {
+  visibility: hidden;
+}
+
+
