@@ -50,13 +50,13 @@ export function DiscoveryPage({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const filteredAnime = animeData.anime;
+  const fetchedAnime = animeData.anime;
 
   const { fetchInitialAnimeCatalog } = animeData;
 
-  const sortedAnime =
+  const animeToDisplay =
     search.submittedQuery || USE_MOCK_DATA
-      ? filteredAnime.toSorted((a, b) => {
+      ? fetchedAnime.toSorted((a, b) => {
           if (search.sortOption === "score") {
             return (b.averageScore ?? 0) - (a.averageScore ?? 0);
           }
@@ -241,7 +241,7 @@ export function DiscoveryPage({
     await removeFromWatchlist(animeId);
   }
 
-  const heroLeftAnime = sortedAnime[4];
+  const heroLeftAnime = animeToDisplay[4];
   const heroRightEntry = sideWatchlist[0];
 
   const statEntries = USE_MOCK_DATA
@@ -429,8 +429,8 @@ export function DiscoveryPage({
             />
 
             <span className="result-count">
-              {filteredAnime.length}{" "}
-              {filteredAnime.length === 1 ? "title" : "titles"}
+              {fetchedAnime.length}{" "}
+              {fetchedAnime.length === 1 ? "title" : "titles"}
             </span>
           </div>
 
@@ -451,12 +451,12 @@ export function DiscoveryPage({
             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
 
-          {filteredAnime.length > 0 ? (
+          {fetchedAnime.length > 0 ? (
             <>
               <div
                 className={`anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
               >
-                {sortedAnime.map((item) => (
+                {animeToDisplay.map((item) => (
                   <AnimeCard
                     viewMode={viewMode}
                     key={item.id}
