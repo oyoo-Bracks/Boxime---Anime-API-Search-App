@@ -56,6 +56,23 @@
   border: none;
 }
 
+button.genre-filter-button:hover span {
+  color: var(--accent);
+}
+
+button.genre-filter-button:hover .genre-tag-icon {
+  background-color: var(--accent);
+}
+
+button.genre-filter-button.active span {
+  color: var(--accent-strong);
+}
+
+button.genre-filter-button.active .genre-tag-icon {
+  background-color: var(--accent-strong);
+}
+
+
 .format-filter-label,
 .status-selections label {
   display: flex;
@@ -131,7 +148,11 @@ label:hover {
 .genre-tag-icon {
   width: 16px;
   height: 16px;
+  mask: url("../assets/genre-tags-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/genre-tags-icon.svg") center / contain no-repeat;
+  background-color: var(--text);
 }
+
 
 .filter-icon {
   width: 9px;

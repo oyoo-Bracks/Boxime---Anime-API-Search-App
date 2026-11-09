@@ -21,13 +21,15 @@
 }
 
 button.clear-genre-button {
-  font-size: 14px;
-  font-family: var(--title-font);
   background-color: transparent;
   border: 1px solid var(--border);
   border-radius: 5px;
-  padding: 3px 5px;
+  padding: 3px;
   cursor: pointer;
   color: var(--text);
-  height: max-content;
+}
+
+
+button.clear-genre-button svg {
+  display: block;
 }

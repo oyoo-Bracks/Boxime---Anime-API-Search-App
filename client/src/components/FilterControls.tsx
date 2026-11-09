@@ -37,14 +37,15 @@ export function FilterControls({
   }
 
   // shows the reset button when any filter is active (format or genre)
-  const isFilterActive = formatOptions.length > 0;
+  const isFormatFilterActive = formatOptions.length > 0;
+  const isGenreFilterActive = genreOptions.length > 0;
 
   return (
     <div className={className}>
       <button
         type="button"
-        className={`clear-format-filters ${!isFilterActive ? "disabled" : ""}`}
-        disabled={!isFilterActive}
+        className={`clear-format-filters ${!isFormatFilterActive ? "disabled" : ""}`}
+        disabled={!isFormatFilterActive}
         onClick={() => {
           onFormatChange([]);
         }}
@@ -117,10 +118,11 @@ export function FilterControls({
         <button
           onClick={handleGenreChange}
           type="button"
-          className="genre-filter-button"
+          className={`genre-filter-button ${isGenreFilterActive ? "active" : ""}`}
         >
           <span>Genres</span>
-          <Icons name="genre-tag-icon" className="genre-tag-icon" />
+          <div className="genre-tag-icon "></div>
+          
         </button>
       </div>
 

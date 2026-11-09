@@ -1,4 +1,6 @@
 import "../styles/filterIndicator.css";
+import { X } from "lucide-react";
+
 
 type FilterIndicatorProps = {
   className?: string;
@@ -29,7 +31,7 @@ export function FilterIndicator({
           }}
           aria-label="Remove active genre filter"
         >
-          X
+          <X size={16} strokeWidth={5} />
         </button>
         <span className="selected-filters-label genre-label">
           Selected Genres:

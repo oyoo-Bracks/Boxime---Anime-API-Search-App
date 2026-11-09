@@ -84,6 +84,7 @@ export function WatchlistController({
       <FilterIndicator
         className="watchlist-indicators"
         genreOptions={genreOptions}
+        onGenreChange={onGenreChange}
       />
 
       <div className="watchlist-selections">
