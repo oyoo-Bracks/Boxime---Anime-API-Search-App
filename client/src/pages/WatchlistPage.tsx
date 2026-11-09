@@ -1,12 +1,8 @@
+
 import { useEffect, useRef, useState } from "react";
-import { fetchAnimeByIds } from "../api/anilist.ts";
 import type { User } from "../api/auth.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
-import {
-  getWatchList,
-  type WatchlistEntry,
-  editAnimeWatchlistEntry,
-} from "../api/watchlist.ts";
+import type { WatchlistEntry } from "../api/watchlist.ts";
 import type { AniListAnime } from "../types/anime.ts";
 import "../styles/watchListPage.css";
 import { BoximeHeader } from "../components/BoximeHeader.tsx";
@@ -15,6 +11,7 @@ import { WatchlistSection } from "../components/WatchlistSection.tsx";
 import { WatchlistController } from "../components/WatchlistController.tsx";
 import { useAnime } from "../hooks/useAnime.ts";
 import { useSearch } from "../hooks/useSearch.ts";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -27,107 +24,33 @@ export function WatchlistPage({
   isCheckingSession,
   onLogout,
 }: WatchlistPageProps) {
-  const [entries, setEntries] = useState<WatchlistEntry[]>([]);
-  const [animeWatchlist, setAnimeWatchlist] = useState<AniListAnime[]>([]);
+  const {
+    entries,
+    animeWatchlist,
+    isLoading,
+    error,
+    updateError,
+    editWatchlistEntry: editWatchlistEntryFromContext,
+    watchingAnime,
+    completedAnime,
+    planningAnime,
+    pausedAnime,
+    droppedAnime,
+  } = useWatchlistContext();
+
   const [selectedAnimeId, setSelectedAnimeId] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [updateError, setUpdateError] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedEntry = useRef<HTMLButtonElement | null>(null);
-  const [watchingAnime, setWatchingAnime] = useState<AniListAnime[]>([]);
-  const [completedAnime, setCompletedAnime] = useState<AniListAnime[]>([]);
-  const [planningAnime, setPlanningAnime] = useState<AniListAnime[]>([]);
-  const [pausedAnime, setPausedAnime] = useState<AniListAnime[]>([]);
-  const [droppedAnime, setDroppedAnime] = useState<AniListAnime[]>([]);
+
   const [searchMode, setSearchMode] = useState<"watchlist" | "anilist">(
     "watchlist",
   );
+
+  // Keep AniList search results separate from the shared watchlist data.
   const animeData = useAnime();
   const search = useSearch();
 
-  // Load the users watchlist on Load
-  useEffect(() => {
-    let isActive = true;
-
-    async function loadWatchlist() {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const result = await getWatchList();
-        const animeIds = result.map((entry) => entry.anime_id);
-        const animeDetails = await fetchAnimeByIds(animeIds);
-        const watchingEntries = result.filter(
-          (entry) => entry.status === "WATCHING",
-        );
-        const completedEntries = result.filter(
-          (entry) => entry.status === "COMPLETED",
-        );
-        const planningEntries = result.filter(
-          (entry) => entry.status === "PLANNING",
-        );
-        const pausedEntries = result.filter(
-          (entry) => entry.status === "PAUSED",
-        );
-        const droppedEntries = result.filter(
-          (entry) => entry.status === "DROPPED",
-        );
-
-        if (isActive) {
-          setEntries(result);
-          setAnimeWatchlist(animeDetails);
-          setWatchingAnime(
-            animeDetails.filter((anime) =>
-              watchingEntries.some((entry) => entry.anime_id === anime.id),
-            ),
-          );
-          setCompletedAnime(
-            animeDetails.filter((anime) =>
-              completedEntries.some((entry) => entry.anime_id === anime.id),
-            ),
-          );
-          setPlanningAnime(
-            animeDetails.filter((anime) =>
-              planningEntries.some((entry) => entry.anime_id === anime.id),
-            ),
-          );
-          setPausedAnime(
-            animeDetails.filter((anime) =>
-              pausedEntries.some((entry) => entry.anime_id === anime.id),
-            ),
-          );
-          setDroppedAnime(
-            animeDetails.filter((anime) =>
-              droppedEntries.some((entry) => entry.anime_id === anime.id),
-            ),
-          );
-        }
-      } catch (error) {
-        if (isActive) {
-          setError(
-            error instanceof Error
-              ? error.message
-              : "Could not load your watchlist.",
-          );
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    if (currentUser?.id) {
-      void loadWatchlist();
-    }
-
-    return () => {
-      isActive = false;
-    };
-  }, [currentUser?.id]);
-
-  //modal focus trap and escape key handling
+  // Modal focus trap and Escape key handling.
   useEffect(() => {
     if (selectedAnimeId === null) {
       lastFocusedEntry.current?.focus();
@@ -155,6 +78,7 @@ export function WatchlistPage({
       const focusableElements = modal.querySelectorAll<HTMLElement>(
         'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       );
+
       const firstElement = focusableElements[0];
       const lastElement = focusableElements[focusableElements.length - 1];
 
@@ -177,30 +101,16 @@ export function WatchlistPage({
     };
   }, [selectedAnimeId]);
 
-  async function editWatchlistEntry(
+  async function handleEditWatchlistEntry(
     animeId: number,
     status: WatchlistEntry["status"],
     progress: number,
   ) {
     try {
-      const updatedEntry = await editAnimeWatchlistEntry(
-        animeId,
-        status,
-        progress,
-      );
-      setUpdateError(null);
-      setEntries((currentEntries) =>
-        currentEntries.map((entry) =>
-          entry.anime_id === updatedEntry.anime_id ? updatedEntry : entry,
-        ),
-      );
+      await editWatchlistEntryFromContext(animeId, status, progress);
     } catch (error) {
+      // The context hook already stores the error in updateError.
       console.error("Error editing watchlist entry:", error);
-      setUpdateError(
-        error instanceof Error
-          ? error.message
-          : "Could not update the watchlist entry.",
-      );
     }
   }
 
@@ -209,8 +119,13 @@ export function WatchlistPage({
     setSelectedAnimeId(animeId);
   }
 
-  const animeById = new Map(animeWatchlist.map((anime) => [anime.id, anime]));
-  const selectedAnime = animeById.get(selectedAnimeId ?? -1) ?? null;
+  const animeById = new Map(
+    animeWatchlist.map((anime) => [anime.id, anime]),
+  );
+
+  const selectedAnime: AniListAnime | null =
+    animeById.get(selectedAnimeId ?? -1) ?? null;
+
   const selectedEntry = entries.find(
     (entry) => entry.anime_id === selectedAnimeId,
   );
@@ -265,6 +180,7 @@ export function WatchlistPage({
               onAnimeSelected={handleAnimeSelected}
               error={error}
             />
+
             <WatchlistSection
               sectionTitle="Completed"
               sectionClassName="completed-section"
@@ -274,6 +190,7 @@ export function WatchlistPage({
               onAnimeSelected={handleAnimeSelected}
               error={error}
             />
+
             <WatchlistSection
               sectionTitle="Paused"
               sectionClassName="paused-section"
@@ -296,7 +213,6 @@ export function WatchlistPage({
           </>
         )}
 
-        {/* Render the AnimeModal if an anime is selected */}
         {selectedAnime && selectedEntry && (
           <AnimeModal
             anime={selectedAnime}
@@ -309,12 +225,13 @@ export function WatchlistPage({
                     {updateError}
                   </p>
                 )}
+
                 <label className="watchlist-modal-status">
                   Status
                   <select
                     value={selectedEntry.status}
                     onChange={(event) =>
-                      void editWatchlistEntry(
+                      void handleEditWatchlistEntry(
                         selectedEntry.anime_id,
                         event.target.value as WatchlistEntry["status"],
                         selectedEntry.progress,
@@ -361,7 +278,7 @@ export function WatchlistPage({
                                   ? episode
                                   : episode - 1;
 
-                                void editWatchlistEntry(
+                                void handleEditWatchlistEntry(
                                   selectedEntry.anime_id,
                                   selectedEntry.status,
                                   newProgress,

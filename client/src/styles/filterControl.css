@@ -72,7 +72,6 @@ button.genre-filter-button.active .genre-tag-icon {
   background-color: var(--accent-strong);
 }
 
-
 .format-filter-label,
 .status-selections label {
   display: flex;
@@ -153,10 +152,13 @@ label:hover {
   background-color: var(--text);
 }
 
-
 .filter-icon {
   width: 9px;
   height: 9px;
+  background-color: var(--text);
+
+  mask: url("../assets/filter-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/filter-icon.svg") center / contain no-repeat;
 }
 
 .search-mode-container label:has(input[type="radio"]:checked),
@@ -187,5 +189,3 @@ button.clear-format-filters {
 .clear-format-filters.disabled {
   visibility: hidden;
 }
-
-

@@ -1,4 +1,3 @@
-import { Icons } from "./icons/Icons.tsx";
 import type { BoximeFormatOptions } from "../types/anime.ts";
 import "../styles/filterControl.css";
 import { X } from "lucide-react";
@@ -122,13 +121,12 @@ export function FilterControls({
         >
           <span>Genres</span>
           <div className="genre-tag-icon "></div>
-          
         </button>
       </div>
 
       {/* Apply filters */}
       <button type="button" className="filter-action-button">
-        <Icons name="filter-icon" className="filter-icon" />
+        <div className="filter-icon"> </div>
         <span>Filters</span>
       </button>
     </div>
