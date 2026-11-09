@@ -355,13 +355,6 @@
     box-shadow 0.3s ease;
 }
 
-.hero-search .search-icon {
-
-  width: 40px;
-  height: 40px;
-
-}
-
 .search-form:hover {
   border-color: var(--text);
   box-shadow: tomato 0px 4px 10px -7px;

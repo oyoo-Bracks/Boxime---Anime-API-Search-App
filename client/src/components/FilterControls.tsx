@@ -1,6 +1,7 @@
 import { Icons } from "./icons/Icons.tsx";
 import type { BoximeFormatOptions } from "../types/anime.ts";
 import "../styles/filterControl.css";
+import { X } from "lucide-react";
 
 type FilterControlsProps = {
   className?: string;
@@ -48,7 +49,7 @@ export function FilterControls({
           onFormatChange([]);
         }}
       >
-        X
+        <X size={16} strokeWidth={5} />
       </button>
       <div className="extra-filters">
         <div role="group" aria-label="Anime formats" className="format-filters">
@@ -101,7 +102,7 @@ export function FilterControls({
           </label>
 
           <label className="format-filter-label" htmlFor="special-filter">
-          Special
+            Special
             <input
               type="checkbox"
               checked={formatOptions.includes("special")}

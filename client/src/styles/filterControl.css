@@ -147,17 +147,20 @@ label:has(input[type="radio"]:checked) {
 
 button.clear-format-filters {
   border: 1px solid var(--border);
-  font-family: var(--title-font);
-  cursor: pointer;
-  padding: 3px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   background-color: transparent;
+  cursor: pointer;
+  width: max-content;
+  height: max-content;
+  padding: 3px;
   color: var(--muted);
-  font-size: 16px;
-  font-weight: 600;
   transition:
     transform 160ms ease,
     filter 160ms ease;
+}
+
+.clear-format-filters svg {
+  display: block;
 }
 
 .clear-format-filters.disabled {
