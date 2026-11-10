@@ -8,6 +8,7 @@ type FilterControlsProps = {
   genreOptions: string[];
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
   onGenreChange: (selectedGenres: string[]) => void;
+  onFilterSubmit?: () => void;
 };
 
 export function FilterControls({
@@ -16,6 +17,7 @@ export function FilterControls({
   genreOptions,
   onFormatChange,
   onGenreChange,
+  onFilterSubmit,
 }: FilterControlsProps) {
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
@@ -137,7 +139,7 @@ export function FilterControls({
       </div>
 
       {/* Apply filters */}
-      <button type="button" className="filter-action-button">
+      <button onClick={onFilterSubmit} type="button" className="filter-action-button">
         <div className="filter-icon"> </div>
         <span>Filters</span>
       </button>

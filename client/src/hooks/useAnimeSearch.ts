@@ -1,19 +1,22 @@
-import { useSearch } from "./useSearch";
 import type { GetAnimeOptions } from "./useAnime";
+import type { useSearch } from "./useSearch";
 
 type GetAnimeFunction = (options: GetAnimeOptions) => Promise<void>;
 
-export function useAnimeSearch(getAnime: GetAnimeFunction) {
-  const search = useSearch();
+type UseAnimeSearchOptions = {
+  getAnime: GetAnimeFunction;
+  search: ReturnType<typeof useSearch>;
+};
 
+export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
   function handleFilterSubmit() {
     search.handleFilterSubmit();
 
     void getAnime({
       searchTerm: search.submittedQuery,
       requestSort: search.submittedSortOption,
-      genres: search.genreOptions,
-      formats: search.formatOptions,
+      genres: search.submittedGenreOptions,
+      formats: search.submittedFormatOptions,
     });
   }
 

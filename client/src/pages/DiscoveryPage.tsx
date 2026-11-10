@@ -34,7 +34,10 @@ export function DiscoveryPage({
   onLogout,
 }: DiscoveryPageProps) {
   const animeData = useAnimeContext();
-  const { search, handleSearchSubmit } = useAnimeSearch(animeData.getAnime);
+  const { search, handleSearchSubmit, handleFilterSubmit } = useAnimeSearch({
+    getAnime: animeData.getAnime,
+    search: animeData.search,
+  });
 
   const {
     entries: watchlistEntries,
@@ -337,6 +340,7 @@ export function DiscoveryPage({
               formatOptions={search.formatOptions}
               onFormatChange={search.handleFormatOptionsChange}
               onGenreChange={search.handleGenreOptionsChange}
+              onFilterSubmit={handleFilterSubmit}
             />
 
             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
