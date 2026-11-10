@@ -1,5 +1,9 @@
 import { useCallback, useRef, useState } from "react";
-import type { AniListAnime, BoximeFormatOptions, BoximeSortOptions } from "../types/anime";
+import type {
+  AniListAnime,
+  BoximeFormatOptions,
+  BoximeSortOptions,
+} from "../types/anime";
 import { fetchAnimePage } from "../api/anilist";
 import { mockAnime } from "../data/mockAnime";
 
@@ -24,6 +28,13 @@ type LoadMoreAnimeOptions = {
   formats?: BoximeFormatOptions[];
 };
 
+type InitialCatalogCache = {
+  key: string;
+  anime: AniListAnime[];
+  currentPage: number;
+  hasNextPage: boolean;
+};
+
 export function useAnime() {
   const [anime, setAnime] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +44,7 @@ export function useAnime() {
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
+  const initialCatalogCache = useRef<InitialCatalogCache | null>(null);
 
   const USE_MOCK_DATA = false;
 
@@ -123,6 +135,27 @@ export function useAnime() {
       formats,
     }: FetchInitialAnimeCatalogOptions) => {
       const requestId = ++lastRequestId.current;
+      const cacheKey = JSON.stringify({
+        requestSort,
+        genres: [...(genres ?? [])].sort(),
+        formats: [...(formats ?? [])].sort(),
+      });
+
+      const cachedCatalog = initialCatalogCache.current;
+
+      if (cachedCatalog?.key === cacheKey) {
+        console.log("Restoring initial anime catalog from cache");
+
+        setAnime(cachedCatalog.anime);
+        setCurrentPage(cachedCatalog.currentPage);
+        setHasNextPage(cachedCatalog.hasNextPage);
+        setDisplayedQuery("");
+        setError(null);
+        setIsLoading(false);
+        setLoadingMessage("");
+
+        return;
+      }
 
       if (USE_MOCK_DATA) {
         setAnime(mockAnime);
@@ -152,6 +185,13 @@ export function useAnime() {
           console.log("ignoring stale response for initial anime fetch");
           return;
         }
+
+        initialCatalogCache.current = {
+          key: cacheKey,
+          anime: resultPage.media,
+          currentPage: resultPage.pageInfo.currentPage,
+          hasNextPage: resultPage.pageInfo.hasNextPage,
+        };
 
         setAnime(resultPage.media);
         setCurrentPage(resultPage.pageInfo.currentPage);
