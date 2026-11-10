@@ -3,7 +3,7 @@ import type { AniListAnime, BoximeFormatOptions, BoximeSortOptions } from "../ty
 import { fetchAnimePage } from "../api/anilist";
 import { mockAnime } from "../data/mockAnime";
 
-type GetAnimeOptions = {
+export type GetAnimeOptions = {
   searchTerm: string;
   requestSort: BoximeSortOptions;
   genres?: string[];

@@ -6,12 +6,11 @@ export function useSearch() {
   const [sortOption, setSortOption] = useState<BoximeSortOptions>("trending");
   const [formatOptions, setFormatOptions] = useState<BoximeFormatOptions[]>([]);
   const [genreOptions, setGenreOptions] = useState<string[]>([]);
-  const [submittedSortOption, setSubmittedSortOption] = useState<BoximeSortOptions>(
-    "trending"
-  );
+  const [submittedSortOption, setSubmittedSortOption] =
+    useState<BoximeSortOptions>("trending");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [submittedFormatOptions, setSubmittedFormatOptions] = useState<
-    string[]
+    BoximeFormatOptions[]
   >([]);
   const [submittedGenreOptions, setSubmittedGenreOptions] = useState<string[]>(
     [],

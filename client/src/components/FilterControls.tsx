@@ -77,6 +77,18 @@ export function FilterControls({
             />
           </label>
 
+           <label className="format-filter-label" htmlFor="tv-short-filter">
+            Shorts
+            <input
+              type="checkbox"
+              checked={formatOptions.includes("tv_short")}
+              className="format-checkbox tv_short-filter"
+              id="tv-short-filter"
+              value="tv_short"
+              onChange={handleFormatChange}
+            />
+          </label>
+
           <label className="format-filter-label" htmlFor="ova-filter">
             OVA
             <input

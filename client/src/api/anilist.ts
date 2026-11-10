@@ -19,7 +19,8 @@ const apiFormatOptions: Record<BoximeFormatOptions, string> = {
   movie: "MOVIE",
   ova: "OVA",
   ona: "ONA",
-  special: "SPECIAL"
+  special: "SPECIAL",
+  tv_short: "TV_SHORT",
 };
 
 const apiSortOptions: Record<BoximeSortOptions, string> = {
@@ -210,7 +211,7 @@ export async function fetchAnimePage({
     genres: genres?.length ? genres : null,
     formats: formats?.length
       ? formats.map((format) => apiFormatOptions[format])
-      : ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"], // Default to "MOVIE" if formats is undefined or empty
+      : ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"], 
   };
 
   const response = await fetch(ANILIST_API_URL, {

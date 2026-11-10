@@ -1,8 +1,8 @@
-
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useAnimeCatalog } from "../hooks/useAnimeCatalog";
 import { useAnimeContext } from "../context/anime/useAnimeContext.ts";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
-import { useSearch } from "../hooks/useSearch.ts";
+import { useAnimeSearch } from "../hooks/useAnimeSearch.ts";
 import type { AniListAnime, BoximeSortOptions } from "../types/anime.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
 import { AnimeCard } from "../components/AnimeCard.tsx";
@@ -17,6 +17,7 @@ import { mockNotes } from "../data/mockNotes.ts";
 import { FilterControls } from "../components/FilterControls.tsx";
 import { ViewToggle } from "../components/ViewToggle.tsx";
 import { FilterIndicator } from "../components/FilterIndicator.tsx";
+import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -32,8 +33,8 @@ export function DiscoveryPage({
   isCheckingSession,
   onLogout,
 }: DiscoveryPageProps) {
-  const search = useSearch();
   const animeData = useAnimeContext();
+  const { search, handleSearchSubmit } = useAnimeSearch(animeData.getAnime);
 
   const {
     entries: watchlistEntries,
@@ -43,74 +44,34 @@ export function DiscoveryPage({
     addToWatchlist,
     removeFromWatchlist,
   } = useWatchlistContext();
-
-  const [selectedAnime, setSelectedAnime] = useState<AniListAnime | null>(null);
-  const lastFocusedCard = useRef<HTMLElement | null>(null);
-  const modalRef = useRef<HTMLDivElement | null>(null);
+  const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
+    useAnimeModal();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const fetchedAnime = animeData.anime;
-
   const { fetchInitialAnimeCatalog } = animeData;
 
-  const animeToDisplay =
-    search.submittedQuery || USE_MOCK_DATA
-      ? fetchedAnime.toSorted((a, b) => {
-          if (search.sortOption === "score") {
-            return (b.averageScore ?? 0) - (a.averageScore ?? 0);
-          }
+  const fetchedAnime = animeData.anime;
 
-          if (search.sortOption === "trending") {
-            return (b.trending ?? 0) - (a.trending ?? 0);
-          }
+  const { animeToDisplay } = useAnimeCatalog({
+    anime: fetchedAnime,
+    formats: search.formatOptions,
+    genres: search.genreOptions,
+    sortOption: search.sortOption,
+  });
 
-          if (search.sortOption === "year") {
-            return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
-          }
-
-          if (search.sortOption === "title") {
-            const titleA = a.title.english ?? a.title.romaji;
-            const titleB = b.title.english ?? b.title.romaji;
-
-            return titleA.localeCompare(titleB);
-          }
-
-          return 0;
-        })
-      : animeData.anime;
-
-  // Derive the sidebar preview from the shared watchlist data.
+  // loads the watchlist entries
   const previewEntries = USE_MOCK_DATA
     ? mockWatchlistEntries
     : watchlistEntries;
 
   const previewAnime = USE_MOCK_DATA ? mockAnime : animeWatchlist;
-
   const sideWatchlist = previewEntries
-    .toSorted(
-      (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
-    )
+    .toSorted((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
     .flatMap((entry) => {
-      const anime = previewAnime.find(
-        (item) => item.id === entry.anime_id,
-      );
-
+      const anime = previewAnime.find((item) => item.id === entry.anime_id);
       return anime ? [{ entry, anime }] : [];
     });
-
-  // Making the background unscrollable when the modal is open.
-  useEffect(() => {
-    if (!selectedAnime) {
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selectedAnime]);
 
   // Fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
@@ -128,72 +89,6 @@ export function DiscoveryPage({
     fetchInitialAnimeCatalog,
   ]);
 
-  // Giving focus back to the last selected card when the modal is closed.
-  useEffect(() => {
-    if (selectedAnime === null) {
-      lastFocusedCard.current?.focus();
-    }
-  }, [selectedAnime]);
-
-  // For modal focus trap: keep focus within the modal when it's open.
-  useEffect(() => {
-    if (!selectedAnime) {
-      return;
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setSelectedAnime(null);
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const modal = modalRef.current;
-
-      if (!modal) {
-        return;
-      }
-
-      const focusableElements = modal.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      if (focusableElements.length === 1) {
-        event.preventDefault();
-        focusableElements[0].focus();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (
-        !event.shiftKey &&
-        document.activeElement === lastElement
-      ) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedAnime]);
-
   // For showing the back-to-top button when the user scrolls down.
   useEffect(() => {
     function handleScroll() {
@@ -208,17 +103,7 @@ export function DiscoveryPage({
   }, []);
 
   function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
-    lastFocusedCard.current = cardElement;
-    setSelectedAnime(anime);
-  }
-
-  function handleSearchSubmit(searchTerm: string) {
-    search.handleFormSubmit(searchTerm);
-
-    void animeData.getAnime({
-      searchTerm,
-      requestSort: search.sortOption,
-    });
+    openAnimeModal(anime, cardElement);
   }
 
   function handleSortOptionChange(option: BoximeSortOptions) {
@@ -244,9 +129,7 @@ export function DiscoveryPage({
   const heroLeftAnime = animeToDisplay[4];
   const heroRightEntry = sideWatchlist[0];
 
-  const statEntries = USE_MOCK_DATA
-    ? mockWatchlistEntries
-    : watchlistEntries;
+  const statEntries = USE_MOCK_DATA ? mockWatchlistEntries : watchlistEntries;
 
   const watchlistStats = [
     { label: "Watching", status: "WATCHING" },
@@ -309,8 +192,7 @@ export function DiscoveryPage({
 
                 <figcaption>
                   <span className="anime-title-caption">
-                    {heroLeftAnime.title.english ??
-                      heroLeftAnime.title.romaji}
+                    {heroLeftAnime.title.english ?? heroLeftAnime.title.romaji}
                   </span>
                 </figcaption>
               </>
@@ -429,8 +311,8 @@ export function DiscoveryPage({
             />
 
             <span className="result-count">
-              {fetchedAnime.length}{" "}
-              {fetchedAnime.length === 1 ? "title" : "titles"}
+              {animeToDisplay.length}{" "}
+            {animeToDisplay.length === 1 ? "title" : "titles"}
             </span>
           </div>
 
@@ -487,6 +369,8 @@ export function DiscoveryPage({
                     animeData.loadMoreAnime({
                       searchTerm: search.submittedQuery,
                       requestSort: search.sortOption,
+                      genres: search.submittedGenreOptions,
+                      formats: search.submittedFormatOptions,
                     })
                   }
                   disabled={animeData.isLoading}
@@ -633,9 +517,7 @@ export function DiscoveryPage({
                   >
                     {sideWatchlist.map(({ entry, anime: item }) => (
                       <li key={entry.anime_id}>
-                        <span>
-                          {item.title.english ?? item.title.romaji}
-                        </span>
+                        <span>{item.title.english ?? item.title.romaji}</span>
 
                         <span className="side-anime-meta">
                           {entry.status} · Episode {entry.progress}
@@ -761,7 +643,7 @@ export function DiscoveryPage({
       {selectedAnime && (
         <AnimeModal
           anime={selectedAnime}
-          onClose={() => setSelectedAnime(null)}
+          onClose={closeAnimeModal}
           modalRef={modalRef}
           onAddToWatchlist={handleAddToWatchlist}
           isSignedIn={currentUser !== null}
