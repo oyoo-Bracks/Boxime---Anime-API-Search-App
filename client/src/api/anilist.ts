@@ -4,6 +4,7 @@ import type {
   AniListAnime,
   BoximeSortOptions,
   BoximeFormatOptions,
+  AniListInitialData,
 } from "../types/anime";
 
 type FetchAnimePageOptions = {
@@ -32,6 +33,178 @@ const apiSortOptions: Record<BoximeSortOptions, string> = {
 
 const ANILIST_API_URL = "https://graphql.anilist.co";
 const RESULTS_PER_PAGE = 48;
+
+export async function fetchInitialData(): Promise<AniListInitialData> {
+  const REQUEST_QUERY = `
+    query InitialDataFetch($formats: [MediaFormat]) {
+      GenreCollection
+
+      Page(page: 1, perPage: ${RESULTS_PER_PAGE}) {
+        pageInfo {
+          hasNextPage
+          currentPage
+        }
+
+        media(
+          type: ANIME,
+          sort: TRENDING_DESC,
+          isAdult: false,
+          format_in: $formats
+        ) {
+          id
+          title {
+            romaji
+            english
+            native
+          }
+          episodes
+          coverImage {
+            large
+            extraLarge
+            color
+            medium
+          }
+          seasonYear
+          trending
+          genres
+          description(asHtml: false)
+          format
+          status
+          duration
+          bannerImage
+          averageScore
+          meanScore
+          popularity
+          season
+          startDate {
+            year
+            month
+            day
+          }
+          endDate {
+            year
+            month
+            day
+          }
+          nextAiringEpisode {
+            episode
+            airingAt
+            timeUntilAiring
+          }
+          airingSchedule(
+            notYetAired: true,
+            page: 1,
+            perPage: 5
+          ) {
+            nodes {
+              episode
+              airingAt
+              timeUntilAiring
+            }
+          }
+          trailer {
+            id
+            site
+            thumbnail
+          }
+          relations {
+            edges {
+              relationType
+              node {
+                id
+                type
+                format
+                title {
+                  romaji
+                  english
+                }
+                coverImage {
+                  large
+                }
+              }
+            }
+          }
+          characters(page: 1, perPage: 10) {
+            edges {
+              role
+              node {
+                id
+                name {
+                  full
+                  native
+                }
+                image {
+                  large
+                }
+                description
+              }
+              voiceActors(
+                language: JAPANESE,
+                sort: [RELEVANCE]
+              ) {
+                id
+                name {
+                  full
+                }
+                image {
+                  large
+                }
+              }
+            }
+            pageInfo {
+              hasNextPage
+            }
+          }
+          studios {
+            edges {
+              isMain
+              node {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const response = await fetch(ANILIST_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query: REQUEST_QUERY,
+      variables: {
+        formats: ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"]
+      },
+    }),
+  });
+
+  const result = await response.json();
+  const apiErrorMessage = result.errors
+    ?.map((apiError: { message: string }) => apiError.message)
+    .join("; ");
+
+  if (!response.ok) {
+    throw new Error(
+      apiErrorMessage ??
+        `AniList API request failed with status ${response.status}`,
+    );
+  }
+
+  if (result.errors || !result.data?.Page || !result.data?.GenreCollection) {
+    throw new Error(
+      apiErrorMessage ?? "AniList API response is missing initial data.",
+    );
+  }
+
+  return {
+    page: result.data.Page,
+    genres: result.data.GenreCollection,
+  };
+}
 
 export async function fetchAnimePage({
   searchTerm,

@@ -49,7 +49,7 @@ export function DiscoveryPage({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const { fetchInitialAnimeCatalog } = animeData;
+  const { genres, initializeAnimeData, fetchAnimeCatalog } = animeData;
 
   const fetchedAnime = animeData.anime;
 
@@ -76,17 +76,26 @@ export function DiscoveryPage({
   // Fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
   useEffect(() => {
-    if (search.submittedQuery) {
+    if (search.submittedQuery) return;
+
+    if (genres.length === 0) {
+      void initializeAnimeData();
       return;
     }
 
-    void fetchInitialAnimeCatalog({
+    void fetchAnimeCatalog({
       requestSort: search.submittedSortOption,
+      genres: search.submittedGenreOptions,
+      formats: search.submittedFormatOptions,
     });
   }, [
     search.submittedQuery,
     search.submittedSortOption,
-    fetchInitialAnimeCatalog,
+    search.submittedGenreOptions,
+    search.submittedFormatOptions,
+    genres.length,
+    initializeAnimeData,
+    fetchAnimeCatalog,
   ]);
 
   // For showing the back-to-top button when the user scrolls down.
@@ -312,7 +321,7 @@ export function DiscoveryPage({
 
             <span className="result-count">
               {animeToDisplay.length}{" "}
-            {animeToDisplay.length === 1 ? "title" : "titles"}
+              {animeToDisplay.length === 1 ? "title" : "titles"}
             </span>
           </div>
 

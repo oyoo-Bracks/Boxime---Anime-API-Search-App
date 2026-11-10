@@ -160,3 +160,8 @@ export const BoximeFormatLabel: Record<NonNullable<AniListAnime["format"]>, stri
   ONA: "ONA",
   MUSIC: "Music",
 };
+
+export type AniListInitialData = {
+  page: AniListPage;
+  genres: string[];
+};

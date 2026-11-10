@@ -4,7 +4,7 @@ import type {
   BoximeFormatOptions,
   BoximeSortOptions,
 } from "../types/anime";
-import { fetchAnimePage } from "../api/anilist";
+import { fetchAnimePage, fetchInitialData } from "../api/anilist";
 import { mockAnime } from "../data/mockAnime";
 
 export type GetAnimeOptions = {
@@ -15,7 +15,7 @@ export type GetAnimeOptions = {
   appendUnique?: boolean;
 };
 
-type FetchInitialAnimeCatalogOptions = {
+type FetchAnimeCatalogOptions = {
   requestSort: BoximeSortOptions;
   genres?: string[];
   formats?: BoximeFormatOptions[];
@@ -45,6 +45,8 @@ export function useAnime() {
   const [loadingMessage, setLoadingMessage] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
   const initialCatalogCache = useRef<InitialCatalogCache | null>(null);
+  const genresCache = useRef<string[]>([]);
+  const [genres, setGenres] = useState<string[]>([]);
 
   const USE_MOCK_DATA = false;
 
@@ -127,13 +129,75 @@ export function useAnime() {
     }
   }
 
+  // Fetch initial anime catalog and genre collection
+
+  const initializeAnimeData = useCallback(async () => {
+    // Don't fetch again if genres are already cached.
+    if (genresCache.current.length > 0) {
+      return;
+    }
+
+    const requestId = ++lastRequestId.current;
+    console.log("initializing anime data for the first time");
+    if (USE_MOCK_DATA) {
+      setAnime(mockAnime);
+      setGenres([]);
+      setIsLoading(false);
+      setLoadingMessage("");
+      setDisplayedQuery("");
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadingMessage("Initializing Boxime...");
+    setError(null);
+
+    try {
+      const result = await fetchInitialData();
+
+      if (requestId !== lastRequestId.current) {
+        console.log("Ignoring stale initial data response");
+        return;
+      }
+
+      // Cache the genre collection.
+      genresCache.current = result.genres;
+      setGenres(result.genres);
+
+      // Store the initial anime catalog.
+      const initialAnime = result.page.media;
+
+      initialCatalogCache.current = {
+        key: JSON.stringify({
+          requestSort: "trending",
+          genres: [],
+          formats: [],
+        }),
+        anime: initialAnime,
+        currentPage: result.page.pageInfo.currentPage,
+        hasNextPage: result.page.pageInfo.hasNextPage,
+      };
+
+      setAnime(initialAnime);
+      setCurrentPage(result.page.pageInfo.currentPage);
+      setHasNextPage(result.page.pageInfo.hasNextPage);
+      setDisplayedQuery("");
+    } catch (error) {
+      if (requestId === lastRequestId.current) {
+        console.error("Failed to initialize Boxime:", error);
+        setError("Failed to initialize Boxime. Please try again later.");
+      }
+    } finally {
+      if (requestId === lastRequestId.current) {
+        setIsLoading(false);
+        setLoadingMessage("");
+      }
+    }
+  }, [USE_MOCK_DATA]);
+
   //for initial catalog fetching on site load
-  const fetchInitialAnimeCatalog = useCallback(
-    async ({
-      requestSort,
-      genres,
-      formats,
-    }: FetchInitialAnimeCatalogOptions) => {
+  const fetchAnimeCatalog = useCallback(
+    async ({ requestSort, genres, formats }: FetchAnimeCatalogOptions) => {
       const requestId = ++lastRequestId.current;
       const cacheKey = JSON.stringify({
         requestSort,
@@ -142,6 +206,7 @@ export function useAnime() {
       });
 
       const cachedCatalog = initialCatalogCache.current;
+      console.log("test");
 
       if (cachedCatalog?.key === cacheKey) {
         console.log("Restoring initial anime catalog from cache");
@@ -290,8 +355,10 @@ export function useAnime() {
     hasNextPage,
     loadingMessage,
     displayedQuery,
+    genres,
     getAnime,
-    fetchInitialAnimeCatalog,
+    initializeAnimeData,
+    fetchAnimeCatalog,
     loadMoreAnime,
   };
 }
