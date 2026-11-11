@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import type { User } from "../api/auth.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
@@ -9,8 +8,7 @@ import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
 import { WatchlistSection } from "../components/WatchlistSection.tsx";
 import { WatchlistController } from "../components/WatchlistController.tsx";
-import { useAnime } from "../hooks/useAnime.ts";
-import { useSearch } from "../hooks/useSearch.ts";
+
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 
 type WatchlistPageProps = {
@@ -36,19 +34,22 @@ export function WatchlistPage({
     planningAnime,
     pausedAnime,
     droppedAnime,
+    animeData,
+    search,
+    searchMode,
+    setSearchMode,
+    viewMode,
+    setViewMode,
+    operationMode,
+    setOperationMode,
+    displayedStatus,
+    handleDisplayedStatusChange,
   } = useWatchlistContext();
 
   const [selectedAnimeId, setSelectedAnimeId] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedEntry = useRef<HTMLButtonElement | null>(null);
 
-  const [searchMode, setSearchMode] = useState<"watchlist" | "anilist">(
-    "watchlist",
-  );
-
-  // Keep AniList search results separate from the shared watchlist data.
-  const animeData = useAnime();
-  const search = useSearch();
 
   // Modal focus trap and Escape key handling.
   useEffect(() => {
@@ -119,9 +120,7 @@ export function WatchlistPage({
     setSelectedAnimeId(animeId);
   }
 
-  const animeById = new Map(
-    animeWatchlist.map((anime) => [anime.id, anime]),
-  );
+  const animeById = new Map(animeWatchlist.map((anime) => [anime.id, anime]));
 
   const selectedAnime: AniListAnime | null =
     animeById.get(selectedAnimeId ?? -1) ?? null;
@@ -152,6 +151,12 @@ export function WatchlistPage({
         genreOptions={search.genreOptions}
         onFormatChange={search.handleFormatOptionsChange}
         onGenreChange={search.handleGenreOptionsChange}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+        operationMode={operationMode}
+        setOperationMode={setOperationMode}
+        displayedStatus={displayedStatus}
+        handleDisplayedStatusChange={handleDisplayedStatusChange}
       />
 
       <div className="watchlist-main-content">

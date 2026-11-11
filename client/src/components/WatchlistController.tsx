@@ -4,12 +4,11 @@ import { SortControl } from "./SortControl.tsx";
 import { FilterIndicator } from "./FilterIndicator.tsx";
 import { FilterControls } from "./FilterControls.tsx";
 import "../styles/watchlistController.css";
+import {useWatchlistController} from "../hooks/useWatchlistController.ts";
 
 type WatchlistControllerProps = {
   formatOptions: BoximeFormatOptions[];
   genreOptions: string[];
-  searchMode: "watchlist" | "anilist";
-  setSearchMode: (mode: "watchlist" | "anilist") => void;
   query: string;
   onFormSubmit: (query: string) => void;
   onFormClear: () => void;
@@ -19,7 +18,17 @@ type WatchlistControllerProps = {
   onSortChange: (sort: BoximeSortOptions) => void;
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
   onGenreChange: (selectedGenres: string[]) => void;
-};
+} & Pick<
+  ReturnType<typeof useWatchlistController>,
+  | "searchMode"
+  | "setSearchMode"
+  | "viewMode"
+  | "setViewMode"
+  | "operationMode"
+  | "setOperationMode"
+  | "displayedStatus"
+  | "handleDisplayedStatusChange"
+>;
 
 export function WatchlistController({
   searchMode,
@@ -35,6 +44,12 @@ export function WatchlistController({
   genreOptions,
   onFormatChange,
   onGenreChange,
+  viewMode,
+  setViewMode,
+  operationMode,
+  setOperationMode,
+  displayedStatus,
+  handleDisplayedStatusChange,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
@@ -92,48 +107,48 @@ export function WatchlistController({
           <div className="view-selection">
             <label>
               Compact
-              <input type="radio" name="view" value="compact" />
+              <input type="radio" name="view" value="compact" checked={viewMode === "compact"} onChange={() => setViewMode("compact")} />
             </label>
             <label>
               Card
-              <input type="radio" name="view" value="card" />
+              <input  type="radio" name="view" value="card" checked={viewMode === "card"} onChange={() => setViewMode("card")} />
             </label>
           </div>
           <div className="mode-selection">
             <label>
               Normal Mode
-              <input type="radio" name="mode" value="normal" />
+              <input  type="radio" name="mode" value="normal" checked={operationMode === "normal"} onChange={() => setOperationMode("normal")} />
             </label>
             <label>
               Organize Mode
-              <input type="radio" name="mode" value="organize" />
+              <input type="radio" name="mode" value="organize" checked={operationMode === "organize"} onChange={() => setOperationMode("organize")} />
             </label>
           </div>
         </div>
         <div className="status-selections">
           <label>
             All
-            <input type="checkbox" />
+            <input type="checkbox" checked={displayedStatus.includes("all")} onChange={() => handleDisplayedStatusChange("all")} />
           </label>
           <label>
             Completed
-            <input type="checkbox" />
+            <input  type="checkbox" checked={displayedStatus.includes("completed")} onChange={() => handleDisplayedStatusChange("completed")} />
           </label>
           <label>
             Watching
-            <input type="checkbox" />
+            <input type="checkbox" checked={displayedStatus.includes("watching")} onChange={() => handleDisplayedStatusChange("watching")} />
           </label>
           <label>
             Planning
-            <input type="checkbox" />
+            <input type="checkbox" checked={displayedStatus.includes("planning")} onChange={() => handleDisplayedStatusChange("planning")} />
           </label>
           <label>
             Paused
-            <input type="checkbox" />
+            <input type="checkbox" checked={displayedStatus.includes("paused")} onChange={() => handleDisplayedStatusChange("paused")} />
           </label>
           <label>
             Dropped
-            <input type="checkbox" />
+            <input type="checkbox" checked={displayedStatus.includes("dropped")} onChange={() => handleDisplayedStatusChange("dropped")} />
           </label>
         </div>
       </div>
