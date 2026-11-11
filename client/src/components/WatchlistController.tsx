@@ -9,6 +9,7 @@ import {useWatchlistController} from "../hooks/useWatchlistController.ts";
 type WatchlistControllerProps = {
   formatOptions: BoximeFormatOptions[];
   genreOptions: string[];
+  availableGenres: string[];
   query: string;
   onFormSubmit: (query: string) => void;
   onFormClear: () => void;
@@ -18,6 +19,11 @@ type WatchlistControllerProps = {
   onSortChange: (sort: BoximeSortOptions) => void;
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
   onGenreChange: (selectedGenres: string[]) => void;
+  onFormatClear: () => void;
+  onGenreClear: () => void;
+  onFilterSubmit: () => void;
+  submittedFormatOptions: BoximeFormatOptions[];
+  submittedGenreOptions: string[];
 } & Pick<
   ReturnType<typeof useWatchlistController>,
   | "searchMode"
@@ -42,6 +48,7 @@ export function WatchlistController({
   onSortChange,
   formatOptions,
   genreOptions,
+  availableGenres,
   onFormatChange,
   onGenreChange,
   viewMode,
@@ -50,6 +57,11 @@ export function WatchlistController({
   setOperationMode,
   displayedStatus,
   handleDisplayedStatusChange,
+  submittedFormatOptions,
+  submittedGenreOptions,
+  onFormatClear,
+  onGenreClear,
+  onFilterSubmit,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
@@ -87,11 +99,17 @@ export function WatchlistController({
         </div>
       </div>
       <FilterControls
+        availableGenres={availableGenres}
         genreOptions={genreOptions}
         formatOptions={formatOptions}
         className="filter-controls watchlist-filters"
         onFormatChange={onFormatChange}
         onGenreChange={onGenreChange}
+        submittedFormatOptions={submittedFormatOptions}
+        submittedGenreOptions={submittedGenreOptions}
+        onFormatClear={onFormatClear}
+        onGenreClear={onGenreClear}
+        onFilterSubmit={onFilterSubmit}
       />
 
       <SortControl sortOption={sortOption} onSortChange={onSortChange} />

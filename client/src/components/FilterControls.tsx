@@ -1,24 +1,37 @@
 import type { BoximeFormatOptions } from "../types/anime.ts";
 import "../styles/filterControl.css";
 import { X } from "lucide-react";
+import { useState } from "react";
 
 type FilterControlsProps = {
   className?: string;
   formatOptions: BoximeFormatOptions[];
+  availableGenres: string[];
   genreOptions: string[];
+  submittedFormatOptions: BoximeFormatOptions[];
+  submittedGenreOptions: string[];
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
   onGenreChange: (selectedGenres: string[]) => void;
   onFilterSubmit?: () => void;
+  onFormatClear?: () => void;
+  onGenreClear?: () => void;
 };
 
 export function FilterControls({
   className,
   formatOptions,
   genreOptions,
+  availableGenres,
   onFormatChange,
   onGenreChange,
+  submittedFormatOptions,
+  submittedGenreOptions,
+  onFormatClear,
+  onGenreClear,
   onFilterSubmit,
 }: FilterControlsProps) {
+  const [isGenrePopupOpen, setIsGenrePopupOpen] = useState(false);
+
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
     const selectedFormat = value as BoximeFormatOptions;
@@ -32,14 +45,27 @@ export function FilterControls({
     console.log("Selected formats:", newFormats);
   }
 
-  function handleGenreChange() {
-    const sampleGenres = ["action", "adventure", "comedy", "drama", "fantasy"];
-    onGenreChange(sampleGenres);
+
+  function handleGenreToggle(genre: string) {
+    const newGenres = genreOptions.includes(genre)
+      ? genreOptions.filter((selectedGenre) => selectedGenre !== genre)
+      : [...genreOptions, genre];
+
+    onGenreChange(newGenres);
   }
+
+
 
   // shows the reset button when any filter is active (format or genre)
   const isFormatFilterActive = formatOptions.length > 0;
   const isGenreFilterActive = genreOptions.length > 0;
+
+  const isFilterActive = submittedFormatOptions.length > 0 || submittedGenreOptions.length > 0;
+  console.log("Submitted formats:", submittedFormatOptions);
+  console.log("Submitted genres:", submittedGenreOptions);
+
+  console.log("Available genres:", availableGenres);
+  console.log("Selected genres:", genreOptions);
 
   return (
     <div className={className}>
@@ -47,9 +73,7 @@ export function FilterControls({
         type="button"
         className={`clear-format-filters ${!isFormatFilterActive ? "disabled" : ""}`}
         disabled={!isFormatFilterActive}
-        onClick={() => {
-          onFormatChange([]);
-        }}
+        onClick={onFormatClear}
       >
         <X size={16} strokeWidth={5} />
       </button>
@@ -79,7 +103,7 @@ export function FilterControls({
             />
           </label>
 
-           <label className="format-filter-label" htmlFor="tv-short-filter">
+          <label className="format-filter-label" htmlFor="tv-short-filter">
             Shorts
             <input
               type="checkbox"
@@ -129,17 +153,36 @@ export function FilterControls({
         </div>
 
         <button
-          onClick={handleGenreChange}
+          onClick={() => setIsGenrePopupOpen((prev) => !prev)}
           type="button"
           className={`genre-filter-button ${isGenreFilterActive ? "active" : ""}`}
         >
           <span>Genres</span>
           <div className="genre-tag-icon "></div>
         </button>
+
+        {isGenrePopupOpen && (
+          <div className="genre-popup">
+            {availableGenres.map((genre) => (
+              <label key={genre} className="genre-filter-label">
+                <input
+                  type="checkbox"
+                  checked={genreOptions.includes(genre)}
+                  onChange={() => handleGenreToggle(genre)}
+                />
+                <span>{genre}</span>
+              </label>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Apply filters */}
-      <button onClick={onFilterSubmit} type="button" className="filter-action-button">
+      <button
+        onClick={onFilterSubmit}
+        type="button"
+        className={`filter-action-button ${isFilterActive ? "active" : ""}`}
+      >
         <div className="filter-icon"> </div>
         <span>Filters</span>
       </button>

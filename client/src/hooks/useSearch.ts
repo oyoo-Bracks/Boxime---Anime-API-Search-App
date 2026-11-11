@@ -41,6 +41,16 @@ export function useSearch() {
     setFormatOptions(newFormatOptions);
   }
 
+  function handleFormatClear() {
+    setFormatOptions([]);
+    setSubmittedFormatOptions([]);
+  }
+
+  function handleGenreClear() {
+    setGenreOptions([]);
+    setSubmittedGenreOptions([]);
+  }
+
   function handleGenreOptionsChange(newGenreOptions: string[]) {
     setGenreOptions(newGenreOptions);
   }
@@ -76,6 +86,8 @@ export function useSearch() {
     handleFormatOptionsChange,
     handleGenreOptionsChange,
     handleFilterSubmit,
+    handleFormatClear,
+    handleGenreClear,
     resetSearch,
   };
 }

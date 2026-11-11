@@ -34,12 +34,59 @@
   font-family: var(--small-font);
 }
 
+.filter-action-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-action-button:hover .filter-icon {
+  background-color: var(--accent);
+}
+
+.filter-action-button.active {
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+
+.filter-action-button.active .filter-icon {
+  background-color: var(--accent-strong);
+}
+
 .extra-filters {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
   border: 1px solid var(--border);
   border-radius: 5px;
+}
+
+.genre-popup {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000; /* Ensure it appears above other elements */
+}
+
+.genre-popup input[type="checkbox"] {
+  flex-shrink: 0;
+}
+
+.genre-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
 }
 
 .format-filters {
@@ -56,7 +103,12 @@
   border: none;
 }
 
-button.genre-filter-button:hover span {
+.genre-filter-label:has(input[type="checkbox"]:checked) span {
+  color: var(--accent-strong);
+}
+
+button.genre-filter-button:hover span,
+.genre-filter-label:hover span {
   color: var(--accent);
 }
 

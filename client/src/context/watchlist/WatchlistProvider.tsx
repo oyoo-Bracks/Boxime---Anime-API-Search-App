@@ -4,6 +4,7 @@ import { useWatchlist } from "../../hooks/useWatchlist";
 import { useAnime } from "../../hooks/useAnime";
 import { useSearch } from "../../hooks/useSearch";
 import { useWatchlistController } from "../../hooks/useWatchlistController";
+import { useAnimeContext } from "../anime/useAnimeContext";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -14,6 +15,7 @@ export function WatchlistProvider({
   children,
   userId,
 }: WatchlistProviderProps) {
+  const { genres } = useAnimeContext();
   const watchlistData = useWatchlist(userId);
   const animeData = useAnime();
   const search = useSearch();
@@ -25,6 +27,7 @@ export function WatchlistProvider({
         ...watchlistData,
         animeData,
         search,
+        genres,
         ...controller,
       }}
     >

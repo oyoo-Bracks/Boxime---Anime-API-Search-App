@@ -335,12 +335,17 @@ export function DiscoveryPage({
             />
 
             <FilterControls
+              availableGenres={genres}
+              submittedGenreOptions={search.submittedGenreOptions}
+              submittedFormatOptions={search.submittedFormatOptions}
               genreOptions={search.genreOptions}
               className="filter-controls discovery-filters"
               formatOptions={search.formatOptions}
               onFormatChange={search.handleFormatOptionsChange}
               onGenreChange={search.handleGenreOptionsChange}
               onFilterSubmit={handleFilterSubmit}
+              onFormatClear={search.handleFormatClear}
+              onGenreClear={search.handleGenreClear}
             />
 
             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />

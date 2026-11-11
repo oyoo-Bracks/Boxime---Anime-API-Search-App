@@ -7,6 +7,7 @@ import type { useWatchlistController } from "../../hooks/useWatchlistController"
 type WatchlistContextType = ReturnType<typeof useWatchlist> & {
   animeData: ReturnType<typeof useAnime>;
   search: ReturnType<typeof useSearch>;
+  genres: string[];
 } & ReturnType<typeof useWatchlistController>;
 
 export const WatchlistContext = createContext<

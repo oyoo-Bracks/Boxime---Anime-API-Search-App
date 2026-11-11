@@ -44,12 +44,12 @@ export function WatchlistPage({
     setOperationMode,
     displayedStatus,
     handleDisplayedStatusChange,
+    genres
   } = useWatchlistContext();
 
   const [selectedAnimeId, setSelectedAnimeId] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedEntry = useRef<HTMLButtonElement | null>(null);
-
 
   // Modal focus trap and Escape key handling.
   useEffect(() => {
@@ -129,6 +129,8 @@ export function WatchlistPage({
     (entry) => entry.anime_id === selectedAnimeId,
   );
 
+  console.log("Available genres in WatchlistPage:", animeData.genres);
+
   return (
     <main className="watchlist-page">
       <BoximeHeader
@@ -139,6 +141,9 @@ export function WatchlistPage({
 
       <WatchlistController
         searchMode={searchMode}
+        submittedFormatOptions={search.submittedFormatOptions}
+        submittedGenreOptions={search.submittedGenreOptions}
+        availableGenres={genres}
         setSearchMode={setSearchMode}
         query={search.query}
         onFormSubmit={search.handleFormSubmit}
@@ -151,6 +156,9 @@ export function WatchlistPage({
         genreOptions={search.genreOptions}
         onFormatChange={search.handleFormatOptionsChange}
         onGenreChange={search.handleGenreOptionsChange}
+        onFormatClear={search.handleFormatClear}
+        onGenreClear={search.handleGenreClear}
+        onFilterSubmit={search.handleFilterSubmit}
         viewMode={viewMode}
         setViewMode={setViewMode}
         operationMode={operationMode}
