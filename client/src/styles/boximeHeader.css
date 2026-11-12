@@ -3,7 +3,7 @@
   min-height: auto;
   padding: 20px 0;
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
+  grid-template-columns: minmax(auto, 1fr) minmax(auto, 3fr) minmax(auto, 1fr);
   grid-template-areas: "brand center action";
   align-items: center;
   gap: 24px;

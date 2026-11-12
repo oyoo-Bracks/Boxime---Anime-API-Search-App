@@ -155,6 +155,7 @@ export function FilterControls({
 
         <button
           onClick={() => setIsGenrePopupOpen((prev) => !prev)}
+      
           type="button"
           className={`genre-filter-button ${isGenreFilterActive ? "active" : ""}`}
         >
@@ -163,7 +164,7 @@ export function FilterControls({
         </button>
 
         {isGenrePopupOpen && (
-          <div className="genre-popup">
+          <div  className="genre-popup">
             {availableGenres.map((genre) => (
               <label key={genre} className="genre-filter-label">
                 <input

@@ -98,6 +98,8 @@ export function WatchlistPage({
     await removeFromWatchlist(animeId);
   }
 
+  
+
   const selectedEntry = selectedAnime
     ? entries.find((entry) => entry.anime_id === selectedAnime.id)
     : undefined;

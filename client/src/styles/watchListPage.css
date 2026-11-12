@@ -25,11 +25,7 @@
 }
 
 .watchlist-anime-grid {
-  min-height: 0;
   min-width: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
 }
 
 .watchlist-anime-grid.grid-view {
@@ -39,20 +35,54 @@
   align-content: start;
   gap: 10px;
 }
+.watchlist-anime-grid.list-view {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 20px;
+  row-gap: 10px;
+  width: 100%;
+}
+
+.watchlist-anime-grid.list-view .anime-card {
+  height: 100%;
+}
 
 .watchlist-catalog-content {
   grid-area: main-content;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 20px;
+  padding-top: 15px;
+  padding-bottom: 20px;
+  grid-template-rows: auto auto;
+  align-content: start;
   min-height: 0;
   min-width: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  justify-items: center;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 5px,
+    black 18px,
+    black calc(100% - 10px),
+    transparent 100%
+  );
 }
 
-.watchlist-anime-grid.list-view {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+.watchlist-catalog-content::-webkit-scrollbar {
+  width: 8px;
+}
+.watchlist-catalog-content::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 8px;
+}
+.watchlist-catalog-content::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
 }
 
 .watchlist-main-content.anilist-mode {
