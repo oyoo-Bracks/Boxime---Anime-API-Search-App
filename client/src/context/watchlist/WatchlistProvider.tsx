@@ -1,13 +1,12 @@
-import type { ReactNode } from "react";
 import { WatchlistContext } from "./WatchlistContext";
 import { useWatchlist } from "../../hooks/useWatchlist";
-import { useAnime } from "../../hooks/useAnime";
 import { useSearch } from "../../hooks/useSearch";
 import { useWatchlistController } from "../../hooks/useWatchlistController";
 import { useAnimeContext } from "../anime/useAnimeContext";
 import { useCatalogViewMode } from "../../hooks/useCatalogViewMode";
 import { useAnimeSearch } from "../../hooks/useAnimeSearch";
 import { useAnimeCatalog } from "../../hooks/useAnimeCatalog";
+import { type ReactNode } from "react";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -18,9 +17,9 @@ export function WatchlistProvider({
   children,
   userId,
 }: WatchlistProviderProps) {
-  const { genres } = useAnimeContext();
+  const animeData  = useAnimeContext();
+  const {genres} = animeData;
   const watchlistData = useWatchlist(userId);
-  const animeData = useAnime();
   const search = useSearch();
   const animeSearch = useAnimeSearch({
     getAnime: animeData.getAnime,
@@ -35,6 +34,7 @@ export function WatchlistProvider({
     genres: search.genreOptions,
     sortOption: search.sortOption,
   });
+
 
   return (
     <WatchlistContext.Provider

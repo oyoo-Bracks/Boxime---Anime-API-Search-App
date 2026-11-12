@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import type { User } from "../api/auth.ts";
 import { AnimeModal } from "../components/AnimeModal.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
@@ -8,8 +7,9 @@ import { BoximeHeader } from "../components/BoximeHeader.tsx";
 import "../styles/animeEntryCard.css";
 import { WatchlistSection } from "../components/WatchlistSection.tsx";
 import { WatchlistController } from "../components/WatchlistController.tsx";
-
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
+import { AnimeCard } from "../components/AnimeCard.tsx";
+import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -48,64 +48,14 @@ export function WatchlistPage({
     search,
     animeSearch,
     animeToDisplay,
+    addToWatchlist,
+    removeFromWatchlist,
   } = useWatchlistContext();
 
   const { viewMode, setViewMode } = catalogViewMode;
 
-  const [selectedAnimeId, setSelectedAnimeId] = useState<number | null>(null);
-  const modalRef = useRef<HTMLDivElement | null>(null);
-  const lastFocusedEntry = useRef<HTMLButtonElement | null>(null);
-
-  // Modal focus trap and Escape key handling.
-  useEffect(() => {
-    if (selectedAnimeId === null) {
-      lastFocusedEntry.current?.focus();
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    function handleModalKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setSelectedAnimeId(null);
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const modal = modalRef.current;
-
-      if (!modal) {
-        return;
-      }
-
-      const focusableElements = modal.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (!firstElement || !lastElement) {
-        event.preventDefault();
-      } else if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    }
-
-    window.addEventListener("keydown", handleModalKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleModalKeyDown);
-    };
-  }, [selectedAnimeId]);
+  const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
+    useAnimeModal();
 
   async function handleEditWatchlistEntry(
     animeId: number,
@@ -121,20 +71,47 @@ export function WatchlistPage({
   }
 
   function handleAnimeSelected(animeId: number) {
-    lastFocusedEntry.current = document.activeElement as HTMLButtonElement;
-    setSelectedAnimeId(animeId);
+    const anime = animeWatchlist.find((item) => item.id === animeId);
+
+    if (!anime) {
+      return;
+    }
+
+    openAnimeModal(anime, document.activeElement as HTMLElement);
   }
 
-  const animeById = new Map(animeWatchlist.map((anime) => [anime.id, anime]));
+  function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
+    openAnimeModal(anime, cardElement);
+  }
 
-  const selectedAnime: AniListAnime | null =
-    animeById.get(selectedAnimeId ?? -1) ?? null;
+  async function handleAddToWatchlist(animeId: number) {
+    const anime = animeData.anime.find((item) => item.id === animeId);
 
-  const selectedEntry = entries.find(
-    (entry) => entry.anime_id === selectedAnimeId,
-  );
+    if (!anime) {
+      throw new Error("Could not find the selected anime.");
+    }
 
+    await addToWatchlist(anime);
+  }
+
+  async function handleRemoveFromWatchlist(animeId: number) {
+    await removeFromWatchlist(animeId);
+  }
+
+  const selectedEntry = selectedAnime
+    ? entries.find((entry) => entry.anime_id === selectedAnime.id)
+    : undefined;
+
+  console.log("Selected entry in WatchlistPage:", selectedEntry);
   console.log("Available genres in WatchlistPage:", animeData.genres);
+  console.log("anime to display in WatchlistPage:", animeToDisplay);
+  console.log("Watchlist catalog debug:", {
+    anime: animeData.anime.length,
+    formats: search.formatOptions,
+    genres: search.genreOptions,
+    sortOption: search.sortOption,
+    animeToDisplay: animeToDisplay.length,
+  });
 
   return (
     <main className="watchlist-page">
@@ -175,71 +152,120 @@ export function WatchlistPage({
         animeToDisplay={animeToDisplay}
       />
 
-      <div className="watchlist-main-content">
-        {isCheckingSession ? (
-          <p>Checking your account...</p>
-        ) : !currentUser ? (
-          <p>You need to be logged in to view your watchlist.</p>
-        ) : (
-          <>
-            <WatchlistSection
-              sectionTitle="Watching"
-              sectionClassName="watching-section"
-              animeList={watchingAnime}
-              isLoading={isLoading}
-              entries={entries}
-              onAnimeSelected={handleAnimeSelected}
-              error={error}
-            />
+      {searchMode === "watchlist" ? (
+        <div className="watchlist-main-content">
+          {isCheckingSession ? (
+            <p>Checking your account...</p>
+          ) : !currentUser ? (
+            <p>You need to be logged in to view your watchlist.</p>
+          ) : (
+            <>
+              <WatchlistSection
+                sectionTitle="Watching"
+                sectionClassName="watching-section"
+                animeList={watchingAnime}
+                isLoading={isLoading}
+                entries={entries}
+                onAnimeSelected={handleAnimeSelected}
+                error={error}
+              />
 
-            <WatchlistSection
-              sectionTitle="Planning"
-              sectionClassName="planning-section"
-              animeList={planningAnime}
-              isLoading={isLoading}
-              entries={entries}
-              onAnimeSelected={handleAnimeSelected}
-              error={error}
-            />
+              <WatchlistSection
+                sectionTitle="Planning"
+                sectionClassName="planning-section"
+                animeList={planningAnime}
+                isLoading={isLoading}
+                entries={entries}
+                onAnimeSelected={handleAnimeSelected}
+                error={error}
+              />
 
-            <WatchlistSection
-              sectionTitle="Completed"
-              sectionClassName="completed-section"
-              animeList={completedAnime}
-              isLoading={isLoading}
-              entries={entries}
-              onAnimeSelected={handleAnimeSelected}
-              error={error}
-            />
+              <WatchlistSection
+                sectionTitle="Completed"
+                sectionClassName="completed-section"
+                animeList={completedAnime}
+                isLoading={isLoading}
+                entries={entries}
+                onAnimeSelected={handleAnimeSelected}
+                error={error}
+              />
 
-            <WatchlistSection
-              sectionTitle="Paused"
-              sectionClassName="paused-section"
-              animeList={pausedAnime}
-              isLoading={isLoading}
-              entries={entries}
-              onAnimeSelected={handleAnimeSelected}
-              error={error}
-            />
+              <WatchlistSection
+                sectionTitle="Paused"
+                sectionClassName="paused-section"
+                animeList={pausedAnime}
+                isLoading={isLoading}
+                entries={entries}
+                onAnimeSelected={handleAnimeSelected}
+                error={error}
+              />
 
-            <WatchlistSection
-              sectionTitle="Dropped"
-              sectionClassName="dropped-section"
-              animeList={droppedAnime}
-              isLoading={isLoading}
-              entries={entries}
-              onAnimeSelected={handleAnimeSelected}
-              error={error}
-            />
-          </>
-        )}
+              <WatchlistSection
+                sectionTitle="Dropped"
+                sectionClassName="dropped-section"
+                animeList={droppedAnime}
+                isLoading={isLoading}
+                entries={entries}
+                onAnimeSelected={handleAnimeSelected}
+                error={error}
+              />
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="watchlist-catalog-content">
+          <div
+            className={`watchlist-anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
+          >
+            {animeToDisplay.map((item) => (
+              <AnimeCard
+                viewMode={viewMode}
+                key={item.id}
+                anime={item}
+                isCheckingSession={isCheckingSession}
+                isReadOnly={false}
+                isSignedIn={currentUser !== null}
+                isInWatchlist={entries.some(
+                  (entry) => entry.anime_id === item.id,
+                )}
+                watchlistEntry={
+                  entries.find((entry) => entry.anime_id === item.id) ?? null
+                }
+                onAddToWatchlist={handleAddToWatchlist}
+                onRemoveFromWatchlist={handleRemoveFromWatchlist}
+                onSelect={handleAnimeSelect}
+              />
+            ))}
+          </div>
+          {animeData.hasNextPage && (
+            <button
+              type="button"
+              className="load-more-button"
+              onClick={() =>
+                animeData.loadMoreAnime({
+                  searchTerm: search.submittedQuery,
+                  requestSort: search.sortOption,
+                  genres: search.submittedGenreOptions,
+                  formats: search.submittedFormatOptions,
+                })
+              }
+              disabled={animeData.isLoading}
+            >
+              {animeData.isLoading ? "Loading..." : "Load more anime"}
+            </button>
+          )}
+        </div>
+      )}
 
-        {selectedAnime && selectedEntry && (
-          <AnimeModal
-            anime={selectedAnime}
-            onClose={() => setSelectedAnimeId(null)}
-            modalRef={modalRef}
-            actions={
+      {selectedAnime && (
+        <AnimeModal
+          anime={selectedAnime}
+          onClose={closeAnimeModal}
+          modalRef={modalRef}
+          onAddToWatchlist={handleAddToWatchlist}
+          isSignedIn={currentUser !== null}
+          actions={
+            selectedEntry ? (
               <>
                 {updateError && (
                   <p className="error" role="alert">
@@ -314,10 +340,10 @@ export function WatchlistPage({
                   )}
                 </fieldset>
               </>
-            }
-          />
-        )}
-      </div>
+            ) : undefined
+          }
+        />
+      )}
     </main>
   );
 }
