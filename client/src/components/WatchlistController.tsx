@@ -1,10 +1,12 @@
-import type { BoximeFormatOptions, BoximeSortOptions } from "../types/anime.ts";
+import type { AniListAnime, BoximeFormatOptions, BoximeSortOptions } from "../types/anime.ts";
 import { SearchForm } from "./SearchForm.tsx";
 import { SortControl } from "./SortControl.tsx";
 import { FilterIndicator } from "./FilterIndicator.tsx";
 import { FilterControls } from "./FilterControls.tsx";
 import "../styles/watchlistController.css";
-import {useWatchlistController} from "../hooks/useWatchlistController.ts";
+import { useWatchlistController } from "../hooks/useWatchlistController.ts";
+import { ViewToggle } from "./ViewToggle.tsx";
+import { ResultCount } from "./ResultCount.tsx";
 
 type WatchlistControllerProps = {
   formatOptions: BoximeFormatOptions[];
@@ -24,12 +26,15 @@ type WatchlistControllerProps = {
   onFilterSubmit: () => void;
   submittedFormatOptions: BoximeFormatOptions[];
   submittedGenreOptions: string[];
+  animeCardViewMode: "grid" | "list";
+  setAnimeCardViewMode: (mode: "grid" | "list") => void;
+  entryCardViewMode: "compact" | "card";
+  setEntryCardViewMode: (mode: "compact" | "card") => void;
+  animeToDisplay: AniListAnime[];
 } & Pick<
   ReturnType<typeof useWatchlistController>,
   | "searchMode"
   | "setSearchMode"
-  | "viewMode"
-  | "setViewMode"
   | "operationMode"
   | "setOperationMode"
   | "displayedStatus"
@@ -51,17 +56,20 @@ export function WatchlistController({
   availableGenres,
   onFormatChange,
   onGenreChange,
-  viewMode,
-  setViewMode,
+  animeCardViewMode,
+  setAnimeCardViewMode,
   operationMode,
   setOperationMode,
   displayedStatus,
   handleDisplayedStatusChange,
   submittedFormatOptions,
   submittedGenreOptions,
+  setEntryCardViewMode,
+  entryCardViewMode,
   onFormatClear,
   onGenreClear,
   onFilterSubmit,
+  animeToDisplay,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
@@ -110,6 +118,9 @@ export function WatchlistController({
         onFormatClear={onFormatClear}
         onGenreClear={onGenreClear}
         onFilterSubmit={onFilterSubmit}
+        filterControlMode={
+          searchMode === "watchlist" ? "watchlistFilter" : "catalogFilter"
+        }
       />
 
       <SortControl sortOption={sortOption} onSortChange={onSortChange} />
@@ -120,56 +131,114 @@ export function WatchlistController({
         onGenreChange={onGenreChange}
       />
 
-      <div className="watchlist-selections">
-        <div className="mode-view-selections">
-          <div className="view-selection">
-            <label>
-              Compact
-              <input type="radio" name="view" value="compact" checked={viewMode === "compact"} onChange={() => setViewMode("compact")} />
-            </label>
-            <label>
-              Card
-              <input  type="radio" name="view" value="card" checked={viewMode === "card"} onChange={() => setViewMode("card")} />
-            </label>
+      {searchMode === "watchlist" ? (
+        <div className="watchlist-selections">
+          <div className="mode-view-selections">
+            <div className="view-selection">
+              <label>
+                Compact
+                <input
+                  type="radio"
+                  name="view"
+                  value="compact"
+                  checked={entryCardViewMode === "compact"}
+                  onChange={() => setEntryCardViewMode("compact")}
+                />
+              </label>
+              <label>
+                Card
+                <input
+                  type="radio"
+                  name="view"
+                  value="card"
+                  checked={entryCardViewMode === "card"}
+                  onChange={() => setEntryCardViewMode("card")}
+                />
+              </label>
+            </div>
+            <div className="mode-selection">
+              <label>
+                Normal Mode
+                <input
+                  type="radio"
+                  name="mode"
+                  value="normal"
+                  checked={operationMode === "normal"}
+                  onChange={() => setOperationMode("normal")}
+                />
+              </label>
+              <label>
+                Organize Mode
+                <input
+                  type="radio"
+                  name="mode"
+                  value="organize"
+                  checked={operationMode === "organize"}
+                  onChange={() => setOperationMode("organize")}
+                />
+              </label>
+            </div>
           </div>
-          <div className="mode-selection">
+          <div className="status-selections">
             <label>
-              Normal Mode
-              <input  type="radio" name="mode" value="normal" checked={operationMode === "normal"} onChange={() => setOperationMode("normal")} />
+              All
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("all")}
+                onChange={() => handleDisplayedStatusChange("all")}
+              />
             </label>
             <label>
-              Organize Mode
-              <input type="radio" name="mode" value="organize" checked={operationMode === "organize"} onChange={() => setOperationMode("organize")} />
+              Completed
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("completed")}
+                onChange={() => handleDisplayedStatusChange("completed")}
+              />
+            </label>
+            <label>
+              Watching
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("watching")}
+                onChange={() => handleDisplayedStatusChange("watching")}
+              />
+            </label>
+            <label>
+              Planning
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("planning")}
+                onChange={() => handleDisplayedStatusChange("planning")}
+              />
+            </label>
+            <label>
+              Paused
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("paused")}
+                onChange={() => handleDisplayedStatusChange("paused")}
+              />
+            </label>
+            <label>
+              Dropped
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("dropped")}
+                onChange={() => handleDisplayedStatusChange("dropped")}
+              />
             </label>
           </div>
         </div>
-        <div className="status-selections">
-          <label>
-            All
-            <input type="checkbox" checked={displayedStatus.includes("all")} onChange={() => handleDisplayedStatusChange("all")} />
-          </label>
-          <label>
-            Completed
-            <input  type="checkbox" checked={displayedStatus.includes("completed")} onChange={() => handleDisplayedStatusChange("completed")} />
-          </label>
-          <label>
-            Watching
-            <input type="checkbox" checked={displayedStatus.includes("watching")} onChange={() => handleDisplayedStatusChange("watching")} />
-          </label>
-          <label>
-            Planning
-            <input type="checkbox" checked={displayedStatus.includes("planning")} onChange={() => handleDisplayedStatusChange("planning")} />
-          </label>
-          <label>
-            Paused
-            <input type="checkbox" checked={displayedStatus.includes("paused")} onChange={() => handleDisplayedStatusChange("paused")} />
-          </label>
-          <label>
-            Dropped
-            <input type="checkbox" checked={displayedStatus.includes("dropped")} onChange={() => handleDisplayedStatusChange("dropped")} />
-          </label>
+      ) : ( 
+        <div className="watchlist-result-count-and-view-toggle-container">
+          <ResultCount animeToDisplay={animeToDisplay} />
+          <ViewToggle
+            viewMode={animeCardViewMode}
+            setViewMode={setAnimeCardViewMode}
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -34,18 +34,23 @@ export function WatchlistPage({
     planningAnime,
     pausedAnime,
     droppedAnime,
-    animeData,
-    search,
     searchMode,
     setSearchMode,
-    viewMode,
-    setViewMode,
     operationMode,
     setOperationMode,
     displayedStatus,
     handleDisplayedStatusChange,
-    genres
+    genres,
+    catalogViewMode,
+    entryCardViewMode,
+    setEntryCardViewMode,
+    animeData,
+    search,
+    animeSearch,
+    animeToDisplay,
   } = useWatchlistContext();
+
+  const { viewMode, setViewMode } = catalogViewMode;
 
   const [selectedAnimeId, setSelectedAnimeId] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
@@ -146,7 +151,7 @@ export function WatchlistPage({
         availableGenres={genres}
         setSearchMode={setSearchMode}
         query={search.query}
-        onFormSubmit={search.handleFormSubmit}
+        onFormSubmit={animeSearch.handleSearchSubmit}
         onFormClear={search.handleFormClear}
         onQueryChange={search.handleQueryChange}
         isLoading={animeData.isLoading}
@@ -158,13 +163,16 @@ export function WatchlistPage({
         onGenreChange={search.handleGenreOptionsChange}
         onFormatClear={search.handleFormatClear}
         onGenreClear={search.handleGenreClear}
-        onFilterSubmit={search.handleFilterSubmit}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
+        onFilterSubmit={animeSearch.handleFilterSubmit}
+        animeCardViewMode={viewMode}
+        setAnimeCardViewMode={setViewMode}
         operationMode={operationMode}
         setOperationMode={setOperationMode}
         displayedStatus={displayedStatus}
         handleDisplayedStatusChange={handleDisplayedStatusChange}
+        entryCardViewMode={entryCardViewMode}
+        setEntryCardViewMode={setEntryCardViewMode}
+        animeToDisplay={animeToDisplay}
       />
 
       <div className="watchlist-main-content">

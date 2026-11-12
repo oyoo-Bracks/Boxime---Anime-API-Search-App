@@ -15,6 +15,7 @@ type FilterControlsProps = {
   onFilterSubmit?: () => void;
   onFormatClear?: () => void;
   onGenreClear?: () => void;
+  filterControlMode?: "watchlistFilter" | "catalogFilter";
 };
 
 export function FilterControls({
@@ -27,8 +28,8 @@ export function FilterControls({
   submittedFormatOptions,
   submittedGenreOptions,
   onFormatClear,
-  onGenreClear,
   onFilterSubmit,
+  filterControlMode = "catalogFilter",
 }: FilterControlsProps) {
   const [isGenrePopupOpen, setIsGenrePopupOpen] = useState(false);
 
@@ -178,6 +179,7 @@ export function FilterControls({
       </div>
 
       {/* Apply filters */}
+      {filterControlMode === "catalogFilter" ?(
       <button
         onClick={onFilterSubmit}
         type="button"
@@ -185,7 +187,7 @@ export function FilterControls({
       >
         <div className="filter-icon"> </div>
         <span>Filters</span>
-      </button>
+      </button>) : (null)}
     </div>
   );
 }

@@ -172,6 +172,18 @@
   padding: 0;
 }
 
+.watchlist-controller .watchlist-result-count-and-view-toggle-container {
+  grid-area: selections;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+
+.watchlist-controller .view-toggle {
+  height: max-content;
+}
+
 .watchlist-search-form .search-icon {
   width: 20px;
 }

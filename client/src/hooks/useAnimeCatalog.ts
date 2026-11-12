@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type {
   AniListAnime,
   BoximeFormatOptions,
@@ -27,6 +27,8 @@ export function useAnimeCatalog({
   genres,
   sortOption,
 }: UseAnimeCatalogOptions) {
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  
   const animeToDisplay = useMemo(() => {
     const filteredAnime = anime.filter((item) => {
       const matchesFormat =
@@ -64,5 +66,5 @@ export function useAnimeCatalog({
     });
   }, [anime, formats, genres, sortOption]);
 
-  return { animeToDisplay };
+  return { animeToDisplay, viewMode, setViewMode };
 }

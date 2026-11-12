@@ -3,13 +3,19 @@ import type { useWatchlist } from "../../hooks/useWatchlist";
 import type { useAnime } from "../../hooks/useAnime";
 import type { useSearch } from "../../hooks/useSearch";
 import type { useWatchlistController } from "../../hooks/useWatchlistController";
+import type { useCatalogViewMode } from "../../hooks/useCatalogViewMode";
+import type { useAnimeSearch } from "../../hooks/useAnimeSearch";
+import type { AniListAnime } from "../../types/anime";
 
 type WatchlistContextType = ReturnType<typeof useWatchlist> & {
   animeData: ReturnType<typeof useAnime>;
   search: ReturnType<typeof useSearch>;
   genres: string[];
+  catalogViewMode: ReturnType<typeof useCatalogViewMode>;
+  animeSearch: ReturnType<typeof useAnimeSearch>;
+  animeToDisplay: AniListAnime[];
 } & ReturnType<typeof useWatchlistController>;
 
-export const WatchlistContext = createContext<
-  WatchlistContextType | undefined
->(undefined);
+export const WatchlistContext = createContext<WatchlistContextType | undefined>(
+  undefined,
+);

@@ -9,11 +9,13 @@ export type WatchlistDisplayStatus =
   | "dropped";
 
 export function useWatchlistController() {
-  const [viewMode, setViewMode] = useState<"card" | "compact">("compact");
-
   const [operationMode, setOperationMode] = useState<"normal" | "organize">(
     "normal",
   );
+
+  const [entryCardViewMode, setEntryCardViewMode] = useState<
+    "compact" | "card"
+  >("compact");
 
   const [displayedStatus, setDisplayedStatus] = useState<
     WatchlistDisplayStatus[]
@@ -24,25 +26,23 @@ export function useWatchlistController() {
   );
 
   function handleDisplayedStatusChange(status: WatchlistDisplayStatus) {
-  if (status === "all") {
-    setDisplayedStatus(["all"]);
-    return;
+    if (status === "all") {
+      setDisplayedStatus(["all"]);
+      return;
+    }
+
+    const updatedStatuses = displayedStatus.filter(
+      (currentStatus) => currentStatus !== "all",
+    );
+
+    const newStatuses = updatedStatuses.includes(status)
+      ? updatedStatuses.filter((currentStatus) => currentStatus !== status)
+      : [...updatedStatuses, status];
+
+    setDisplayedStatus(newStatuses.length > 0 ? newStatuses : ["all"]);
   }
 
-  const updatedStatuses = displayedStatus.filter(
-    (currentStatus) => currentStatus !== "all",
-  );
-
-  const newStatuses = updatedStatuses.includes(status)
-    ? updatedStatuses.filter((currentStatus) => currentStatus !== status)
-    : [...updatedStatuses, status];
-
-  setDisplayedStatus(newStatuses.length > 0 ? newStatuses : ["all"]);
-}
-
   return {
-    viewMode,
-    setViewMode,
     operationMode,
     setOperationMode,
     displayedStatus,
@@ -50,5 +50,7 @@ export function useWatchlistController() {
     searchMode,
     setSearchMode,
     handleDisplayedStatusChange,
+    entryCardViewMode,
+    setEntryCardViewMode,
   };
 }

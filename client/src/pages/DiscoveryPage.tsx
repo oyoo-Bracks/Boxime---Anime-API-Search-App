@@ -18,6 +18,7 @@ import { FilterControls } from "../components/FilterControls.tsx";
 import { ViewToggle } from "../components/ViewToggle.tsx";
 import { FilterIndicator } from "../components/FilterIndicator.tsx";
 import { useAnimeModal } from "../hooks/useAnimeModal.ts";
+import { ResultCount } from "../components/ResultCount.tsx";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -47,12 +48,13 @@ export function DiscoveryPage({
     addToWatchlist,
     removeFromWatchlist,
   } = useWatchlistContext();
+
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const { genres, initializeAnimeData, fetchAnimeCatalog } = animeData;
+  const { viewMode, setViewMode } = animeData.catalogViewMode;
 
   const fetchedAnime = animeData.anime;
 
@@ -322,10 +324,7 @@ export function DiscoveryPage({
               genreOptions={search.genreOptions}
             />
 
-            <span className="result-count">
-              {animeToDisplay.length}{" "}
-              {animeToDisplay.length === 1 ? "title" : "titles"}
-            </span>
+            <ResultCount animeToDisplay={animeToDisplay} />
           </div>
 
           <div className="catalog-controls">
