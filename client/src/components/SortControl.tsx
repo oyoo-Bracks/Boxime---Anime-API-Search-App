@@ -1,11 +1,19 @@
 import type { BoximeSortOptions } from "../types/anime";
 import "../styles/sortControl.css";
 type SortControlProps = {
+  isLoading: boolean;
+  submittedQuery: string;
   sortOption: BoximeSortOptions;
   onSortChange: (option: BoximeSortOptions) => void;
 };
 
-export function SortControl({ sortOption, onSortChange }: SortControlProps) {
+export function SortControl({
+  sortOption,
+  onSortChange,
+  isLoading,
+  submittedQuery,
+}: SortControlProps) {
+
   return (
     <div className="sort-control">
       <label htmlFor="anime-sort">Sort by:</label>
@@ -13,7 +21,7 @@ export function SortControl({ sortOption, onSortChange }: SortControlProps) {
       <div className="select-container">
         <select
           id="anime-sort"
-          className="sort-select"
+          className={`sort-select ${isLoading && !submittedQuery ? "loading" : ""}`}
           value={sortOption}
           onChange={(event) =>
             onSortChange(event.target.value as BoximeSortOptions)

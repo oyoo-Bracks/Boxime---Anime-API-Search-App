@@ -6,7 +6,8 @@ import { useAnimeContext } from "../anime/useAnimeContext";
 import { useCatalogViewMode } from "../../hooks/useCatalogViewMode";
 import { useAnimeSearch } from "../../hooks/useAnimeSearch";
 import { useAnimeCatalog } from "../../hooks/useAnimeCatalog";
-import { type ReactNode } from "react";
+import { useAnime } from "../../hooks/useAnime";
+import { type ReactNode, useEffect } from "react";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -17,30 +18,79 @@ export function WatchlistProvider({
   children,
   userId,
 }: WatchlistProviderProps) {
-  const animeData  = useAnimeContext();
-  const {genres} = animeData;
+  const animeData = useAnimeContext();
+  const watchlistAnimeData = useAnime();
+  const { genres } = animeData;
   const watchlistData = useWatchlist(userId);
   const search = useSearch();
   const animeSearch = useAnimeSearch({
-    getAnime: animeData.getAnime,
+    getAnime: watchlistAnimeData.getAnime,
     search,
   });
   const controller = useWatchlistController();
   const catalogViewMode = useCatalogViewMode("grid");
 
   const { animeToDisplay } = useAnimeCatalog({
-    anime: animeData.anime,
+    anime: watchlistAnimeData.anime,
     formats: search.formatOptions,
     genres: search.genreOptions,
     sortOption: search.sortOption,
   });
 
+  const { initialAnime, fetchAnimeCatalog } = watchlistAnimeData;
+
+  const { initializeFromSharedInitialData } = watchlistAnimeData;
+
+  useEffect(() => {
+    // Wait until the shared initial catalog is available.
+    if (initialAnime.length === 0) {
+      return;
+    }
+
+    // Don't fetch a catalog while a search query is active.
+    // Search results are handled by useAnimeSearch.
+    if (search.submittedQuery) {
+      return;
+    }
+
+    void fetchAnimeCatalog({
+      requestSort: search.submittedSortOption,
+      genres: search.submittedGenreOptions,
+      formats: search.submittedFormatOptions,
+    });
+  }, [
+    initialAnime,
+  fetchAnimeCatalog,
+    search.submittedQuery,
+    search.submittedSortOption,
+    search.submittedGenreOptions,
+    search.submittedFormatOptions,
+  ]);
+
+  useEffect(() => {
+    if (animeData.initialAnime.length === 0) {
+      return;
+    }
+
+    initializeFromSharedInitialData({
+      anime: animeData.initialAnime,
+      genres: animeData.genres,
+      currentPage: animeData.initialCurrentPage,
+      hasNextPage: animeData.initialHasNextPage,
+    });
+  }, [
+    animeData.initialAnime,
+    animeData.genres,
+    animeData.initialCurrentPage,
+    animeData.initialHasNextPage,
+    initializeFromSharedInitialData,
+  ]);
 
   return (
     <WatchlistContext.Provider
       value={{
         ...watchlistData,
-        animeData,
+        animeData: watchlistAnimeData,
         search,
         genres,
         ...controller,

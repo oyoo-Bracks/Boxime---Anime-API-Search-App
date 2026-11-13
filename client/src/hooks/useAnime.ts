@@ -15,6 +15,13 @@ export type GetAnimeOptions = {
   appendUnique?: boolean;
 };
 
+type SharedInitialAnimeData = {
+  anime: AniListAnime[];
+  genres: string[];
+  currentPage: number;
+  hasNextPage: boolean;
+};
+
 type FetchAnimeCatalogOptions = {
   requestSort: BoximeSortOptions;
   genres?: string[];
@@ -49,6 +56,8 @@ export function useAnime() {
   const [genres, setGenres] = useState<string[]>([]);
 
   const [initialAnime, setInitialAnime] = useState<AniListAnime[]>([]);
+  const [initialCurrentPage, setInitialCurrentPage] = useState(1);
+  const [initialHasNextPage, setInitialHasNextPage] = useState(true);
 
   const USE_MOCK_DATA = false;
 
@@ -182,6 +191,8 @@ export function useAnime() {
       };
 
       setInitialAnime(initialAnime);
+      setInitialCurrentPage(result.page.pageInfo.currentPage);
+      setInitialHasNextPage(result.page.pageInfo.hasNextPage);
       setAnime(initialAnime);
       setCurrentPage(result.page.pageInfo.currentPage);
       setHasNextPage(result.page.pageInfo.hasNextPage);
@@ -198,6 +209,39 @@ export function useAnime() {
       }
     }
   }, [USE_MOCK_DATA]);
+
+  const initializeFromSharedInitialData = useCallback(
+    ({ anime, genres, currentPage, hasNextPage }: SharedInitialAnimeData) => {
+      // Invalidate any previous requests in this hook instance.
+      lastRequestId.current++;
+
+      setInitialAnime(anime);
+
+      setAnime(anime);
+      setGenres(genres);
+      genresCache.current = genres;
+
+      setCurrentPage(currentPage);
+      setHasNextPage(hasNextPage);
+      setDisplayedQuery("");
+      setError(null);
+      setIsLoading(false);
+      setLoadingMessage("");
+
+      // Cache the shared initial catalog.
+      initialCatalogCache.current = {
+        key: JSON.stringify({
+          requestSort: "trending",
+          genres: [],
+          formats: [],
+        }),
+        anime,
+        currentPage,
+        hasNextPage,
+      };
+    },
+    [],
+  );
 
   //for initial catalog fetching on site load
   const fetchAnimeCatalog = useCallback(
@@ -365,5 +409,8 @@ export function useAnime() {
     fetchAnimeCatalog,
     loadMoreAnime,
     initialAnime,
+    initializeFromSharedInitialData,
+    initialCurrentPage,
+    initialHasNextPage,
   };
 }

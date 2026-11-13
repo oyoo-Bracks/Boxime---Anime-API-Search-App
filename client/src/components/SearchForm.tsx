@@ -8,11 +8,13 @@ type SearchFormProps = {
   onFormClear: () => void;
   onQueryChange: (query: string) => void;
   className?: string;
+  submittedQuery: string;
 };
 
 export function SearchForm({
   query,
   isLoading,
+  submittedQuery,
   onFormSubmit,
   onFormClear,
   onQueryChange,
@@ -71,7 +73,7 @@ export function SearchForm({
         aria-label={isLoading ? "Searching" : "Search anime"}
         aria-busy={isLoading}
       >
-        {isLoading ? (
+        {isLoading && submittedQuery ? (
           <span className="loading-spinner" aria-hidden="true"></span>
         ) : (
           "Search"

@@ -1,4 +1,8 @@
-import type { AniListAnime, BoximeFormatOptions, BoximeSortOptions } from "../types/anime.ts";
+import type {
+  AniListAnime,
+  BoximeFormatOptions,
+  BoximeSortOptions,
+} from "../types/anime.ts";
 import { SearchForm } from "./SearchForm.tsx";
 import { SortControl } from "./SortControl.tsx";
 import { FilterIndicator } from "./FilterIndicator.tsx";
@@ -75,6 +79,7 @@ export function WatchlistController({
     <div className="watchlist-controller">
       <div className="search-section">
         <SearchForm
+        submittedQuery={query}
           query={query}
           className="watchlist-search-form"
           onFormSubmit={(q) => onFormSubmit(q)}
@@ -123,7 +128,12 @@ export function WatchlistController({
         }
       />
 
-      <SortControl sortOption={sortOption} onSortChange={onSortChange} />
+      <SortControl
+      submittedQuery={query}
+        isLoading={isLoading}
+        sortOption={sortOption}
+        onSortChange={onSortChange}
+      />
 
       <FilterIndicator
         className="watchlist-indicators"
@@ -230,7 +240,7 @@ export function WatchlistController({
             </label>
           </div>
         </div>
-      ) : ( 
+      ) : (
         <div className="watchlist-result-count-and-view-toggle-container">
           <ResultCount animeToDisplay={animeToDisplay} />
           <ViewToggle

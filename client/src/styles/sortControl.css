@@ -60,13 +60,40 @@ select#anime-sort::picker(select) {
   border-radius: 3px;
 }
 
-select#anime-sort::picker-icon {
+select#anime-sort.sort-select::picker-icon {
   content: "";
   width: 12px;
   height: 12px;
   background-color: var(--text);
   mask: url("../assets/options-close.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
+}
+
+
+select#anime-sort.sort-select.loading::picker(select) {
+  appearance: none;
+}
+
+select#anime-sort.sort-select.loading::picker-icon {
+  mask: none;
+  -webkit-mask: none;
+  content: "";
+  width: 5px;
+  height: 5px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: var(--text);
+  border-right-color: var(--text);
+  border-bottom-color: var(--text);
+
+  border-radius: 50%;
+  animation: sort-spinner 0.7s linear infinite;
+}
+
+@keyframes sort-spinner {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 select#anime-sort:open::picker-icon {
@@ -90,9 +117,8 @@ select#anime-sort:hover {
 }
 
 select#anime-sort:open {
-    transform: translateY(-1px);
+  transform: translateY(-1px);
 }
-
 
 select#anime-sort option:hover {
   filter: brightness(1.2);

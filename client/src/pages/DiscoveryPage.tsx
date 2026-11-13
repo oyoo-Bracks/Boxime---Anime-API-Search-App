@@ -245,6 +245,7 @@ export function DiscoveryPage({
 
           <div className="hero-search">
             <SearchForm
+            submittedQuery={search.submittedQuery}
               className="search-form"
               query={search.query}
               isLoading={animeData.isLoading}
@@ -329,6 +330,8 @@ export function DiscoveryPage({
 
           <div className="catalog-controls">
             <SortControl
+            submittedQuery={search.submittedQuery}
+              isLoading={animeData.isLoading}
               sortOption={search.sortOption}
               onSortChange={handleSortOptionChange}
             />
