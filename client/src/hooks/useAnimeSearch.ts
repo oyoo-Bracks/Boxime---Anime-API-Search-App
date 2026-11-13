@@ -10,6 +10,9 @@ type UseAnimeSearchOptions = {
 
 export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
   function handleFilterSubmit() {
+    if (search.genreOptions.length === 0 && search.formatOptions.length === 0) {
+      return;
+    }
     search.handleFilterSubmit();
 
     void getAnime({

@@ -245,7 +245,7 @@ export function DiscoveryPage({
 
           <div className="hero-search">
             <SearchForm
-            submittedQuery={search.submittedQuery}
+              submittedQuery={search.submittedQuery}
               className="search-form"
               query={search.query}
               isLoading={animeData.isLoading}
@@ -320,7 +320,7 @@ export function DiscoveryPage({
             </div>
 
             <FilterIndicator
-              onGenreChange={search.handleGenreOptionsChange}
+              onGenreClear={search.handleGenreClear}
               className="selected-filter-indicator"
               genreOptions={search.genreOptions}
             />
@@ -330,10 +330,11 @@ export function DiscoveryPage({
 
           <div className="catalog-controls">
             <SortControl
-            submittedQuery={search.submittedQuery}
+              sortOwner="catalog"
+              submittedQuery={search.submittedQuery}
               isLoading={animeData.isLoading}
               sortOption={search.sortOption}
-              onSortChange={handleSortOptionChange}
+              onCatalogSortChange={handleSortOptionChange}
             />
 
             <FilterControls

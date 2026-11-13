@@ -34,6 +34,11 @@
   font-family: var(--small-font);
 }
 
+.filter-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .filter-action-button:hover {
   border-color: var(--accent);
   color: var(--accent);
@@ -44,11 +49,20 @@
 }
 
 .filter-action-button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-action-button.active .filter-icon {
+  background-color: var(--accent);
+}
+
+.filter-action-button.submitted {
   border-color: var(--accent-strong);
   color: var(--accent-strong);
 }
 
-.filter-action-button.active .filter-icon {
+.filter-action-button.submitted .filter-icon {
   background-color: var(--accent-strong);
 }
 
@@ -103,10 +117,6 @@
   border: none;
 }
 
-.genre-filter-label:has(input[type="checkbox"]:checked) span {
-  color: var(--accent-strong);
-}
-
 button.genre-filter-button:hover span,
 .genre-filter-label:hover span {
   color: var(--accent);
@@ -117,10 +127,18 @@ button.genre-filter-button:hover .genre-tag-icon {
 }
 
 button.genre-filter-button.active span {
-  color: var(--accent-strong);
+  color: var(--accent);
 }
 
 button.genre-filter-button.active .genre-tag-icon {
+  background-color: var(--accent);
+}
+
+button.genre-filter-button.submitted span {
+  color: var(--accent-strong);
+}
+
+button.genre-filter-button.submitted .genre-tag-icon {
   background-color: var(--accent-strong);
 }
 
@@ -131,7 +149,6 @@ button.genre-filter-button.active .genre-tag-icon {
   gap: 5px;
 }
 
-.format-filter-label:has(.format-checkbox:checked),
 .status-selections label:has(input[type="checkbox"]:checked) {
   color: var(--accent-strong);
 }
@@ -143,12 +160,6 @@ input[type="checkbox"] {
   height: 14px;
   background-color: var(--muted);
   mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
-}
-
-.format-checkbox:checked,
-input[type="checkbox"]:checked {
-  background-color: var(--accent-strong);
-  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
 }
 
 input[type="radio"] {
@@ -214,10 +225,44 @@ label:hover {
 }
 
 .search-mode-container label:has(input[type="radio"]:checked),
-.format-filter-label:has(.format-checkbox:checked),
 .status-selections label:has(input[type="checkbox"]:checked),
-label:has(input[type="radio"]:checked) {
+.view-selection label:has(input[type="radio"]:checked),
+.mode-selection label:has(input[type="radio"]:checked) {
   color: var(--accent-strong);
+}
+
+label.format-filter-label.active,
+label.genre-filter-label.active span {
+  color: var(--accent);
+}
+
+label.format-filter-label.active .format-checkbox:checked,
+.genre-filter-label.active .genre-checkbox:checked {
+  background-color: var(--accent);
+  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain no;
+}
+
+label.format-filter-label.active.submitted,
+label.genre-filter-label.active.submitted span {
+  color: var(--accent-strong);
+}
+
+label.format-filter-label.submitted,
+label.genre-filter-label.submitted span {
+  color: var(--accent-strong);
+}
+
+label.format-filter-label.active.submitted .format-checkbox:checked,
+label.genre-filter-label.active.submitted .genre-checkbox:checked {
+  background-color: var(--accent-strong);
+}
+
+.status-selections label input[type="checkbox"]:checked {
+  background-color: var(--accent-strong);
+  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain
+    no-repeat;
 }
 
 button.clear-format-filters {

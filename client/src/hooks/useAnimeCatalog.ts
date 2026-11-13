@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { sortAnime } from "../utils/sortAnime";
 import type {
   AniListAnime,
   BoximeFormatOptions,
@@ -28,7 +29,7 @@ export function useAnimeCatalog({
   sortOption,
 }: UseAnimeCatalogOptions) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  
+
   const animeToDisplay = useMemo(() => {
     const filteredAnime = anime.filter((item) => {
       const matchesFormat =
@@ -42,28 +43,7 @@ export function useAnimeCatalog({
       return matchesFormat && matchesGenre;
     });
 
-    return filteredAnime.toSorted((a, b) => {
-      if (sortOption === "score") {
-        return (b.averageScore ?? 0) - (a.averageScore ?? 0);
-      }
-
-      if (sortOption === "trending") {
-        return (b.trending ?? 0) - (a.trending ?? 0);
-      }
-
-      if (sortOption === "year") {
-        return (b.seasonYear ?? 0) - (a.seasonYear ?? 0);
-      }
-
-      if (sortOption === "title") {
-        const titleA = a.title.english ?? a.title.romaji;
-        const titleB = b.title.english ?? b.title.romaji;
-
-        return titleA.localeCompare(titleB);
-      }
-
-      return 0;
-    });
+    return sortAnime(filteredAnime, sortOption);
   }, [anime, formats, genres, sortOption]);
 
   return { animeToDisplay, viewMode, setViewMode };

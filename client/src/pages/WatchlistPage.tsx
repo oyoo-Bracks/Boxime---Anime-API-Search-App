@@ -22,7 +22,6 @@ export function WatchlistPage({
   isCheckingSession,
   onLogout,
 }: WatchlistPageProps) {
-
   const {
     entries,
     animeWatchlist,
@@ -51,6 +50,8 @@ export function WatchlistPage({
     animeToDisplay,
     addToWatchlist,
     removeFromWatchlist,
+    setWatchlistSortOption,
+    watchlistSortOption,
   } = useWatchlistContext();
 
   const { viewMode, setViewMode } = catalogViewMode;
@@ -98,10 +99,6 @@ export function WatchlistPage({
   async function handleRemoveFromWatchlist(animeId: number) {
     await removeFromWatchlist(animeId);
   }
-
-  
-
-  
 
   const selectedEntry = selectedAnime
     ? entries.find((entry) => entry.anime_id === selectedAnime.id)
@@ -155,6 +152,8 @@ export function WatchlistPage({
         entryCardViewMode={entryCardViewMode}
         setEntryCardViewMode={setEntryCardViewMode}
         animeToDisplay={animeToDisplay}
+        watchlistSortOption={watchlistSortOption}
+        onWatchlistSortChange={setWatchlistSortOption}
       />
 
       {searchMode === "watchlist" ? (
@@ -165,7 +164,6 @@ export function WatchlistPage({
             <p>You need to be logged in to view your watchlist.</p>
           ) : (
             <>
-          
               <WatchlistSection
                 sectionTitle="Watching"
                 sectionClassName="watching-section"

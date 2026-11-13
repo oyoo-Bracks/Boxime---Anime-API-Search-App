@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import type { AniListAnime, BoximeSortOptions } from "../types/anime";
+import { sortAnime } from "../utils/sortAnime";
 
 import { fetchAnimeByIds } from "../api/anilist";
 import {
@@ -8,9 +10,11 @@ import {
   editAnimeWatchlistEntry as editAnimeWatchlistEntryApi,
   type WatchlistEntry,
 } from "../api/watchlist";
-import type { AniListAnime } from "../types/anime";
 
-export function useWatchlist(userId: number | null) {
+export function useWatchlist(
+  userId: number | null,
+  sortOption: BoximeSortOptions,
+) {
   const [entries, setEntries] = useState<WatchlistEntry[]>([]);
   const [animeWatchlist, setAnimeWatchlist] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -102,7 +106,6 @@ export function useWatchlist(userId: number | null) {
   useEffect(() => {
     let isActive = true;
 
-
     async function loadWatchlist() {
       if (userId === null) {
         setEntries([]);
@@ -148,35 +151,64 @@ export function useWatchlist(userId: number | null) {
     };
   }, [userId]);
 
-  // Derived anime lists
-  const watchingAnime = animeWatchlist.filter((anime) =>
-    entries.some(
-      (entry) => entry.anime_id === anime.id && entry.status === "WATCHING",
-    ),
+  const statusByAnimeId = useMemo(
+    () => new Map(entries.map((entry) => [entry.anime_id, entry.status])),
+    [entries],
   );
 
-  const completedAnime = animeWatchlist.filter((anime) =>
-    entries.some(
-      (entry) => entry.anime_id === anime.id && entry.status === "COMPLETED",
-    ),
+  const watchingAnime = useMemo(
+    () =>
+      sortAnime(
+        animeWatchlist.filter(
+          (anime) => statusByAnimeId.get(anime.id) === "WATCHING",
+        ),
+        sortOption,
+      ),
+    [animeWatchlist, statusByAnimeId, sortOption],
   );
 
-  const planningAnime = animeWatchlist.filter((anime) =>
-    entries.some(
-      (entry) => entry.anime_id === anime.id && entry.status === "PLANNING",
-    ),
+  const completedAnime = useMemo(
+    () =>
+      sortAnime(
+        animeWatchlist.filter(
+          (anime) => statusByAnimeId.get(anime.id) === "COMPLETED",
+        ),
+        sortOption,
+      ),
+    [animeWatchlist, statusByAnimeId, sortOption],
   );
 
-  const pausedAnime = animeWatchlist.filter((anime) =>
-    entries.some(
-      (entry) => entry.anime_id === anime.id && entry.status === "PAUSED",
-    ),
+  const planningAnime = useMemo(
+    () =>
+      sortAnime(
+        animeWatchlist.filter(
+          (anime) => statusByAnimeId.get(anime.id) === "PLANNING",
+        ),
+        sortOption,
+      ),
+    [animeWatchlist, statusByAnimeId, sortOption],
   );
 
-  const droppedAnime = animeWatchlist.filter((anime) =>
-    entries.some(
-      (entry) => entry.anime_id === anime.id && entry.status === "DROPPED",
-    ),
+  const pausedAnime = useMemo(
+    () =>
+      sortAnime(
+        animeWatchlist.filter((anime) =>
+         statusByAnimeId.get(anime.id) === "PAUSED",
+        ),
+        sortOption,
+      ),
+    [animeWatchlist, statusByAnimeId, sortOption],
+  );
+
+  const droppedAnime = useMemo(
+    () =>
+      sortAnime(
+        animeWatchlist.filter((anime) =>
+          statusByAnimeId.get(anime.id) === "DROPPED",
+        ),
+        sortOption,
+      ),
+    [animeWatchlist, statusByAnimeId, sortOption],
   );
 
   return {

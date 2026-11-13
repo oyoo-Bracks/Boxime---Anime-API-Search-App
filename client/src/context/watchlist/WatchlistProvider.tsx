@@ -7,7 +7,8 @@ import { useCatalogViewMode } from "../../hooks/useCatalogViewMode";
 import { useAnimeSearch } from "../../hooks/useAnimeSearch";
 import { useAnimeCatalog } from "../../hooks/useAnimeCatalog";
 import { useAnime } from "../../hooks/useAnime";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import type { BoximeSortOptions } from "../../types/anime";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -21,7 +22,9 @@ export function WatchlistProvider({
   const animeData = useAnimeContext();
   const watchlistAnimeData = useAnime();
   const { genres } = animeData;
-  const watchlistData = useWatchlist(userId);
+  const [watchlistSortOption, setWatchlistSortOption] =
+    useState<BoximeSortOptions>("trending");
+  const watchlistData = useWatchlist(userId, watchlistSortOption);
   const search = useSearch();
   const animeSearch = useAnimeSearch({
     getAnime: watchlistAnimeData.getAnime,
@@ -60,7 +63,7 @@ export function WatchlistProvider({
     });
   }, [
     initialAnime,
-  fetchAnimeCatalog,
+    fetchAnimeCatalog,
     search.submittedQuery,
     search.submittedSortOption,
     search.submittedGenreOptions,
@@ -97,6 +100,8 @@ export function WatchlistProvider({
         catalogViewMode,
         animeSearch,
         animeToDisplay,
+        watchlistSortOption,
+        setWatchlistSortOption,
       }}
     >
       {children}

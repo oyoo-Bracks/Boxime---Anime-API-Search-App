@@ -4,16 +4,19 @@ type SortControlProps = {
   isLoading: boolean;
   submittedQuery: string;
   sortOption: BoximeSortOptions;
-  onSortChange: (option: BoximeSortOptions) => void;
+  onCatalogSortChange: (option: BoximeSortOptions) => void;
+  onWatchlistSortChange?: (option: BoximeSortOptions) => void;
+  sortOwner: "watchlist" | "catalog";
 };
 
 export function SortControl({
   sortOption,
-  onSortChange,
+  onCatalogSortChange,
+  onWatchlistSortChange,
   isLoading,
   submittedQuery,
+  sortOwner,
 }: SortControlProps) {
-
   return (
     <div className="sort-control">
       <label htmlFor="anime-sort">Sort by:</label>
@@ -23,9 +26,21 @@ export function SortControl({
           id="anime-sort"
           className={`sort-select ${isLoading && !submittedQuery ? "loading" : ""}`}
           value={sortOption}
-          onChange={(event) =>
-            onSortChange(event.target.value as BoximeSortOptions)
-          }
+          onChange={(event) => {
+            const option = event.target.value as BoximeSortOptions;
+
+            if (sortOwner === "watchlist") {
+              if (!onWatchlistSortChange) {
+                throw new Error(
+                  "onWatchlistSortChange is required for watchlist sorting.",
+                );
+              }
+
+              onWatchlistSortChange(option);
+            } else {
+              onCatalogSortChange(option);
+            }
+          }}
         >
           <option value="score">Highest score</option>
           <option value="trending">Trending</option>

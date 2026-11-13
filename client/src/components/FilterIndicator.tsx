@@ -5,13 +5,13 @@ import { X } from "lucide-react";
 type FilterIndicatorProps = {
   className?: string;
   genreOptions: string[];
-  onGenreChange: (genres: string[]) => void;
+  onGenreClear?: () => void;
 };
 
 export function FilterIndicator({
   className,
   genreOptions,
-  onGenreChange,
+  onGenreClear,
 }: FilterIndicatorProps) {
   const visibleGenres = genreOptions.slice(0, 3);
   const remainingGenresCount = genreOptions.length - visibleGenres.length;
@@ -26,9 +26,7 @@ export function FilterIndicator({
         <button
           className="clear-genre-button"
           type="button"
-          onClick={() => {
-            onGenreChange([]);
-          }}
+          onClick={onGenreClear}
           aria-label="Remove active genre filter"
         >
           <X size={16} strokeWidth={5} />

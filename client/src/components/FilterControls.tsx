@@ -2,6 +2,7 @@ import type { BoximeFormatOptions } from "../types/anime.ts";
 import "../styles/filterControl.css";
 import { X } from "lucide-react";
 import { useState } from "react";
+import { useEffect } from "react";
 
 type FilterControlsProps = {
   className?: string;
@@ -20,6 +21,7 @@ type FilterControlsProps = {
 
 export function FilterControls({
   className,
+  onGenreClear,
   formatOptions,
   genreOptions,
   availableGenres,
@@ -46,7 +48,6 @@ export function FilterControls({
     console.log("Selected formats:", newFormats);
   }
 
-
   function handleGenreToggle(genre: string) {
     const newGenres = genreOptions.includes(genre)
       ? genreOptions.filter((selectedGenre) => selectedGenre !== genre)
@@ -55,18 +56,44 @@ export function FilterControls({
     onGenreChange(newGenres);
   }
 
-
-
   // shows the reset button when any filter is active (format or genre)
   const isFormatFilterActive = formatOptions.length > 0;
   const isGenreFilterActive = genreOptions.length > 0;
+  const isGenreFilterSubmitted = submittedGenreOptions.length > 0;
+  const isFormatFilterSubmitted = submittedFormatOptions.length > 0;
 
-  const isFilterActive = submittedFormatOptions.length > 0 || submittedGenreOptions.length > 0;
+  const isFilterSubmitted = isFormatFilterSubmitted || isGenreFilterSubmitted;
+  const isFilterActive =
+    isFormatFilterActive || isGenreFilterActive;
+
   console.log("Submitted formats:", submittedFormatOptions);
   console.log("Submitted genres:", submittedGenreOptions);
 
   console.log("Available genres:", availableGenres);
   console.log("Selected genres:", genreOptions);
+
+  useEffect(() => {
+    if (formatOptions.length === 0 && genreOptions.length === 0) {
+      if (
+        submittedFormatOptions.length > 0 ||
+        submittedGenreOptions.length > 0
+      ) {
+        if (submittedFormatOptions.length > 0) {
+          onFormatClear?.();
+        }
+        if (submittedGenreOptions.length > 0) {
+          onGenreClear?.();
+        }
+      }
+    }
+  }, [
+    formatOptions,
+    genreOptions,
+    submittedFormatOptions,
+    submittedGenreOptions,
+    onFormatClear,
+    onGenreClear,
+  ]);
 
   return (
     <div className={className}>
@@ -80,7 +107,10 @@ export function FilterControls({
       </button>
       <div className="extra-filters">
         <div role="group" aria-label="Anime formats" className="format-filters">
-          <label className="format-filter-label" htmlFor="series-filter">
+          <label
+            className={`format-filter-label ${formatOptions.includes("series") ? "active" : ""} ${submittedFormatOptions.includes("series") ? "submitted" : ""}`}
+            htmlFor="series-filter"
+          >
             Series
             <input
               type="checkbox"
@@ -92,7 +122,10 @@ export function FilterControls({
             />
           </label>
 
-          <label className="format-filter-label" htmlFor="movie-filter">
+          <label
+            className={`format-filter-label ${formatOptions.includes("movie") ? "active" : ""} ${submittedFormatOptions.includes("movie") ? "submitted" : ""}`}
+            htmlFor="movie-filter"
+          >
             Movie
             <input
               type="checkbox"
@@ -104,7 +137,10 @@ export function FilterControls({
             />
           </label>
 
-          <label className="format-filter-label" htmlFor="tv-short-filter">
+          <label
+            className={`format-filter-label ${formatOptions.includes("tv_short") ? "active" : ""} ${submittedFormatOptions.includes("tv_short") ? "submitted" : ""}`}
+            htmlFor="tv-short-filter"
+          >
             Shorts
             <input
               type="checkbox"
@@ -116,7 +152,10 @@ export function FilterControls({
             />
           </label>
 
-          <label className="format-filter-label" htmlFor="ova-filter">
+          <label
+            className={`format-filter-label ${formatOptions.includes("ova") ? "active" : ""} ${submittedFormatOptions.includes("ova") ? "submitted" : ""}`}
+            htmlFor="ova-filter"
+          >
             OVA
             <input
               type="checkbox"
@@ -128,7 +167,10 @@ export function FilterControls({
             />
           </label>
 
-          <label className="format-filter-label" htmlFor="ona-filter">
+          <label
+            className={`format-filter-label ${formatOptions.includes("ona") ? "active" : ""} ${submittedFormatOptions.includes("ona") ? "submitted" : ""}`}
+            htmlFor="ona-filter"
+          >
             ONA
             <input
               type="checkbox"
@@ -140,7 +182,10 @@ export function FilterControls({
             />
           </label>
 
-          <label className="format-filter-label" htmlFor="special-filter">
+          <label
+            className={`format-filter-label ${formatOptions.includes("special") ? "active" : ""} ${submittedFormatOptions.includes("special") ? "submitted" : ""}`}
+            htmlFor="special-filter"
+          >
             Special
             <input
               type="checkbox"
@@ -155,19 +200,22 @@ export function FilterControls({
 
         <button
           onClick={() => setIsGenrePopupOpen((prev) => !prev)}
-      
           type="button"
-          className={`genre-filter-button ${isGenreFilterActive ? "active" : ""}`}
+          className={`genre-filter-button ${isGenreFilterActive ? "active" : ""} ${isGenreFilterSubmitted ? "submitted" : ""}`}
         >
           <span>Genres</span>
           <div className="genre-tag-icon "></div>
         </button>
 
         {isGenrePopupOpen && (
-          <div  className="genre-popup">
+          <div className="genre-popup">
             {availableGenres.map((genre) => (
-              <label key={genre} className="genre-filter-label">
+              <label
+                key={genre}
+                className={`genre-filter-label ${genreOptions.includes(genre) ? "active" : ""} ${submittedGenreOptions.includes(genre) ? "submitted" : ""}`}
+              >
                 <input
+                  className="genre-checkbox"
                   type="checkbox"
                   checked={genreOptions.includes(genre)}
                   onChange={() => handleGenreToggle(genre)}
@@ -180,15 +228,17 @@ export function FilterControls({
       </div>
 
       {/* Apply filters */}
-      {filterControlMode === "catalogFilter" ?(
-      <button
-        onClick={onFilterSubmit}
-        type="button"
-        className={`filter-action-button ${isFilterActive ? "active" : ""}`}
-      >
-        <div className="filter-icon"> </div>
-        <span>Filters</span>
-      </button>) : (null)}
+      {filterControlMode === "catalogFilter" ? (
+        <button
+          onClick={onFilterSubmit}
+          type="button"
+          className={`filter-action-button ${isFilterActive ? "active" : ""} ${isFilterSubmitted ? "submitted" : ""}`}
+          disabled={!isFilterActive}
+        >
+          <div className="filter-icon"> </div>
+          <span>Filters</span>
+        </button>
+      ) : null}
     </div>
   );
 }

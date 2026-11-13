@@ -21,8 +21,6 @@ type WatchlistControllerProps = {
   onFormClear: () => void;
   onQueryChange: (query: string) => void;
   isLoading: boolean;
-  sortOption: BoximeSortOptions;
-  onSortChange: (sort: BoximeSortOptions) => void;
   onFormatChange: (selectedFormats: BoximeFormatOptions[]) => void;
   onGenreChange: (selectedGenres: string[]) => void;
   onFormatClear: () => void;
@@ -35,6 +33,10 @@ type WatchlistControllerProps = {
   entryCardViewMode: "compact" | "card";
   setEntryCardViewMode: (mode: "compact" | "card") => void;
   animeToDisplay: AniListAnime[];
+  sortOption: BoximeSortOptions;
+  watchlistSortOption: BoximeSortOptions;
+  onSortChange: (sort: BoximeSortOptions) => void;
+  onWatchlistSortChange: (sort: BoximeSortOptions) => void;
 } & Pick<
   ReturnType<typeof useWatchlistController>,
   | "searchMode"
@@ -74,12 +76,14 @@ export function WatchlistController({
   onGenreClear,
   onFilterSubmit,
   animeToDisplay,
+  watchlistSortOption,
+  onWatchlistSortChange,
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
       <div className="search-section">
         <SearchForm
-        submittedQuery={query}
+          submittedQuery={query}
           query={query}
           className="watchlist-search-form"
           onFormSubmit={(q) => onFormSubmit(q)}
@@ -129,16 +133,20 @@ export function WatchlistController({
       />
 
       <SortControl
-      submittedQuery={query}
+        sortOwner={searchMode === "watchlist" ? "watchlist" : "catalog"}
+        submittedQuery={query}
         isLoading={isLoading}
-        sortOption={sortOption}
-        onSortChange={onSortChange}
+        sortOption={
+          searchMode === "watchlist" ? watchlistSortOption : sortOption
+        }
+        onCatalogSortChange={onSortChange}
+        onWatchlistSortChange={onWatchlistSortChange}
       />
 
       <FilterIndicator
+        onGenreClear={onGenreClear}
         className="watchlist-indicators"
         genreOptions={genreOptions}
-        onGenreChange={onGenreChange}
       />
 
       {searchMode === "watchlist" ? (
