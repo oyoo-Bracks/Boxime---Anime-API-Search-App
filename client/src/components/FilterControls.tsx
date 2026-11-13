@@ -1,7 +1,7 @@
 import type { BoximeFormatOptions } from "../types/anime.ts";
 import "../styles/filterControl.css";
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useEffect } from "react";
 
 type FilterControlsProps = {
@@ -63,8 +63,7 @@ export function FilterControls({
   const isFormatFilterSubmitted = submittedFormatOptions.length > 0;
 
   const isFilterSubmitted = isFormatFilterSubmitted || isGenreFilterSubmitted;
-  const isFilterActive =
-    isFormatFilterActive || isGenreFilterActive;
+  const isFilterActive = isFormatFilterActive || isGenreFilterActive;
 
   console.log("Submitted formats:", submittedFormatOptions);
   console.log("Submitted genres:", submittedGenreOptions);
@@ -94,6 +93,20 @@ export function FilterControls({
     onFormatClear,
     onGenreClear,
   ]);
+
+  const previousMode = useRef(filterControlMode);
+
+  useEffect(() => {
+    if (
+      filterControlMode === "watchlistFilter" &&
+      previousMode.current !== "watchlistFilter"
+    ) {
+      onFormatClear?.();
+      onGenreClear?.();
+    }
+
+    previousMode.current = filterControlMode;
+  }, [filterControlMode, onFormatClear, onGenreClear]);
 
   return (
     <div className={className}>
