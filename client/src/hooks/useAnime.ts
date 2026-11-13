@@ -48,6 +48,8 @@ export function useAnime() {
   const genresCache = useRef<string[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
 
+  const [initialAnime, setInitialAnime] = useState<AniListAnime[]>([]);
+
   const USE_MOCK_DATA = false;
 
   // for specific search term
@@ -140,6 +142,7 @@ export function useAnime() {
     const requestId = ++lastRequestId.current;
     console.log("initializing anime data for the first time");
     if (USE_MOCK_DATA) {
+      setInitialAnime(mockAnime);
       setAnime(mockAnime);
       setGenres([]);
       setIsLoading(false);
@@ -178,6 +181,7 @@ export function useAnime() {
         hasNextPage: result.page.pageInfo.hasNextPage,
       };
 
+      setInitialAnime(initialAnime);
       setAnime(initialAnime);
       setCurrentPage(result.page.pageInfo.currentPage);
       setHasNextPage(result.page.pageInfo.hasNextPage);
@@ -360,5 +364,6 @@ export function useAnime() {
     initializeAnimeData,
     fetchAnimeCatalog,
     loadMoreAnime,
+    initialAnime,
   };
 }

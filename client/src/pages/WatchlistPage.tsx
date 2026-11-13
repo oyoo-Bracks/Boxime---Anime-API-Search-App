@@ -22,6 +22,7 @@ export function WatchlistPage({
   isCheckingSession,
   onLogout,
 }: WatchlistPageProps) {
+
   const {
     entries,
     animeWatchlist,
@@ -100,6 +101,8 @@ export function WatchlistPage({
 
   
 
+  
+
   const selectedEntry = selectedAnime
     ? entries.find((entry) => entry.anime_id === selectedAnime.id)
     : undefined;
@@ -162,6 +165,7 @@ export function WatchlistPage({
             <p>You need to be logged in to view your watchlist.</p>
           ) : (
             <>
+          
               <WatchlistSection
                 sectionTitle="Watching"
                 sectionClassName="watching-section"
