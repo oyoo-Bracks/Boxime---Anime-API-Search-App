@@ -10,16 +10,25 @@ type UseAnimeSearchOptions = {
 
 export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
   function handleFilterSubmit() {
-    if (search.genreOptions.length === 0 && search.formatOptions.length === 0) {
-      return;
-    }
+    const hasChanges =
+      search.genreOptions.length !== search.submittedGenreOptions.length ||
+      search.formatOptions.length !== search.submittedFormatOptions.length ||
+      !search.genreOptions.every((genre) =>
+        search.submittedGenreOptions.includes(genre),
+      ) ||
+      !search.formatOptions.every((format) =>
+        search.submittedFormatOptions.includes(format),
+      );
+
+    if (!hasChanges) return;
+
     search.handleFilterSubmit();
 
     void getAnime({
       searchTerm: search.submittedQuery,
       requestSort: search.submittedSortOption,
-      genres: search.submittedGenreOptions,
-      formats: search.submittedFormatOptions,
+      genres: search.genreOptions,
+      formats: search.formatOptions,
     });
   }
 

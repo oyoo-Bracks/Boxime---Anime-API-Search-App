@@ -62,8 +62,14 @@ export function FilterControls({
   const isGenreFilterSubmitted = submittedGenreOptions.length > 0;
   const isFormatFilterSubmitted = submittedFormatOptions.length > 0;
 
+  const hasUnsubmittedChanges =
+    formatOptions.length !== submittedFormatOptions.length ||
+    genreOptions.length !== submittedGenreOptions.length ||
+    !formatOptions.every((format) => submittedFormatOptions.includes(format)) ||
+    !genreOptions.every((genre) => submittedGenreOptions.includes(genre));
+
   const isFilterSubmitted = isFormatFilterSubmitted || isGenreFilterSubmitted;
-  const isFilterActive = isFormatFilterActive || isGenreFilterActive;
+
 
   console.log("Submitted formats:", submittedFormatOptions);
   console.log("Submitted genres:", submittedGenreOptions);
@@ -245,8 +251,10 @@ export function FilterControls({
         <button
           onClick={onFilterSubmit}
           type="button"
-          className={`filter-action-button ${isFilterActive ? "active" : ""} ${isFilterSubmitted ? "submitted" : ""}`}
-          disabled={!isFilterActive}
+          className={`filter-action-button ${
+            hasUnsubmittedChanges ? "active" : ""
+          } ${isFilterSubmitted && !hasUnsubmittedChanges ? "submitted" : ""}`}
+          disabled={!hasUnsubmittedChanges}
         >
           <div className="filter-icon"> </div>
           <span>Filters</span>

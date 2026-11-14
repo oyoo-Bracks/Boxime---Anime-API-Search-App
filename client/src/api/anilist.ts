@@ -177,7 +177,7 @@ export async function fetchInitialData(): Promise<AniListInitialData> {
     body: JSON.stringify({
       query: REQUEST_QUERY,
       variables: {
-        formats: ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"]
+        formats: ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"],
       },
     }),
   });
@@ -214,8 +214,9 @@ export async function fetchAnimePage({
   formats,
 }: FetchAnimePageOptions): Promise<AniListPage> {
   let operationName: string;
+  const normalizedSearchTerm = searchTerm?.trim() || null;
 
-  if (searchTerm === null || searchTerm === undefined || searchTerm === "") {
+  if (normalizedSearchTerm === null) {
     operationName = "CatalogFetch";
   } else {
     operationName = "TitleSearchFetch";
@@ -380,11 +381,11 @@ export async function fetchAnimePage({
   const VARIABLES = {
     page: currentPage,
     sort: apiSortOptions[sort],
-    searchTerm,
+    searchTerm: normalizedSearchTerm,
     genres: genres?.length ? genres : null,
     formats: formats?.length
       ? formats.map((format) => apiFormatOptions[format])
-      : ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"], 
+      : ["MOVIE", "TV", "OVA", "ONA", "SPECIAL"],
   };
 
   const response = await fetch(ANILIST_API_URL, {

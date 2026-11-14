@@ -27,6 +27,7 @@
 select#anime-sort {
   appearance: base-select;
   position: relative;
+  white-space: nowrap;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -68,7 +69,6 @@ select#anime-sort.sort-select::picker-icon {
   mask: url("../assets/options-close.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
 }
-
 
 select#anime-sort.sort-select.loading::picker(select) {
   appearance: none;
