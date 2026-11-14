@@ -64,6 +64,7 @@ export function DiscoveryPage({
     formats: search.formatOptions,
     genres: search.genreOptions,
     sortOption: search.sortOption,
+    displayedQuery: search.submittedQuery,
   });
 
   // loads the watchlist entries

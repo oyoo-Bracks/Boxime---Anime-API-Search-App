@@ -9,6 +9,7 @@ type UseAnimeSearchOptions = {
 };
 
 export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
+  
   function handleFilterSubmit() {
     const hasChanges =
       search.genreOptions.length !== search.submittedGenreOptions.length ||

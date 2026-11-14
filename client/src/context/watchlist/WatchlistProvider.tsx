@@ -38,6 +38,7 @@ export function WatchlistProvider({
     formats: search.formatOptions,
     genres: search.genreOptions,
     sortOption: search.sortOption,
+    displayedQuery: search.submittedQuery,
   });
 
   const { initialAnime, fetchAnimeCatalog } = watchlistAnimeData;

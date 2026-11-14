@@ -11,6 +11,7 @@ type UseAnimeCatalogOptions = {
   formats: BoximeFormatOptions[];
   genres: string[];
   sortOption: BoximeSortOptions;
+  displayedQuery: string;
 };
 
 const formatMap: Record<BoximeFormatOptions, string> = {
@@ -27,6 +28,7 @@ export function useAnimeCatalog({
   formats,
   genres,
   sortOption,
+  displayedQuery,
 }: UseAnimeCatalogOptions) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -43,8 +45,10 @@ export function useAnimeCatalog({
       return matchesFormat && matchesGenre;
     });
 
-    return sortAnime(filteredAnime, sortOption);
-  }, [anime, formats, genres, sortOption]);
+    return displayedQuery
+      ? sortAnime(filteredAnime, sortOption)
+      : filteredAnime;
+  }, [anime, formats, genres, sortOption, displayedQuery]);
 
   return { animeToDisplay, viewMode, setViewMode };
 }
