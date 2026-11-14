@@ -160,6 +160,7 @@ input[type="checkbox"] {
   height: 14px;
   background-color: var(--muted);
   mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
 }
 
 input[type="radio"] {

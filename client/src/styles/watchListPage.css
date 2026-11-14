@@ -34,6 +34,7 @@
   grid-auto-rows: max-content;
   align-content: start;
   gap: 10px;
+  width: 100%;
 }
 .watchlist-anime-grid.list-view {
   display: grid;

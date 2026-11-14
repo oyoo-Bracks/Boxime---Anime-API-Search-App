@@ -10,6 +10,7 @@ import { WatchlistController } from "../components/WatchlistController.tsx";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 import { AnimeCard } from "../components/AnimeCard.tsx";
 import { useAnimeModal } from "../hooks/useAnimeModal.ts";
+import { EmptyState } from "../components/EmptyState.tsx";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -58,6 +59,8 @@ export function WatchlistPage({
 
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
+
+  const fetchedAnime = animeData.anime;
 
   async function handleEditWatchlistEntry(
     animeId: number,
@@ -218,45 +221,66 @@ export function WatchlistPage({
         </div>
       ) : (
         <div className="watchlist-catalog-content">
-          <div
-            className={`watchlist-anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
-          >
-            {animeToDisplay.map((item) => (
-              <AnimeCard
-                viewMode={viewMode}
-                key={item.id}
-                anime={item}
-                isCheckingSession={isCheckingSession}
-                isReadOnly={false}
-                isSignedIn={currentUser !== null}
-                isInWatchlist={entries.some(
-                  (entry) => entry.anime_id === item.id,
+          {fetchedAnime.length > 0 ? (
+            <>
+              <div
+                className={`watchlist-anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
+              >
+                {animeToDisplay.length > 0 ? (
+                  animeToDisplay.map((item) => (
+                    <AnimeCard
+                      viewMode={viewMode}
+                      key={item.id}
+                      anime={item}
+                      isCheckingSession={isCheckingSession}
+                      isReadOnly={false}
+                      isSignedIn={currentUser !== null}
+                      isInWatchlist={entries.some(
+                        (entry) => entry.anime_id === item.id,
+                      )}
+                      watchlistEntry={
+                        entries.find((entry) => entry.anime_id === item.id) ??
+                        null
+                      }
+                      onAddToWatchlist={handleAddToWatchlist}
+                      onRemoveFromWatchlist={handleRemoveFromWatchlist}
+                      onSelect={handleAnimeSelect}
+                    />
+                  ))
+                ) : (
+                  <EmptyState
+                    filterType="local"
+                    animeData={animeData}
+                    search={search}
+                    handleFilterSubmit={animeSearch.handleFilterSubmit}
+                  />
                 )}
-                watchlistEntry={
-                  entries.find((entry) => entry.anime_id === item.id) ?? null
-                }
-                onAddToWatchlist={handleAddToWatchlist}
-                onRemoveFromWatchlist={handleRemoveFromWatchlist}
-                onSelect={handleAnimeSelect}
-              />
-            ))}
-          </div>
-          {animeData.hasNextPage && (
-            <button
-              type="button"
-              className="load-more-button"
-              onClick={() =>
-                animeData.loadMoreAnime({
-                  searchTerm: search.submittedQuery,
-                  requestSort: search.sortOption,
-                  genres: search.submittedGenreOptions,
-                  formats: search.submittedFormatOptions,
-                })
-              }
-              disabled={animeData.isLoading}
-            >
-              {animeData.isLoading ? "Loading..." : "Load more anime"}
-            </button>
+              </div>
+              {animeData.hasNextPage && animeToDisplay.length > 0 && (
+                <button
+                  type="button"
+                  className="load-more-button"
+                  onClick={() => {
+                    animeSearch.handleFilterSubmit();
+                    animeData.loadMoreAnime({
+                      searchTerm: search.submittedQuery,
+                      requestSort: search.sortOption,
+                      genres: search.submittedGenreOptions,
+                      formats: search.submittedFormatOptions,
+                    });
+                  }}
+                  disabled={animeData.isLoading}
+                >
+                  {animeData.isLoading ? "Loading..." : "Load more anime"}
+                </button>
+              )}
+            </>
+          ) : (
+            <EmptyState
+              animeData={animeData}
+              search={search}
+              filterType="submitted"
+            />
           )}
         </div>
       )}
@@ -268,84 +292,9 @@ export function WatchlistPage({
           modalRef={modalRef}
           onAddToWatchlist={handleAddToWatchlist}
           isSignedIn={currentUser !== null}
-          actions={
-            selectedEntry ? (
-              <>
-                {updateError && (
-                  <p className="error" role="alert">
-                    {updateError}
-                  </p>
-                )}
-
-                <label className="watchlist-modal-status">
-                  Status
-                  <select
-                    value={selectedEntry.status}
-                    onChange={(event) =>
-                      void handleEditWatchlistEntry(
-                        selectedEntry.anime_id,
-                        event.target.value as WatchlistEntry["status"],
-                        selectedEntry.progress,
-                      )
-                    }
-                  >
-                    <option value="PLANNING">Planning</option>
-                    <option value="WATCHING">Watching</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="PAUSED">On Hold</option>
-                    <option value="DROPPED">Dropped</option>
-                  </select>
-                </label>
-
-                <fieldset className="watchlist-modal-progress">
-                  <legend>
-                    Episodes watched ({selectedEntry.progress}
-                    {selectedAnime.episodes !== null
-                      ? ` / ${selectedAnime.episodes}`
-                      : ""}
-                    )
-                  </legend>
-
-                  {selectedAnime.episodes === null ? (
-                    <p>Episode count unavailable.</p>
-                  ) : (
-                    <div className="watchlist-episode-list">
-                      {Array.from(
-                        { length: selectedAnime.episodes },
-                        (_, index) => index + 1,
-                      ).map((episode) => {
-                        const isWatched = episode <= selectedEntry.progress;
-                        const isNextEpisode =
-                          episode === selectedEntry.progress + 1;
-
-                        return (
-                          <label key={episode}>
-                            <input
-                              type="checkbox"
-                              checked={isWatched}
-                              disabled={!isWatched && !isNextEpisode}
-                              onChange={(event) => {
-                                const newProgress = event.target.checked
-                                  ? episode
-                                  : episode - 1;
-
-                                void handleEditWatchlistEntry(
-                                  selectedEntry.anime_id,
-                                  selectedEntry.status,
-                                  newProgress,
-                                );
-                              }}
-                            />
-                            Episode {episode}
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
-                </fieldset>
-              </>
-            ) : undefined
-          }
+          watchlistEntry={selectedEntry}
+          onEditWatchlistEntry={handleEditWatchlistEntry}
+          updateError={updateError}
         />
       )}
     </main>

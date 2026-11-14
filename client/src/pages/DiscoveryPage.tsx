@@ -19,7 +19,8 @@ import { ViewToggle } from "../components/ViewToggle.tsx";
 import { FilterIndicator } from "../components/FilterIndicator.tsx";
 import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { ResultCount } from "../components/ResultCount.tsx";
-import { EmptyState } from "../components/EmptyStates.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
+import type { WatchlistEntry } from "../api/watchlist.ts";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -46,8 +47,10 @@ export function DiscoveryPage({
     animeWatchlist,
     isLoading: watchlistPreviewLoading,
     error: watchlistPreviewError,
+    updateError,
     addToWatchlist,
     removeFromWatchlist,
+    editWatchlistEntry: editWatchlistEntryFromContext,
   } = useWatchlistContext();
 
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
@@ -141,6 +144,22 @@ export function DiscoveryPage({
   async function handleRemoveFromWatchlist(animeId: number) {
     await removeFromWatchlist(animeId);
   }
+
+  async function handleEditWatchlistEntry(
+    animeId: number,
+    status: WatchlistEntry["status"],
+    progress: number,
+  ) {
+    try {
+      await editWatchlistEntryFromContext(animeId, status, progress);
+    } catch (error) {
+      console.error("Error editing watchlist entry:", error);
+    }
+  }
+
+  const selectedWatchlistEntry = watchlistEntries.find(
+    (entry) => entry.anime_id === selectedAnime?.id,
+  );
 
   const heroLeftAnime = animeToDisplay[4];
   const heroRightEntry = sideWatchlist[0];
@@ -384,22 +403,29 @@ export function DiscoveryPage({
                     />
                   ))
                 ) : (
-                  <p className="empty-local-filter-state"></p>
+                  <EmptyState
+                    filterType="local"
+                    animeData={animeData}
+                    search={search}
+                    handleFilterSubmit={handleFilterSubmit}
+                  />
                 )}
               </div>
 
-              {animeData.hasNextPage && (
+              {animeData.hasNextPage && animeToDisplay.length > 0 && (
                 <button
                   type="button"
                   className="load-more-button"
-                  onClick={() =>
+                  onClick={() => {
+                    handleFilterSubmit();
+
                     animeData.loadMoreAnime({
                       searchTerm: search.submittedQuery,
                       requestSort: search.sortOption,
                       genres: search.submittedGenreOptions,
                       formats: search.submittedFormatOptions,
-                    })
-                  }
+                    });
+                  }}
                   disabled={animeData.isLoading}
                 >
                   {animeData.isLoading ? "Loading..." : "Load more anime"}
@@ -407,7 +433,12 @@ export function DiscoveryPage({
               )}
             </>
           ) : (
-            <EmptyState animeData={animeData} search={search} />
+            <EmptyState
+              filterType="submitted"
+              animeData={animeData}
+              search={search}
+              handleFilterSubmit={handleFilterSubmit}
+            />
           )}
         </section>
 
@@ -652,13 +683,9 @@ export function DiscoveryPage({
           modalRef={modalRef}
           onAddToWatchlist={handleAddToWatchlist}
           isSignedIn={currentUser !== null}
-          actions={
-            USE_MOCK_DATA ? (
-              <p className="side-panel-note">
-                Demo watchlist data is read-only.
-              </p>
-            ) : undefined
-          }
+          watchlistEntry={selectedWatchlistEntry}
+          onEditWatchlistEntry={handleEditWatchlistEntry}
+          updateError={updateError}
         />
       )}
     </>
