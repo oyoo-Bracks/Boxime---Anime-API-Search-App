@@ -19,6 +19,7 @@ import { ViewToggle } from "../components/ViewToggle.tsx";
 import { FilterIndicator } from "../components/FilterIndicator.tsx";
 import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { ResultCount } from "../components/ResultCount.tsx";
+import { EmptyState } from "../components/EmptyStates.tsx";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -359,27 +360,31 @@ export function DiscoveryPage({
               <div
                 className={`anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
               >
-                {animeToDisplay.map((item) => (
-                  <AnimeCard
-                    viewMode={viewMode}
-                    key={item.id}
-                    anime={item}
-                    isCheckingSession={isCheckingSession}
-                    isReadOnly={USE_MOCK_DATA}
-                    isSignedIn={currentUser !== null}
-                    isInWatchlist={watchlistEntries.some(
-                      (entry) => entry.anime_id === item.id,
-                    )}
-                    watchlistEntry={
-                      watchlistEntries.find(
+                {animeToDisplay.length > 0 ? (
+                  animeToDisplay.map((item) => (
+                    <AnimeCard
+                      viewMode={viewMode}
+                      key={item.id}
+                      anime={item}
+                      isCheckingSession={isCheckingSession}
+                      isReadOnly={USE_MOCK_DATA}
+                      isSignedIn={currentUser !== null}
+                      isInWatchlist={watchlistEntries.some(
                         (entry) => entry.anime_id === item.id,
-                      ) ?? null
-                    }
-                    onAddToWatchlist={handleAddToWatchlist}
-                    onRemoveFromWatchlist={handleRemoveFromWatchlist}
-                    onSelect={handleAnimeSelect}
-                  />
-                ))}
+                      )}
+                      watchlistEntry={
+                        watchlistEntries.find(
+                          (entry) => entry.anime_id === item.id,
+                        ) ?? null
+                      }
+                      onAddToWatchlist={handleAddToWatchlist}
+                      onRemoveFromWatchlist={handleRemoveFromWatchlist}
+                      onSelect={handleAnimeSelect}
+                    />
+                  ))
+                ) : (
+                  <p className="empty-local-filter-state"></p>
+                )}
               </div>
 
               {animeData.hasNextPage && (
@@ -401,29 +406,7 @@ export function DiscoveryPage({
               )}
             </>
           ) : (
-            <div className="empty-state">
-              <span className="empty-symbol">⌕</span>
-              <h3>
-                {animeData.displayedQuery
-                  ? "No titles found"
-                  : "No anime to display"}
-              </h3>
-              <p>
-                {animeData.displayedQuery
-                  ? `We couldn't find any anime for "${animeData.displayedQuery}". Try another title.`
-                  : "Search for an anime title to get started."}
-              </p>
-
-              <button
-                className="reset-button"
-                onClick={() => {
-                  search.handleFormClear();
-                }}
-                type="button"
-              >
-                Show all titles
-              </button>
-            </div>
+            <EmptyState animeData={animeData} search={search} />
           )}
         </section>
 

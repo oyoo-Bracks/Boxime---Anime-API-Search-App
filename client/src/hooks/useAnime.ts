@@ -52,6 +52,7 @@ export function useAnime() {
   const [loadingMessage, setLoadingMessage] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
   const initialCatalogCache = useRef<InitialCatalogCache | null>(null);
+  const catalogCache = useRef(new Map<string, InitialCatalogCache>());
   const genresCache = useRef<string[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
 
@@ -179,7 +180,7 @@ export function useAnime() {
       // Store the initial anime catalog.
       const initialAnime = result.page.media;
 
-      initialCatalogCache.current = {
+      const initialCacheEntry: InitialCatalogCache = {
         key: JSON.stringify({
           requestSort: "trending",
           genres: [],
@@ -189,6 +190,9 @@ export function useAnime() {
         currentPage: result.page.pageInfo.currentPage,
         hasNextPage: result.page.pageInfo.hasNextPage,
       };
+
+      initialCatalogCache.current = initialCacheEntry;
+      catalogCache.current.set(initialCacheEntry.key, initialCacheEntry);
 
       setInitialAnime(initialAnime);
       setInitialCurrentPage(result.page.pageInfo.currentPage);
@@ -228,8 +232,7 @@ export function useAnime() {
       setIsLoading(false);
       setLoadingMessage("");
 
-      // Cache the shared initial catalog.
-      initialCatalogCache.current = {
+      const initialCacheEntry: InitialCatalogCache = {
         key: JSON.stringify({
           requestSort: "trending",
           genres: [],
@@ -239,6 +242,9 @@ export function useAnime() {
         currentPage,
         hasNextPage,
       };
+
+      initialCatalogCache.current = initialCacheEntry;
+      catalogCache.current.set(initialCacheEntry.key, initialCacheEntry);
     },
     [],
   );
@@ -253,11 +259,10 @@ export function useAnime() {
         formats: [...(formats ?? [])].sort(),
       });
 
-      const cachedCatalog = initialCatalogCache.current;
-      console.log("test");
+      const cachedCatalog = catalogCache.current.get(cacheKey);
 
-      if (cachedCatalog?.key === cacheKey) {
-        console.log("Restoring initial anime catalog from cache");
+      if (cachedCatalog) {
+        console.log("Restoring anime catalog from cache");
 
         setAnime(cachedCatalog.anime);
         setCurrentPage(cachedCatalog.currentPage);
@@ -266,7 +271,6 @@ export function useAnime() {
         setError(null);
         setIsLoading(false);
         setLoadingMessage("");
-
         return;
       }
 
@@ -299,12 +303,24 @@ export function useAnime() {
           return;
         }
 
-        initialCatalogCache.current = {
-          key: cacheKey,
-          anime: resultPage.media,
-          currentPage: resultPage.pageInfo.currentPage,
-          hasNextPage: resultPage.pageInfo.hasNextPage,
-        };
+        if (resultPage.media.length > 0) {
+          const cacheEntry: InitialCatalogCache = {
+            key: cacheKey,
+            anime: resultPage.media,
+            currentPage: resultPage.pageInfo.currentPage,
+            hasNextPage: resultPage.pageInfo.hasNextPage,
+          };
+
+          catalogCache.current.set(cacheKey, cacheEntry);
+
+          if (
+            requestSort === "trending" &&
+            (genres?.length ?? 0) === 0 &&
+            (formats?.length ?? 0) === 0
+          ) {
+            initialCatalogCache.current = cacheEntry;
+          }
+        }
 
         setAnime(resultPage.media);
         setCurrentPage(resultPage.pageInfo.currentPage);
