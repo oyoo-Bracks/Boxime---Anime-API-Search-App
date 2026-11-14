@@ -20,7 +20,7 @@ export function WatchlistProvider({
   userId,
 }: WatchlistProviderProps) {
   const animeData = useAnimeContext();
-  const watchlistAnimeData = useAnime();
+  const watchlistAnimeData = useAnime(animeData.catalogCache);
   const { genres } = animeData;
   const [watchlistSortOption, setWatchlistSortOption] =
     useState<BoximeSortOptions>("trending");

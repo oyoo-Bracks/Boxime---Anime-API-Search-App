@@ -35,14 +35,14 @@ type LoadMoreAnimeOptions = {
   formats?: BoximeFormatOptions[];
 };
 
-type InitialCatalogCache = {
+type CatalogCacheEntry = {
   key: string;
   anime: AniListAnime[];
   currentPage: number;
   hasNextPage: boolean;
 };
 
-export function useAnime() {
+export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
   const [anime, setAnime] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,11 +51,12 @@ export function useAnime() {
   const lastRequestId = useRef(0);
   const [loadingMessage, setLoadingMessage] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
-  const initialCatalogCache = useRef<InitialCatalogCache | null>(null);
-  const catalogCache = useRef(new Map<string, InitialCatalogCache>());
+  const initialCatalogCache = useRef<CatalogCacheEntry | null>(null);
+  const [catalogCache] = useState(
+    () => sharedCatalogCache ?? new Map<string, CatalogCacheEntry>(),
+  );
   const genresCache = useRef<string[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
-
   const [initialAnime, setInitialAnime] = useState<AniListAnime[]>([]);
   const [initialCurrentPage, setInitialCurrentPage] = useState(1);
   const [initialHasNextPage, setInitialHasNextPage] = useState(true);
@@ -180,7 +181,7 @@ export function useAnime() {
       // Store the initial anime catalog.
       const initialAnime = result.page.media;
 
-      const initialCacheEntry: InitialCatalogCache = {
+      const initialCacheEntry: CatalogCacheEntry = {
         key: JSON.stringify({
           requestSort: "trending",
           genres: [],
@@ -192,7 +193,7 @@ export function useAnime() {
       };
 
       initialCatalogCache.current = initialCacheEntry;
-      catalogCache.current.set(initialCacheEntry.key, initialCacheEntry);
+      catalogCache.set(initialCacheEntry.key, initialCacheEntry);
 
       setInitialAnime(initialAnime);
       setInitialCurrentPage(result.page.pageInfo.currentPage);
@@ -212,7 +213,7 @@ export function useAnime() {
         setLoadingMessage("");
       }
     }
-  }, [USE_MOCK_DATA]);
+  }, [USE_MOCK_DATA, catalogCache]);
 
   const initializeFromSharedInitialData = useCallback(
     ({ anime, genres, currentPage, hasNextPage }: SharedInitialAnimeData) => {
@@ -232,7 +233,7 @@ export function useAnime() {
       setIsLoading(false);
       setLoadingMessage("");
 
-      const initialCacheEntry: InitialCatalogCache = {
+      const initialCacheEntry: CatalogCacheEntry = {
         key: JSON.stringify({
           requestSort: "trending",
           genres: [],
@@ -244,9 +245,9 @@ export function useAnime() {
       };
 
       initialCatalogCache.current = initialCacheEntry;
-      catalogCache.current.set(initialCacheEntry.key, initialCacheEntry);
+      catalogCache.set(initialCacheEntry.key, initialCacheEntry);
     },
-    [],
+    [catalogCache],
   );
 
   //for initial catalog fetching on site load
@@ -259,7 +260,7 @@ export function useAnime() {
         formats: [...(formats ?? [])].sort(),
       });
 
-      const cachedCatalog = catalogCache.current.get(cacheKey);
+      const cachedCatalog = catalogCache.get(cacheKey);
 
       if (cachedCatalog) {
         console.log("Restoring anime catalog from cache");
@@ -304,14 +305,14 @@ export function useAnime() {
         }
 
         if (resultPage.media.length > 0) {
-          const cacheEntry: InitialCatalogCache = {
+          const cacheEntry: CatalogCacheEntry = {
             key: cacheKey,
             anime: resultPage.media,
             currentPage: resultPage.pageInfo.currentPage,
             hasNextPage: resultPage.pageInfo.hasNextPage,
           };
 
-          catalogCache.current.set(cacheKey, cacheEntry);
+          catalogCache.set(cacheKey, cacheEntry);
 
           if (
             requestSort === "trending" &&
@@ -340,7 +341,7 @@ export function useAnime() {
         }
       }
     },
-    [USE_MOCK_DATA],
+    [USE_MOCK_DATA, catalogCache],
   );
 
   // getting the next page of anime result from Anilist
@@ -428,5 +429,6 @@ export function useAnime() {
     initializeFromSharedInitialData,
     initialCurrentPage,
     initialHasNextPage,
+    catalogCache,
   };
 }
