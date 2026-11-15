@@ -42,8 +42,8 @@ export function SortControl({
             }
           }}
         >
-          <option value="score">Highest score</option>
           <option value="trending">Trending</option>
+          <option value="score">Highest score</option>
           <option value="year">Newest first</option>
           <option value="title">Title (A–Z)</option>
         </select>

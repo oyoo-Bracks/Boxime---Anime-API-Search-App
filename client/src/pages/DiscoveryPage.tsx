@@ -678,6 +678,7 @@ export function DiscoveryPage({
 
       {selectedAnime && (
         <AnimeModal
+        key={selectedAnime.id}
           anime={selectedAnime}
           onClose={closeAnimeModal}
           modalRef={modalRef}

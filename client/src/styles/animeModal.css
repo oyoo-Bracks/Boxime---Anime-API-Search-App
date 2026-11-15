@@ -17,12 +17,15 @@
   line-height: 1.8;
   max-height: 260px;
   overflow-y: auto;
-  padding-right: 10px;
   scrollbar-width: thin;
   scrollbar-color: var(--accent-muted) var(--surface);
 }
 
-.anime-modal .episode-checkbox.watched {
+.current {
+  color: tomato;
+}
+
+.anime-modal .episode-checkbox.watched.selected {
   appearance: none;
   background-color: var(--accent-strong);
   mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
@@ -30,8 +33,67 @@
     no-repeat;
 }
 
-.anime-modal .episode-label.watched {
-    color: var(--accent-strong);
+.watchlist-episode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.watchlist-modal-status {
+  display: grid;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.watchlist-modal-status select {
+  width: fit-content;
+  min-width: 160px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.watchlist-modal-progress {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.watchlist-modal-progress .watchlist-episode-list {
+  max-height: 160px;
+}
+
+.watchlist-page .error {
+  color: var(--danger);
+}
+
+.watchlist-episode-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anime-modal .episode-label.watched.selected,
+.episode-label.watched {
+  color: var(--accent-strong);
+}
+
+.anime-modal .episode-label.selected {
+  color: var(--accent);
+}
+
+.anime-modal .episode-checkbox.selected {
+  appearance: none;
+  background-color: var(--accent);
+  mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain
+    no-repeat;
 }
 
 .modal-description::-webkit-scrollbar {
@@ -81,7 +143,7 @@
 .anime-modal {
   position: relative;
   display: flex;
-  gap: 28px;
+  gap: 15px;
   width: min(100%, 720px);
   max-height: 85vh;
   overflow-y: auto;
@@ -115,20 +177,43 @@
   color: var(--background);
 }
 
-.anime-modal-poster {
-  position: relative;
+.anime-modal.entry-modal {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "poster details"
+    "action action";
+  gap: 10px;
+}
+
+.anime-modal.entry-modal .anime-modal-poster {
   flex: 0 0 220px;
   width: 220px;
-  height: 320px;
+  height: 330px;
+  grid-area: poster;
   overflow: hidden;
   border-radius: 10px;
   background: linear-gradient(145deg, var(--surface-raised), var(--background));
+}
+
+.anime-modal.entry-modal .anime-modal-details {
+  grid-area: details;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.anime-modal.entry-modal .modal-watchlist-actions {
+  grid-area: action;
 }
 
 .modal-poster {
   display: block;
   width: 100%;
   height: 100%;
+  aspect-ratio: 2/3;
   object-fit: cover;
 }
 
@@ -138,7 +223,6 @@
 
 .modal-details {
   min-width: 0;
-  padding-top: 28px;
 }
 
 .modal-details h2 {

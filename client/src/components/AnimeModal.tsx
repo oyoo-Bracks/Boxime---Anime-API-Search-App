@@ -1,7 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import type { AniListAnime } from "../types/anime";
+import { BoximeAiringStatusLabel, type AniListAnime } from "../types/anime";
 import { useState, type RefObject } from "react";
 import { Link } from "react-router";
 import "../styles/animeModal.css";
@@ -39,24 +39,22 @@ export function AnimeModal({
   const [isAdding, setIsAdding] = useState(false);
   const [watchlistMessage, setWatchlistMessage] = useState("");
   const isInWatchlist = !!watchlistEntry;
+  const [selectedProgress, setSelectedProgress] = useState(
+    watchlistEntry?.progress ?? 0,
+  );
 
-  const [selectedEpisode, setSelectedEpisode] = useState<number[]>([]);
-  const [submittedEpisodes, setSubmittedEpisodes] = useState<number[]>([]);
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
-  const [submittedStatus, setSubmittedStatus] = useState<string | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<
+    WatchlistEntry["status"]
+  >(watchlistEntry?.status ?? "PLANNING");
 
+  const hasUnsavedChanges =
+    selectedProgress !== (watchlistEntry?.progress ?? 0) ||
+    selectedStatus !== (watchlistEntry?.status ?? "PLANNING");
 
-  function handleEpisodeSelection(newEpisode: number) {
-    const newEpisodeSelection = selectedEpisode.includes(newEpisode)
-      ? selectedEpisode.filter((episode) => episode !== newEpisode)
-      : [...selectedEpisode, newEpisode];
+  const [isSaving, setIsSaving] = useState(false);
 
-    setSelectedEpisode(newEpisodeSelection);
-  }
-
-  function handleStatusChange(status: string) {
-    setSelectedStatus(status);
-    console.log("Selected status:", selectedStatus);
+  function handleEpisodeSelection(episode: number) {
+    setSelectedProgress((prev) => (episode <= prev ? episode - 1 : episode));
   }
 
   async function handleAddToWatchlist() {
@@ -79,11 +77,25 @@ export function AnimeModal({
     }
   }
 
+  async function handleSaveChanges() {
+    if (!onEditWatchlistEntry || !hasUnsavedChanges) return;
+
+    setIsSaving(true);
+
+    try {
+      await onEditWatchlistEntry(anime.id, selectedStatus, selectedProgress);
+    } catch (error) {
+      console.error("Error saving watchlist changes:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   return (
     <div className="anime-modal-overlay" onClick={onClose}>
       <div
         ref={modalRef}
-        className="anime-modal"
+        className={`anime-modal ${isInWatchlist ? "entry-modal" : "non-entry-modal"}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -132,8 +144,62 @@ export function AnimeModal({
         </div>
 
         <div className="modal-details">
-          {isInWatchlist ? (
-            <>
+          <h2 id="modal-title">{anime.title.english ?? anime.title.romaji}</h2>
+          <span className="modal-anime-year">
+            {anime.seasonYear ?? "Year unknown"}
+          </span>
+
+          <span className="modal-anime-score">
+            {anime.averageScore !== null
+              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
+              : "No score"}
+          </span>
+          <span className="modal-anime-airing-status">
+            {anime.status
+              ? BoximeAiringStatusLabel[anime.status]
+              : "Status unknown"}
+          </span>
+          <span className="modal-anime-episodes">
+            {anime.episodes !== null
+              ? `${anime.episodes} episodes`
+              : "No episode info"}
+          </span>
+
+          <div className="modal-anime-genres">{anime.genres?.join(" · ")}</div>
+          <div className="modal--anime-description">
+            {anime.description ? (
+              <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+                {anime.description}
+              </ReactMarkdown>
+            ) : (
+              <p>No synopsis available.</p>
+            )}
+          </div>
+
+          {!isInWatchlist ? (
+            isSignedIn ? (
+              <button
+                className="watchlist-add-button"
+                type="button"
+                onClick={handleAddToWatchlist}
+                disabled={isAdding}
+              >
+                {isAdding ? "Adding..." : "Add to watchlist"}
+              </button>
+            ) : (
+              <p>
+                <Link to="/login">Sign in</Link> to add this anime to your
+                watchlist.
+              </p>
+            )
+          ) : null}
+
+          {watchlistMessage && !isInWatchlist && <p role="status">{watchlistMessage}</p>}
+        </div>
+
+        {isInWatchlist && (
+          <>
+            <div className="modal-watchlist-actions">
               {updateError && (
                 <p className="error" role="alert">
                   {updateError}
@@ -143,17 +209,16 @@ export function AnimeModal({
               <label className="watchlist-modal-status">
                 Status
                 <select
-                  value={watchlistEntry!.status}
-                  onChange={(event) => {
-                    handleStatusChange(event.target.value);
-                    void onEditWatchlistEntry?.(
-                      anime.id,
+                  value={selectedStatus}
+                  onChange={(event) =>
+                    setSelectedStatus(
                       event.target.value as WatchlistEntry["status"],
-                      watchlistEntry!.progress,
-                    );
-                  }}
+                    )
+                  }
                 >
-                  <option value="PLANNING">Planning</option>
+                  <option className="current" value="PLANNING">
+                    Planning
+                  </option>
                   <option value="WATCHING">Watching</option>
                   <option value="COMPLETED">Completed</option>
                   <option value="PAUSED">On Hold</option>
@@ -163,7 +228,7 @@ export function AnimeModal({
 
               <fieldset className="watchlist-modal-progress">
                 <legend>
-                  Episodes watched ({watchlistEntry!.progress}
+                  Episodes watched ({selectedProgress}
                   {anime.episodes !== null ? ` / ${anime.episodes}` : ""})
                 </legend>
 
@@ -175,32 +240,26 @@ export function AnimeModal({
                       { length: anime.episodes },
                       (_, index) => index + 1,
                     ).map((episode) => {
-                      const isWatched = episode <= watchlistEntry!.progress;
-                      const isNextEpisode =
-                        episode === watchlistEntry!.progress + 1;
+                      const isSaved = episode <= watchlistEntry!.progress;
+                      const isSelected = episode <= selectedProgress;
+                      const isNewSelection = isSelected && !isSaved;
+                      const isNextEpisode = episode === selectedProgress + 1;
 
                       return (
                         <label
-                          className={`episode-label ${isWatched ? "watched" : ""}`}
+                          className={`episode-label ${
+                            isSaved ? "watched" : ""
+                          } ${isNewSelection || isSelected ? "selected" : ""}`}
                           key={episode}
                         >
                           <input
-                            className={`episode-checkbox ${isWatched ? "watched" : ""}`}
+                            className={`episode-checkbox ${
+                              isSaved ? "watched" : ""
+                            } ${isNewSelection || isSelected ? "selected" : ""}`}
                             type="checkbox"
-                            checked={isWatched}
-                            disabled={!isWatched && !isNextEpisode}
-                            onChange={(event) => {
-                              handleEpisodeSelection(episode);
-                              const newProgress = event.target.checked
-                                ? episode
-                                : episode - 1;
-
-                              void onEditWatchlistEntry?.(
-                                anime.id,
-                                watchlistEntry!.status,
-                                newProgress,
-                              );
-                            }}
+                            checked={isSelected}
+                            disabled={!isSelected && !isNextEpisode}
+                            onChange={() => handleEpisodeSelection(episode)}
                           />
                           Episode {episode}
                         </label>
@@ -209,47 +268,17 @@ export function AnimeModal({
                   </div>
                 )}
               </fieldset>
-            </>
-          ) : isSignedIn ? (
-            <button
-              className="watchlist-add-button"
-              type="button"
-              onClick={handleAddToWatchlist}
-              disabled={isAdding}
-            >
-              {isAdding ? "Adding..." : "Add to watchlist"}
-            </button>
-          ) : (
-            <p>
-              <Link to="/login">Sign in</Link> to add this anime to your
-              watchlist.
-            </p>
-          )}
 
-          {watchlistMessage && <p role="status">{watchlistMessage}</p>}
-
-          <h2 id="modal-title">{anime.title.english ?? anime.title.romaji}</h2>
-
-          <p>
-            {anime.seasonYear ?? "Year unknown"}
-            {" · "}
-            {anime.averageScore !== null
-              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
-              : "No score"}
-          </p>
-
-          <div className="anime-genres">{anime.genres?.join(" · ")}</div>
-
-          <div className="modal-description">
-            {anime.description ? (
-              <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
-                {anime.description}
-              </ReactMarkdown>
-            ) : (
-              <p>No synopsis available.</p>
-            )}
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={handleSaveChanges}
+                disabled={!hasUnsavedChanges}
+              >
+                {isSaving ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -198,50 +198,7 @@ ul.watchlist {
   font-weight: 700;
 }
 
-.watchlist-modal-status {
-  display: grid;
-  gap: 8px;
-  color: var(--accent);
-}
 
-.watchlist-modal-status select {
-  width: fit-content;
-  min-width: 160px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.watchlist-modal-progress {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.watchlist-episode-list {
-  display: grid;
-  gap: 6px;
-  max-height: 180px;
-  overflow-y: auto;
-  padding-right: 8px;
-}
-
-.watchlist-episode-list label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.watchlist-modal-progress .watchlist-episode-list {
-  max-height: 160px;
-}
-
-.watchlist-page .error {
-  color: var(--danger);
-}
 
 @media (max-width: 600px) {
   .watchlist-page {
