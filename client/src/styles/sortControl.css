@@ -64,6 +64,8 @@ select#anime-sort::picker(select) {
   margin: 0;
   border: 1px solid var(--text);
   border-radius: 3px;
+
+  
 }
 
 select#anime-sort.sort-select::picker-icon {
@@ -118,6 +120,8 @@ select#anime-sort option {
   color: var(--text);
   padding: 0 5px;
   border: 1px solid transparent;
+  
+  
 }
 
 select#anime-sort:hover {

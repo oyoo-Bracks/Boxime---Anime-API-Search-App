@@ -80,7 +80,7 @@
   top: calc(100% + 15px);
   left: 50%;
   transform: translateX(-50%);
-  border: 1px solid var(--border);
+  border: 1px solid rgb(159, 171, 199);
   border-radius: 5px;
   padding: 10px;
   display: grid;
@@ -89,7 +89,7 @@
   background-color: color-mix(in srgb, var(--surface) 85%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  z-index: 1000; /* Ensure it appears above other elements */
+  z-index: 1000; 
 }
 
 .genre-popup input[type="checkbox"] {

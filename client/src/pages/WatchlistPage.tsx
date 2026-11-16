@@ -289,6 +289,7 @@ export function WatchlistPage({
         <AnimeModal
           anime={selectedAnime}
           onClose={closeAnimeModal}
+          onRemoveFromWatchlist={handleRemoveFromWatchlist}
           modalRef={modalRef}
           onAddToWatchlist={handleAddToWatchlist}
           isSignedIn={currentUser !== null}
