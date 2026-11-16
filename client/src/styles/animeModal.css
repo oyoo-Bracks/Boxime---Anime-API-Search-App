@@ -11,19 +11,13 @@
 }
 
 /*sypnosis/description styling*/
-.modal-description {
+.modal-anime-description {
   color: var(--text);
   font-size: 0.95rem;
-  line-height: 1.8;
   max-height: 260px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-muted) var(--surface);
 }
 
-.current {
-  color: tomato;
-}
 
 .anime-modal .episode-checkbox.watched.selected {
   appearance: none;
@@ -144,10 +138,9 @@
   position: relative;
   display: flex;
   gap: 15px;
-  width: min(100%, 720px);
-  max-height: 85vh;
+  width: 50%;
   overflow-y: auto;
-  padding: 28px;
+  padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
@@ -187,14 +180,9 @@
   gap: 10px;
 }
 
-.anime-modal.entry-modal .anime-modal-poster {
-  flex: 0 0 220px;
-  width: 220px;
-  height: 330px;
+.anime-modal.entry-modal .anime-modal-poster-container {
   grid-area: poster;
-  overflow: hidden;
-  border-radius: 10px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--background));
+  height: max-content;
 }
 
 .anime-modal.entry-modal .anime-modal-details {
@@ -213,7 +201,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 2/3;
   object-fit: cover;
 }
 

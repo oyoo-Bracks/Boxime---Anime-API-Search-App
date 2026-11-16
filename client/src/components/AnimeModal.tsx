@@ -111,7 +111,7 @@ export function AnimeModal({
           &times;
         </button>
 
-        <div className="anime-modal-poster">
+        <div className="modal-poster-container">
           {modalPosterFailedToLoad ||
           (!anime.coverImage.extraLarge && !anime.coverImage.large) ? (
             <div className="modal-poster-fallback" aria-hidden="true">
@@ -120,7 +120,7 @@ export function AnimeModal({
             </div>
           ) : (
             <img
-              className="modal-poster"
+              className="modal-poster-image"
               src={
                 anime.coverImage.extraLarge
                   ? anime.coverImage.extraLarge
@@ -166,7 +166,7 @@ export function AnimeModal({
           </span>
 
           <div className="modal-anime-genres">{anime.genres?.join(" · ")}</div>
-          <div className="modal--anime-description">
+          <div className="modal-anime-description">
             {anime.description ? (
               <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
                 {anime.description}
