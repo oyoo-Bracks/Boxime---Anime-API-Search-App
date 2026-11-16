@@ -10,11 +10,115 @@
   backdrop-filter: blur(6px);
 }
 
+.anime-modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "poster details"
+    "action action";
+  gap: 10px;
+  max-width: 50%;
+  width: 40%;
+  max-height: 80%;
+  height: auto;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+}
+
+
+
+.modal-poster-container {
+  grid-area: poster;
+  max-height: 400px;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+.modal-details {
+  grid-area: details;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: max-content max-content max-content max-content 1fr;
+  grid-template-areas:
+    "title title"
+    "year score"
+    "airingStatus episodeCount"
+    "genres genres"
+    "description description";
+  gap: 5px;
+  height: 100%;
+  max-height: 400px;
+  align-items: center;
+}
+
+.modal-watchlist-actions {
+  grid-area: action;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.watchlist-add-button {
+  grid-area: action;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--background);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+  width: fit-content;
+  justify-self: end;
+}
+
 /*sypnosis/description styling*/
 .modal-anime-description {
+  grid-area: description;
+  height: 100%;
+  padding:3px 0;
   color: var(--text);
-  font-size: 0.95rem;
+  font-size: 16px;
   overflow-y: auto;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 2px,
+    black 7px,
+    black calc(100% - 7px),
+    transparent 100%
+  );
+}
+
+.modal-anime-description::-webkit-scrollbar,
+.watchlist-episode-list::-webkit-scrollbar {
+  width: 4px;
+}
+.modal-anime-description::-webkit-scrollbar-track,
+.watchlist-episode-list::-webkit-scrollbar-track {
+  background: var(--surface);
+  border-radius: 8px;
+}
+.modal-anime-description::-webkit-scrollbar-thumb,
+.watchlist-episode-list::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border-radius: 8px;
+}
+.modal-anime-description::-webkit-scrollbar-thumb:hover,
+.watchlist-episode-list::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
 .anime-modal .episode-checkbox.watched.selected {
@@ -32,6 +136,15 @@ select#select-status option {
   border: 1px solid transparent;
 }
 
+select#select-status option:checked {
+  color: var(--accent-strong);
+}
+
+select#select-status option:not(:checked):hover {
+  color: var(--accent);
+  filter: brightness(1.1);
+}
+
 .watchlist-episode-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
@@ -39,15 +152,26 @@ select#select-status option {
   max-height: 180px;
   overflow-y: auto;
   padding-right: 8px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 1px,
+    black 3px,
+    black calc(100% - 3px),
+    transparent 100%
+  );
 }
 
-.watchlist-modal-status {
-  display: grid;
-  gap: 8px;
+label.watchlist-modal-status {
   color: var(--accent);
+  align-self: center;
 }
 
-.watchlist-modal-status select#select-status {
+.status-select-container {
+  display: flex;
+  gap: 10px;
+}
+
+select#select-status {
   appearance: base-select;
   position: relative;
   white-space: nowrap;
@@ -66,16 +190,23 @@ select#select-status option {
   outline: none;
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    transform 150ms ease;
 }
 
+select#select-status:hover {
+  transform: translateY(-1px);
+}
 
-select#select-status::picker(select#select-status) {
+select#select-status:focus-visible {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgb(194 234 189 / 20%);
+}
+
+select#select-status::picker(select) {
   appearance: base-select;
-  position: absolute;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  margin: 0;
+  position-area: block-end span-inline-start;
+  margin-block-start: 4px;
   border: 1px solid var(--text);
   border-radius: 3px;
 }
@@ -89,15 +220,27 @@ select#select-status::picker-icon {
   -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
 }
 
-
 select#select-status:open::picker-icon {
   transform: scaleY(-1);
 }
 
+select#select-status:open {
+  transform: translateY(-1px);
+}
+
+select#select-status option::checkmark {
+  display: none;
+}
+
+select#select-status option:hover {
+  background-color: var(--surface-raised);
+  color: var(--accent-strong);
+  filter: brightness(1.2);
+}
 
 .watchlist-modal-progress {
   min-width: 0;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid var(--border);
   border-radius: 10px;
 }
@@ -181,49 +324,6 @@ select#select-status:open::picker-icon {
   color: var(--accent-strong);
 }
 
-.anime-modal {
-  position: relative;
-  gap: 15px;
-  width: 50%;
-  max-height: 80%;
-  height: auto;
-  overflow-y: auto;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
-}
-
-.anime-modal.entry-modal,
-.anime-modal.non-entry-modal {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto auto;
-  grid-template-areas:
-    "poster details"
-    "action action";
-  gap: 10px;
-}
-
-.watchlist-add-button {
-  grid-area: action;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--background);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    transform 160ms ease;
-  width: fit-content;
-  justify-self: center;
-}
-
 .watchlist-add-button:hover:not(:disabled) {
   background: var(--accent-strong);
   transform: translateY(-1px);
@@ -243,32 +343,28 @@ select#select-status:open::picker-icon {
   position: absolute;
   top: 12px;
   right: 12px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
+  padding: 4px;
   border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: 26px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+  background-color: transparent;
+  border: 2px dashed tomato;
+  color: tomato;
+  filter: none;
+}
+
+.modal-close svg {
+  display: block;
 }
 
 .modal-close:hover {
-  background: var(--accent-strong);
-  color: var(--background);
-}
-
-.modal-poster-container {
-  grid-area: poster;
-  max-height: 450px;
-  min-height: 0;
-  border-radius: 12px;
-  overflow: hidden;
-  height: 100%;
-  width: 100%;
+  background: tomato;
+  border: 2px solid var(--accent-strong);
+  color: var(--accent-strong);
+  transform: none;
+  filter: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .modal-poster-image {
@@ -278,24 +374,12 @@ select#select-status:open::picker-icon {
   object-fit: cover;
 }
 
-.modal-details {
-  grid-area: details;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(5, max-content);
-  grid-template-areas:
-    "title title"
-    "year score"
-    "airingStatus episodeCount"
-    "genres genres"
-    "description description";
-  gap: 10px;
-  max-height: 450px;
-}
-
 #modal-anime-title {
   grid-area: title;
   display: grid;
+  padding-right: 20px;
+  justify-content: center;
+  color: var(--text);
 }
 .modal-anime-year {
   grid-area: year;
@@ -315,13 +399,43 @@ select#select-status:open::picker-icon {
   grid-area: genres;
 }
 
-.modal-anime-description {
-  grid-area: description;
-  overflow-y: auto;
+.modal-action-buttons-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.anime-modal.entry-modal .modal-watchlist-actions {
-  grid-area: action;
+.watchlist-save-button {
+  padding: 5px;
+  width: max-content;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-color: var(--accent);
+  color: var(--background);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.modal-remove-from-watchlist-button {
+  padding: 5px;
+  width: max-content;
+  border-radius: 4px;
+  border: 1px solid var(--text);
+  background-color: rgb(172, 66, 66);
+  color: var(--text);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.watchlist-save-button:disabled {
+  opacity: 0.5;
+  background-color: transparent;
+  border: 2px solid var(--text);
+  color: var(--text);
 }
 
 .modal-poster-fallback {

@@ -683,6 +683,7 @@ export function DiscoveryPage({
           onClose={closeAnimeModal}
           modalRef={modalRef}
           onAddToWatchlist={handleAddToWatchlist}
+          onRemoveFromWatchlist={handleRemoveFromWatchlist}
           isSignedIn={currentUser !== null}
           watchlistEntry={selectedWatchlistEntry}
           onEditWatchlistEntry={handleEditWatchlistEntry}

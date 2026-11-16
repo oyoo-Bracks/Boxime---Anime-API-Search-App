@@ -12,8 +12,8 @@
   font-weight: 500;
 }
 
-.sort-control select:hover {
-  border-color: var(--accent-muted);
+.sort-control select#anime-sort:hover {
+  border-color: var(--text );
 }
 .sort-control select:focus-visible {
   border-color: var(--accent-strong);
@@ -44,6 +44,11 @@ select#anime-sort {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+select#anime-sort option:checked {
+  color: var(--accent-strong);
+  
 }
 
 .select-container {
@@ -100,6 +105,10 @@ select#anime-sort:open::picker-icon {
   transform: scaleY(-1);
 }
 
+select#anime-sort.loading:open::picker-icon {
+  transform: none;
+}
+
 select#anime-sort option::checkmark {
   display: none;
 }
@@ -120,6 +129,11 @@ select#anime-sort:open {
   transform: translateY(-1px);
 }
 
-select#anime-sort option:hover {
-  filter: brightness(1.2);
+select#anime-sort option:not(:checked):hover {
+  color: var(--accent);
+  filter: brightness(1.1);
+}
+
+select#anime-sort option:checked:hover {
+  filter: brightness(1.1);
 }

@@ -6,12 +6,14 @@ import { useState, type RefObject } from "react";
 import { Link } from "react-router";
 import "../styles/animeModal.css";
 import type { WatchlistEntry } from "../api/watchlist";
+import { X } from "lucide-react";
 
 type AnimeModalProps = {
   anime: AniListAnime;
   onClose: () => void;
   modalRef: RefObject<HTMLDivElement | null>;
   onAddToWatchlist?: (animeId: number) => Promise<void>;
+  onRemoveFromWatchlist?: (animeId: number) => Promise<void>;
   isSignedIn?: boolean;
   watchlistEntry?: WatchlistEntry;
   onEditWatchlistEntry?: (
@@ -32,6 +34,7 @@ export function AnimeModal({
   watchlistEntry,
   onEditWatchlistEntry,
   updateError,
+  onRemoveFromWatchlist,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
     useState<boolean>(false);
@@ -55,6 +58,24 @@ export function AnimeModal({
 
   function handleEpisodeSelection(episode: number) {
     setSelectedProgress((prev) => (episode <= prev ? episode - 1 : episode));
+  }
+
+  async function handleRemoveFromWatchlist() {
+    if (!onRemoveFromWatchlist) {
+      return;
+    }
+
+    setWatchlistMessage("Removing from your watchlist...");
+
+    try {
+      await onRemoveFromWatchlist(anime.id);
+    } catch (error) {
+      setWatchlistMessage(
+        error instanceof Error ? error.message : "Could not remove this anime.",
+      );
+    } finally {
+      setWatchlistMessage("");
+    }
   }
 
   async function handleAddToWatchlist() {
@@ -108,7 +129,8 @@ export function AnimeModal({
           onClick={onClose}
           aria-label="Close anime details"
         >
-          &times;
+        <X size={16} strokeWidth={5} />
+          
         </button>
 
         <div className="modal-poster-container">
@@ -144,7 +166,9 @@ export function AnimeModal({
         </div>
 
         <div className="modal-details">
-          <h2 id="modal-anime-title">{anime.title.english ?? anime.title.romaji}</h2>
+          <h2 id="modal-anime-title">
+            {anime.title.english ?? anime.title.romaji}
+          </h2>
           <span className="modal-anime-year">
             {anime.seasonYear ?? "Year unknown"}
           </span>
@@ -176,27 +200,28 @@ export function AnimeModal({
             )}
           </div>
 
-
-          {watchlistMessage && !isInWatchlist && <p role="status">{watchlistMessage}</p>}
+          {watchlistMessage && !isInWatchlist && (
+            <p role="status">{watchlistMessage}</p>
+          )}
         </div>
-        
-          {!isInWatchlist ? (
-            isSignedIn ? (
-              <button
-                className="watchlist-add-button"
-                type="button"
-                onClick={handleAddToWatchlist}
-                disabled={isAdding}
-              >
-                {isAdding ? "Adding..." : "Add to watchlist"}
-              </button>
-            ) : (
-              <p>
-                <Link to="/login">Sign in</Link> to add this anime to your
-                watchlist.
-              </p>
-            )
-          ) : null}
+
+        {!isInWatchlist ? (
+          isSignedIn ? (
+            <button
+              className="watchlist-add-button"
+              type="button"
+              onClick={handleAddToWatchlist}
+              disabled={isAdding}
+            >
+              {isAdding ? "Adding..." : "Add to watchlist"}
+            </button>
+          ) : (
+            <p>
+              <Link to="/login">Sign in</Link> to add this anime to your
+              watchlist.
+            </p>
+          )
+        ) : null}
 
         {isInWatchlist && (
           <>
@@ -207,10 +232,15 @@ export function AnimeModal({
                 </p>
               )}
 
-              <label className="watchlist-modal-status">
-                Status
-                <select 
-                id="select-status"
+              <div className="status-select-container">
+                <label
+                  htmlFor="select-status-label"
+                  className="watchlist-modal-status"
+                >
+                  Status
+                </label>
+                <select
+                  id="select-status"
                   value={selectedStatus}
                   onChange={(event) =>
                     setSelectedStatus(
@@ -226,7 +256,7 @@ export function AnimeModal({
                   <option value="PAUSED">Paused</option>
                   <option value="DROPPED">Dropped</option>
                 </select>
-              </label>
+              </div>
 
               <fieldset className="watchlist-modal-progress">
                 <legend>
@@ -270,14 +300,22 @@ export function AnimeModal({
                   </div>
                 )}
               </fieldset>
-
-              <button
-                type="button"
-                onClick={handleSaveChanges}
-                disabled={!hasUnsavedChanges}
-              >
-                {isSaving ? "Saving..." : "Save changes"}
-              </button>
+              <div className="modal-action-buttons-container">
+                <button
+                  className="modal-remove-from-watchlist-button"
+                  onClick={handleRemoveFromWatchlist}
+                >
+                  Remove from watchlist
+                </button>
+                <button
+                  className="watchlist-save-button"
+                  type="button"
+                  onClick={handleSaveChanges}
+                  disabled={!hasUnsavedChanges}
+                >
+                  {isSaving ? "Saving..." : "Save changes"}
+                </button>
+              </div>
             </div>
           </>
         )}
