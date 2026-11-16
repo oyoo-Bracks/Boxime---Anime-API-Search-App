@@ -98,7 +98,7 @@ export function AnimeModal({
         className={`anime-modal ${isInWatchlist ? "entry-modal" : "non-entry-modal"}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby="modal-anime-title"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -144,7 +144,7 @@ export function AnimeModal({
         </div>
 
         <div className="modal-details">
-          <h2 id="modal-title">{anime.title.english ?? anime.title.romaji}</h2>
+          <h2 id="modal-anime-title">{anime.title.english ?? anime.title.romaji}</h2>
           <span className="modal-anime-year">
             {anime.seasonYear ?? "Year unknown"}
           </span>
@@ -176,6 +176,10 @@ export function AnimeModal({
             )}
           </div>
 
+
+          {watchlistMessage && !isInWatchlist && <p role="status">{watchlistMessage}</p>}
+        </div>
+        
           {!isInWatchlist ? (
             isSignedIn ? (
               <button
@@ -194,9 +198,6 @@ export function AnimeModal({
             )
           ) : null}
 
-          {watchlistMessage && !isInWatchlist && <p role="status">{watchlistMessage}</p>}
-        </div>
-
         {isInWatchlist && (
           <>
             <div className="modal-watchlist-actions">
@@ -208,7 +209,8 @@ export function AnimeModal({
 
               <label className="watchlist-modal-status">
                 Status
-                <select
+                <select 
+                id="select-status"
                   value={selectedStatus}
                   onChange={(event) =>
                     setSelectedStatus(
@@ -221,7 +223,7 @@ export function AnimeModal({
                   </option>
                   <option value="WATCHING">Watching</option>
                   <option value="COMPLETED">Completed</option>
-                  <option value="PAUSED">On Hold</option>
+                  <option value="PAUSED">Paused</option>
                   <option value="DROPPED">Dropped</option>
                 </select>
               </label>

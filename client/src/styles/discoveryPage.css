@@ -47,34 +47,8 @@
   grid-area: header;
 }
 
-.watchlist-add-button {
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--background);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    transform 160ms ease;
-}
 
-.watchlist-add-button:hover:not(:disabled) {
-  background: var(--accent-strong);
-  transform: translateY(-1px);
-}
 
-.watchlist-add-button:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
-.watchlist-add-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
 .back-to-top {
   position: fixed;
   right: 24px;

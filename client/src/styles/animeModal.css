@@ -14,10 +14,8 @@
 .modal-anime-description {
   color: var(--text);
   font-size: 0.95rem;
-  max-height: 260px;
   overflow-y: auto;
 }
-
 
 .anime-modal .episode-checkbox.watched.selected {
   appearance: none;
@@ -25,6 +23,13 @@
   mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain
     no-repeat;
+}
+
+select#select-status option {
+  background-color: var(--surface);
+  color: var(--text);
+  padding: 0 5px;
+  border: 1px solid transparent;
 }
 
 .watchlist-episode-list {
@@ -42,15 +47,53 @@
   color: var(--accent);
 }
 
-.watchlist-modal-status select {
-  width: fit-content;
-  min-width: 160px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+.watchlist-modal-status select#select-status {
+  appearance: base-select;
+  position: relative;
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+  background-color: var(--surface);
+  width: 125px;
+  padding: 3px 5px;
   color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
+
+
+select#select-status::picker(select#select-status) {
+  appearance: base-select;
+  position: absolute;
+  top: calc(anchor(bottom) + 4px);
+  left: anchor(left);
+  margin: 0;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+}
+
+select#select-status::picker-icon {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: var(--text);
+  mask: url("../assets/options-close.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
+}
+
+
+select#select-status:open::picker-icon {
+  transform: scaleY(-1);
+}
+
 
 .watchlist-modal-progress {
   min-width: 0;
@@ -88,6 +131,10 @@
   mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain
     no-repeat;
+}
+
+.modal-description {
+  overflow-y: auto;
 }
 
 .modal-description::-webkit-scrollbar {
@@ -136,9 +183,10 @@
 
 .anime-modal {
   position: relative;
-  display: flex;
   gap: 15px;
   width: 50%;
+  max-height: 80%;
+  height: auto;
   overflow-y: auto;
   padding: 20px;
   border: 1px solid var(--border);
@@ -146,6 +194,49 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+}
+
+.anime-modal.entry-modal,
+.anime-modal.non-entry-modal {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "poster details"
+    "action action";
+  gap: 10px;
+}
+
+.watchlist-add-button {
+  grid-area: action;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--background);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+  width: fit-content;
+  justify-self: center;
+}
+
+.watchlist-add-button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.watchlist-add-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.watchlist-add-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .modal-close {
@@ -170,53 +261,69 @@
   color: var(--background);
 }
 
-.anime-modal.entry-modal {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto;
-  grid-template-areas:
-    "poster details"
-    "action action";
-  gap: 10px;
-}
-
-.anime-modal.entry-modal .anime-modal-poster-container {
+.modal-poster-container {
   grid-area: poster;
-  height: max-content;
+  max-height: 450px;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
 }
 
-.anime-modal.entry-modal .anime-modal-details {
+.modal-poster-image {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.modal-details {
   grid-area: details;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(5, max-content);
+  grid-template-areas:
+    "title title"
+    "year score"
+    "airingStatus episodeCount"
+    "genres genres"
+    "description description";
   gap: 10px;
+  max-height: 450px;
+}
+
+#modal-anime-title {
+  grid-area: title;
+  display: grid;
+}
+.modal-anime-year {
+  grid-area: year;
+}
+.modal-anime-score {
+  grid-area: score;
+}
+.modal-anime-airing-status {
+  grid-area: airingStatus;
+}
+
+.modal-anime-episodes {
+  grid-area: episodeCount;
+}
+
+.modal-anime-genres {
+  grid-area: genres;
+}
+
+.modal-anime-description {
+  grid-area: description;
+  overflow-y: auto;
 }
 
 .anime-modal.entry-modal .modal-watchlist-actions {
   grid-area: action;
 }
 
-.modal-poster {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .modal-poster-fallback {
   border-radius: inherit;
-}
-
-.modal-details {
-  min-width: 0;
-}
-
-.modal-details h2 {
-  font-size: 1.8rem;
-  line-height: 1.25;
-}
-
-.modal-details p {
-  color: var(--accent);
 }
