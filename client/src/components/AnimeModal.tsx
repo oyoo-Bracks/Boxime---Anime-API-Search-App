@@ -126,6 +126,7 @@ export function AnimeModal({
     }
   }
 
+
   return (
     <div className="anime-modal-overlay" onClick={onClose}>
       <div
@@ -278,30 +279,41 @@ export function AnimeModal({
                 </p>
               )}
 
-              <div className="status-select-container">
-                <label
-                  htmlFor="select-status-label"
-                  className="watchlist-modal-status"
+              <div className="status-select-and-save-button-container">
+                <div className="status-select-container">
+                  <label
+                    htmlFor="select-status-label"
+                    className="watchlist-modal-status"
+                  >
+                    Status
+                  </label>
+                  <select
+                  className={`select-status ${selectedStatus.toLowerCase()}`}
+                    id="select-status"
+                    value={selectedStatus}
+                    onChange={(event) =>
+                      setSelectedStatus(
+                        event.target.value as WatchlistEntry["status"],
+                      )
+                    }
+                  >
+                    <option className="current" value="PLANNING">
+                      Planning
+                    </option>
+                    <option value="WATCHING">Watching</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="PAUSED">Paused</option>
+                    <option value="DROPPED">Dropped</option>
+                  </select>
+                </div>
+                <button
+                  className="watchlist-save-button"
+                  type="button"
+                  onClick={handleSaveChanges}
+                  disabled={!hasUnsavedChanges}
                 >
-                  Status
-                </label>
-                <select
-                  id="select-status"
-                  value={selectedStatus}
-                  onChange={(event) =>
-                    setSelectedStatus(
-                      event.target.value as WatchlistEntry["status"],
-                    )
-                  }
-                >
-                  <option className="current" value="PLANNING">
-                    Planning
-                  </option>
-                  <option value="WATCHING">Watching</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="PAUSED">Paused</option>
-                  <option value="DROPPED">Dropped</option>
-                </select>
+                  {isSaving ? "Saving..." : "Save changes"}
+                </button>
               </div>
 
               <fieldset className="watchlist-modal-progress">
@@ -352,14 +364,6 @@ export function AnimeModal({
                   onClick={handleRemoveFromWatchlist}
                 >
                   Remove from watchlist
-                </button>
-                <button
-                  className="watchlist-save-button"
-                  type="button"
-                  onClick={handleSaveChanges}
-                  disabled={!hasUnsavedChanges}
-                >
-                  {isSaving ? "Saving..." : "Save changes"}
                 </button>
               </div>
             </div>

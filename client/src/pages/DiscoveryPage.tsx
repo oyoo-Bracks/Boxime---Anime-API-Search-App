@@ -59,6 +59,7 @@ export function DiscoveryPage({
 
   const { genres, initializeAnimeData, fetchAnimeCatalog } = animeData;
   const { viewMode, setViewMode } = animeData.catalogViewMode;
+  const initialAnime = animeData.initialAnime;
 
   const fetchedAnime = animeData.anime;
 
@@ -83,7 +84,7 @@ export function DiscoveryPage({
       return anime ? [{ entry, anime }] : [];
     });
 
-    console.log("animeToDisplay Structure: ", animeToDisplay[0]);
+  console.log("animeToDisplay Structure: ", animeToDisplay[0]);
 
   // Fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
@@ -181,6 +182,8 @@ export function DiscoveryPage({
 
   const isWatchlistPreviewLoading =
     !USE_MOCK_DATA && Boolean(currentUser) && watchlistPreviewLoading;
+
+  console.log("InitialAnime: ", initialAnime);
 
   return (
     <>
@@ -377,7 +380,9 @@ export function DiscoveryPage({
             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
 
-          {fetchedAnime.length > 0 ? (
+          {initialAnime.length === 0 ? (
+            <div className="intial-load">Loading...</div>
+          ) : fetchedAnime.length > 0 ? (
             <>
               <div
                 className={`anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
@@ -680,7 +685,7 @@ export function DiscoveryPage({
 
       {selectedAnime && (
         <AnimeModal
-        key={selectedAnime.id}
+          key={selectedAnime.id}
           anime={selectedAnime}
           onClose={closeAnimeModal}
           modalRef={modalRef}

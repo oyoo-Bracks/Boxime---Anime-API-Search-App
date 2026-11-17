@@ -126,7 +126,6 @@
   gap: 10px;
 }
 
-
 .watchlist-add-button {
   grid-area: action;
   padding: 10px 15px;
@@ -158,19 +157,19 @@
   grid-area: description;
   height: 100%;
   min-height: 0;
-  padding: 3px 0;
+  padding: 5px 0 10px 0;
   color: var(--text);
   font-size: 16px;
-  gap: 5px;
+  gap: 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow-y: auto;
   mask-image: linear-gradient(
     to bottom,
-    transparent 2px,
-    black 7px,
-    black calc(100% - 7px),
+    transparent 1px,
+    black 10px,
+    black calc(100% - 10px),
     transparent 100%
   );
 }
@@ -207,6 +206,12 @@ select#select-status option {
   color: var(--text);
   padding: 0 5px;
   border: 1px solid transparent;
+}
+
+.status-select-and-save-button-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
 select#select-status option:checked {
@@ -258,7 +263,6 @@ select#select-status {
   width: 125px;
   align-self: center;
   padding: 3px 5px;
-  color: var(--text);
   font: inherit;
   font-size: 1rem;
   cursor: pointer;
@@ -268,6 +272,8 @@ select#select-status {
     box-shadow 0.2s ease,
     transform 150ms ease;
 }
+
+
 
 select#select-status:hover {
   transform: translateY(-1px);
@@ -292,10 +298,30 @@ select#select-status::picker-icon {
   content: "";
   width: 12px;
   height: 12px;
-  background-color: var(--text);
   mask: url("../assets/options-close.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
 }
+
+select#select-status.select-status.completed::picker-icon {
+  background-color: var(--completed);
+}
+
+select#select-status.select-status.watching::picker-icon {
+  background-color: var(--watching);
+}
+
+select#select-status.select-status.dropped::picker-icon {
+  background-color: var(--dropped);
+}
+
+select#select-status.select-status.paused::picker-icon {
+  background-color: var(--paused);
+}
+
+select#select-status.select-status.planning::picker-icon {
+  background-color: var(--planning);
+}
+
 
 select#select-status:open::picker-icon {
   transform: scaleY(-1);
@@ -491,13 +517,15 @@ select#select-status option:hover {
 }
 
 .watchlist-save-button {
-  padding: 5px;
-  width: max-content;
+  padding: 3px;
+  min-width: auto;
+  width: 99px;
+  max-width: 100%;
   justify-self: center;
   border-radius: 4px;
   border: 2px solid transparent;
   background-color: var(--accent);
-  color: var(--background);
+  color: var(--surface);
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
