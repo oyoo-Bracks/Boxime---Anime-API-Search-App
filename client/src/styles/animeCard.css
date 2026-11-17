@@ -99,7 +99,7 @@
   height: 100%;
 }
 
-.loading {
+.loadingsds {
   mask: none;
   -webkit-mask: none;
   content: "";
@@ -154,7 +154,9 @@
   border-radius: 8px;
 }
 
-.list-view .anime-card:hover :is(.anime-poster, .anime-details, .anime-card-actions-buttons) {
+.list-view
+  .anime-card:hover
+  :is(.anime-poster, .anime-details, .anime-card-actions-buttons) {
   border: 1px solid var(--muted);
 }
 
@@ -181,6 +183,26 @@
 .sign-in-prompt-button:hover {
   background-color: var(--accent-strong);
   color: var(--background);
+}
+
+.anime-card-update-state {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: var(--muted);
+  border-right-color: var(--muted);
+  border-bottom-color: var(--muted);
+
+  border-radius: 50%;
+  animation: sort-spinner 0.7s linear infinite;
+}
+
+@keyframes sort-spinner {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .card-anime-status {
@@ -300,8 +322,6 @@
   width: 100%;
 }
 
-
-
 .grid-view .anime-format-and-year {
   grid-area: formatAndYear;
 }
@@ -338,6 +358,7 @@
 
 .anime-card-actions:has(.anime-card-watchlist-message) {
   display: flex;
+  justify-content: space-between;
   gap: 5px;
   flex-direction: row-reverse;
 }

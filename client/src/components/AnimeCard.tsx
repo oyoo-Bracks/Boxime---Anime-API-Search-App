@@ -39,10 +39,14 @@ export function AnimeCard({
   const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
   const [isFavorited, setIsFavorited] = useState(false);
+  const [isAddingRemoving, setIsAddingRemoving] = useState(false);
+  const [isMarkingUnmarkingFavorite, setIsMarkingUnmarkingFavorite] =
+    useState(false);
 
   async function handleWatchlistToggle() {
     setIsUpdatingWatchlist(true);
     setWatchlistError("");
+    setIsAddingRemoving(true);
 
     try {
       if (isInWatchlist) {
@@ -58,6 +62,8 @@ export function AnimeCard({
       );
     } finally {
       setIsUpdatingWatchlist(false);
+      setIsAddingRemoving(false);
+      setIsMarkingUnmarkingFavorite(false);
     }
   }
 
@@ -86,7 +92,6 @@ export function AnimeCard({
           ) {
             return;
           }
-
           openAnimeDetails();
         }}
       >
@@ -195,16 +200,22 @@ export function AnimeCard({
                 aria-busy={isUpdatingWatchlist}
                 aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
               >
-                <Icons
-                  name={
-                    isInWatchlist ? "remove-from-watchlist" : "add-to-watchlist"
-                  }
-                  className={
-                    isInWatchlist
-                      ? "remove-from-watchlist-icon"
-                      : "add-to-watchlist-icon"
-                  }
-                />
+                {isAddingRemoving ? (
+                  <div className="anime-card-update-state"></div>
+                ) : (
+                  <Icons
+                    name={
+                      isInWatchlist
+                        ? "remove-from-watchlist"
+                        : "add-to-watchlist"
+                    }
+                    className={
+                      isInWatchlist
+                        ? "remove-from-watchlist-icon"
+                        : "add-to-watchlist-icon"
+                    }
+                  />
+                )}
               </button>
 
               <button
@@ -221,16 +232,20 @@ export function AnimeCard({
                   isFavorited ? "Remove from favorites" : "Add to favorites"
                 }
               >
-                <Icons
-                  name={
-                    isFavorited ? "remove-from-favorites" : "add-to-favorites"
-                  }
-                  className={
-                    isFavorited
-                      ? "remove-from-favorites-icon"
-                      : "add-to-favorites-icon"
-                  }
-                />
+                {isMarkingUnmarkingFavorite ? (
+                  <div className="anime-card-update-state"></div>
+                ) : (
+                  <Icons
+                    name={
+                      isFavorited ? "remove-from-favorites" : "add-to-favorites"
+                    }
+                    className={
+                      isFavorited
+                        ? "remove-from-favorites-icon"
+                        : "add-to-favorites-icon"
+                    }
+                  />
+                )}
               </button>
             </div>
           ) : (
@@ -376,16 +391,22 @@ export function AnimeCard({
                 aria-busy={isUpdatingWatchlist}
                 aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
               >
-                <Icons
-                  name={
-                    isInWatchlist ? "remove-from-watchlist" : "add-to-watchlist"
-                  }
-                  className={
-                    isInWatchlist
-                      ? "remove-from-watchlist-icon"
-                      : "add-to-watchlist-icon"
-                  }
-                />
+                {isAddingRemoving ? (
+                  <div className="anime-card-update-state"></div>
+                ) : (
+                  <Icons
+                    name={
+                      isInWatchlist
+                        ? "remove-from-watchlist"
+                        : "add-to-watchlist"
+                    }
+                    className={
+                      isInWatchlist
+                        ? "remove-from-watchlist-icon"
+                        : "add-to-watchlist-icon"
+                    }
+                  />
+                )}
               </button>
 
               <button
@@ -402,16 +423,20 @@ export function AnimeCard({
                   isFavorited ? "Remove from favorites" : "Add to favorites"
                 }
               >
-                <Icons
-                  name={
-                    isFavorited ? "remove-from-favorites" : "add-to-favorites"
-                  }
-                  className={
-                    isFavorited
-                      ? "remove-from-favorites-icon"
-                      : "add-to-favorites-icon"
-                  }
-                />
+                {isMarkingUnmarkingFavorite ? (
+                  <div className="anime-card-update-state"></div>
+                ) : (
+                  <Icons
+                    name={
+                      isFavorited ? "remove-from-favorites" : "add-to-favorites"
+                    }
+                    className={
+                      isFavorited
+                        ? "remove-from-favorites-icon"
+                        : "add-to-favorites-icon"
+                    }
+                  />
+                )}
               </button>
             </div>
           ) : (
