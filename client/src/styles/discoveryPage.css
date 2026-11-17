@@ -331,8 +331,7 @@
 
 .search-form:hover {
   border-color: var(--text);
-  box-shadow: tomato 0px 4px 10px -7px;
-  transform: translateY(-2px);
+
 }
 
 /* hides the browser's default search cancel button */
@@ -389,11 +388,9 @@
 }
 
 .search-form:focus-within {
-  border-color: var(--accent-strong);
+  border-color: var(--accent);
   transform: none;
 }
-
-
 
 .hero-search .search-form input {
   width: 100%;
@@ -406,6 +403,14 @@
   font: inherit;
   font-size: 18px;
   padding: 0;
+}
+
+.hero-search .search-form.submitted {
+  border-color: var(--accent-strong);
+}
+
+input.search-input.matched-submitted {
+  color: var(--accent-strong);
 }
 
 .hero-search .search-form input::placeholder {
@@ -613,10 +618,10 @@
 
   mask-image: linear-gradient(
     to bottom,
-    transparent 2%,
-    black 3%,
-    black 97%,
-    transparent 98%
+    transparent 2px,
+    black 6px,
+    black calc(100% - 3px),
+    transparent 100%
   );
 }
 

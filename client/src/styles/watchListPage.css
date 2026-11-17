@@ -114,8 +114,8 @@ ul.watchlist {
 
   mask-image: linear-gradient(
     to bottom,
-    transparent 12px,
-    black 18px,
+    transparent 10px,
+    black 15px,
     black calc(100% - 10px),
     transparent 100%
   );

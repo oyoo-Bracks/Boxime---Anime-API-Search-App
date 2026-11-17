@@ -83,6 +83,8 @@ export function DiscoveryPage({
       return anime ? [{ entry, anime }] : [];
     });
 
+    console.log("animeToDisplay Structure: ", animeToDisplay[0]);
+
   // Fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
   useEffect(() => {

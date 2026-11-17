@@ -91,6 +91,30 @@
   gap: 10px;
 }
 
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.loading {
+  mask: none;
+  -webkit-mask: none;
+  content: "";
+  width: 5px;
+  height: 5px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: var(--text);
+  border-right-color: var(--text);
+  border-bottom-color: var(--text);
+
+  border-radius: 50%;
+  animation: sort-spinner 0.7s linear infinite;
+}
+
 .list-view .anime-info .anime-rating {
   grid-area: rating;
 }
@@ -218,6 +242,7 @@
   font-family: var(--small-font);
   font-size: 0.8rem;
   line-height: 1.4;
+  padding: 3px 5px;
 }
 
 .grid-view .anime-card {
@@ -309,6 +334,12 @@
   width: 100%;
   align-items: top;
   justify-items: end;
+}
+
+.anime-card-actions:has(.anime-card-watchlist-message) {
+  display: flex;
+  gap: 5px;
+  flex-direction: row-reverse;
 }
 
 .grid-view .anime-card-actions-buttons {

@@ -21,10 +21,11 @@ export function SearchForm({
   className,
 }: SearchFormProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const matchCurrentSubmittedQuery = query.trim() === submittedQuery.trim();
 
   return (
     <form
-      className={className}
+      className={`${className} ${submittedQuery ? "submitted" : ""}` }
       onSubmit={(event) => {
         event.preventDefault();
         const searchTerm = query.trim();
@@ -41,6 +42,7 @@ export function SearchForm({
       <div className="search-icon" ></div>
 
       <input
+      className={`search-input ${matchCurrentSubmittedQuery && query ? "matched-submitted" : ""}`}
         name="search"
         type="search"
         ref={inputRef}

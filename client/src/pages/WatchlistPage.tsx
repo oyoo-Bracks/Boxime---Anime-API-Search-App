@@ -127,6 +127,7 @@ export function WatchlistPage({
       />
 
       <WatchlistController
+      submittedQuery={search.submittedQuery}
         searchMode={searchMode}
         submittedFormatOptions={search.submittedFormatOptions}
         submittedGenreOptions={search.submittedGenreOptions}

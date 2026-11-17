@@ -37,6 +37,7 @@ type WatchlistControllerProps = {
   watchlistSortOption: BoximeSortOptions;
   onSortChange: (sort: BoximeSortOptions) => void;
   onWatchlistSortChange: (sort: BoximeSortOptions) => void;
+  submittedQuery: string;
 } & Pick<
   ReturnType<typeof useWatchlistController>,
   | "searchMode"
@@ -49,6 +50,7 @@ type WatchlistControllerProps = {
 
 export function WatchlistController({
   searchMode,
+  submittedQuery,
   setSearchMode,
   query,
   onFormSubmit,
@@ -81,9 +83,9 @@ export function WatchlistController({
 }: WatchlistControllerProps) {
   return (
     <div className="watchlist-controller">
-      <div className="search-section">
+      <div className={`search-section ${submittedQuery ? "submitted" : ""}`}>
         <SearchForm
-          submittedQuery={query}
+          submittedQuery={submittedQuery}
           query={query}
           className="watchlist-search-form"
           onFormSubmit={(q) => onFormSubmit(q)}

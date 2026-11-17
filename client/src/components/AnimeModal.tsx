@@ -1,7 +1,11 @@
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import { BoximeAiringStatusLabel, type AniListAnime } from "../types/anime";
+import {
+  BoximeAiringStatusLabel,
+  type AniListAnime,
+  BoximeFormatLabel,
+} from "../types/anime";
 import { useState, type RefObject } from "react";
 import { Link } from "react-router";
 import "../styles/animeModal.css";
@@ -55,6 +59,16 @@ export function AnimeModal({
     selectedStatus !== (watchlistEntry?.status ?? "PLANNING");
 
   const [isSaving, setIsSaving] = useState(false);
+
+  const animeSequels =
+    anime.relations?.edges
+      .filter((edge) => edge.relationType === "SEQUEL")
+      .map((edge) => edge.node) ?? [];
+
+  const animePrequels =
+    anime.relations?.edges
+      .filter((edge) => edge.relationType === "PREQUEL")
+      .map((edge) => edge.node) ?? [];
 
   function handleEpisodeSelection(episode: number) {
     setSelectedProgress((prev) => (episode <= prev ? episode - 1 : episode));
@@ -129,8 +143,7 @@ export function AnimeModal({
           onClick={onClose}
           aria-label="Close anime details"
         >
-        <X size={16} strokeWidth={5} />
-          
+          <X size={16} strokeWidth={5} />
         </button>
 
         <div className="modal-poster-container">
@@ -169,6 +182,10 @@ export function AnimeModal({
           <h2 id="modal-anime-title">
             {anime.title.english ?? anime.title.romaji}
           </h2>
+          <span className="modal-anime-format">
+            {anime.format ? BoximeFormatLabel[anime.format] : "Format unknown"}
+          </span>
+
           <span className="modal-anime-year">
             {anime.seasonYear ?? "Year unknown"}
           </span>
@@ -185,7 +202,7 @@ export function AnimeModal({
           </span>
           <span className="modal-anime-episodes">
             {anime.episodes !== null
-              ? `${anime.episodes} episodes`
+              ? `${anime.episodes} ${anime.episodes > 1 ? "episodes" : "episode"}`
               : "No episode info"}
           </span>
 
@@ -198,6 +215,36 @@ export function AnimeModal({
             ) : (
               <p>No synopsis available.</p>
             )}
+
+            {(animePrequels.length > 0 || animeSequels.length > 0) && (
+              <div className="prequel-sequel-container">
+                {animePrequels.length > 0 && (
+                  <div className="prequel-container">
+                    <p>{animePrequels.length > 1 ? "Prequels:" : "Prequel:"}</p>
+                    <div className="prequel-list-container">
+                      {animePrequels.map((prequel) => (
+                        <p className="actual-prequel" key={prequel.id}>
+                          {prequel.title.english ?? prequel.title.romaji}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {animeSequels.length > 0 && (
+                  <div className="sequel-container">
+                    <p>{animeSequels.length > 1 ? "Sequels:" : "Sequel:"} </p>
+                    <div className="sequel-list-container">
+                      {animeSequels.map((sequel) => (
+                        <p className="actual-sequel" key={sequel.id}>
+                          {sequel.title.english ?? sequel.title.romaji}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {watchlistMessage && !isInWatchlist && (
@@ -205,8 +252,8 @@ export function AnimeModal({
           )}
         </div>
 
-        {!isInWatchlist ? (
-          isSignedIn ? (
+        {!isInWatchlist &&
+          (isSignedIn ? (
             <button
               className="watchlist-add-button"
               type="button"
@@ -220,8 +267,7 @@ export function AnimeModal({
               <Link to="/login">Sign in</Link> to add this anime to your
               watchlist.
             </p>
-          )
-        ) : null}
+          ))}
 
         {isInWatchlist && (
           <>
