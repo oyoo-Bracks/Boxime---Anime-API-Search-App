@@ -21,7 +21,6 @@ import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { ResultCount } from "../components/ResultCount.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
-import TestDialog from "../components/dialogTest.tsx";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -268,7 +267,6 @@ export function DiscoveryPage({
                 the stories that stay with you.
               </p>
 
-              <TestDialog />
             </div>
           </div>
 

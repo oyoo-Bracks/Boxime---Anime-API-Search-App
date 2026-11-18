@@ -1,21 +1,26 @@
-.default-dialog::backdrop {
-  background: rgb(0 0 0 / 60%);
-  backdrop-filter: blur(4px);
+.dialog::backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: min-max(5px, 20px);
+  background: rgb(1 25 54 / 82%);
+  backdrop-filter: blur(6px);
 }
 
-.default-dialog {
+.dialog {
   position: fixed;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
-
   width: min(90%, 450px);
-  padding: 24px;
-
+  padding: 20px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-
+  border-radius: 16px;
   background: var(--surface);
   color: var(--text);
-
   margin: 0;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 30%);
 }

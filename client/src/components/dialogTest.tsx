@@ -1,4 +1,4 @@
-import Dialog from "./dialog/Dialog";
+import Dialog from "./Dialog";
 import { useDialog } from "../hooks/useDialog";
 
 function TestDialog() {
@@ -10,10 +10,7 @@ function TestDialog() {
         Open dialog
       </button>
 
-      <Dialog
-        dialogRef={dialog.dialogRef}
-        onClose={dialog.close}
-      >
+      <Dialog dialogRef={dialog.dialogRef} onClose={dialog.close}>
         <h2>Hello!</h2>
         <p>This is my reusable dialog.</p>
       </Dialog>

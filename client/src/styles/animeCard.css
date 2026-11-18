@@ -259,12 +259,16 @@
 }
 
 .anime-card-watchlist-message {
-  grid-column: 1 / -1;
   color: var(--muted);
   font-family: var(--small-font);
   font-size: 0.8rem;
   line-height: 1.4;
   padding: 3px 5px;
+}
+
+.grid-view .anime-card-watchlist-message {
+  text-align: center;
+  flex: 1;
 }
 
 .grid-view .anime-card {

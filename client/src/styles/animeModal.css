@@ -71,6 +71,13 @@
   align-items: center;
 }
 
+.non-entry-modal-actions-container {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .anime-modal.non-entry-modal .prequel-sequel-container {
   grid-area: relatedContainer;
   display: flex;
@@ -137,11 +144,25 @@
   font-weight: 700;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    transform 160ms ease;
+    background-color 300ms ease,
+    transform 300ms ease;
   width: fit-content;
   justify-self: end;
   align-self: start;
+}
+
+.watchlist-mark-as-favorite-button {
+  padding: 5px 10px;
+  border: 1px solid var(--text);
+  border-radius: 8px;
+  background: transparent;
+  color:  var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 300ms ease,
+    transform 300ms ease;
 }
 
 .modal-anime-format {
@@ -172,6 +193,12 @@
     black calc(100% - 10px),
     transparent 100%
   );
+}
+
+.modal-error-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .modal-anime-description::-webkit-scrollbar,
@@ -273,8 +300,6 @@ select#select-status {
     transform 150ms ease;
 }
 
-
-
 select#select-status:hover {
   transform: translateY(-1px);
 }
@@ -321,7 +346,6 @@ select#select-status.select-status.paused::picker-icon {
 select#select-status.select-status.planning::picker-icon {
   background-color: var(--planning);
 }
-
 
 select#select-status:open::picker-icon {
   transform: scaleY(-1);

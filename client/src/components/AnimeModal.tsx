@@ -11,16 +11,19 @@ import { Link } from "react-router";
 import "../styles/animeModal.css";
 import type { WatchlistEntry } from "../api/watchlist";
 import { X } from "lucide-react";
+import { useAnimeActions } from "../hooks/useAnimeActions";
+import { useDialog } from "../hooks/useDialog";
+import Dialog from "./Dialog";
 
 type AnimeModalProps = {
   anime: AniListAnime;
   onClose: () => void;
   modalRef: RefObject<HTMLDivElement | null>;
-  onAddToWatchlist?: (animeId: number) => Promise<void>;
-  onRemoveFromWatchlist?: (animeId: number) => Promise<void>;
+  onAddToWatchlist: (animeId: number) => Promise<void>;
+  onRemoveFromWatchlist: (animeId: number) => Promise<void>;
   isSignedIn?: boolean;
   watchlistEntry?: WatchlistEntry;
-  onEditWatchlistEntry?: (
+  onEditWatchlistEntry: (
     animeId: number,
     status: WatchlistEntry["status"],
     progress: number,
@@ -43,12 +46,31 @@ export function AnimeModal({
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
     useState<boolean>(false);
 
-  const [isAdding, setIsAdding] = useState(false);
-  const [watchlistMessage, setWatchlistMessage] = useState("");
   const isInWatchlist = !!watchlistEntry;
+  const dialog = useDialog();
+
+  const {
+    isUpdatingWatchlist,
+    isUpdatingFavorite,
+    watchlistError,
+    handleWatchlistToggle,
+    handleFavoriteToggle,
+    isFavorited,
+    setWatchlistMessage,
+  } = useAnimeActions({
+    animeId: anime.id,
+    isInWatchlist,
+    onAddToWatchlist,
+    onRemoveFromWatchlist,
+  });
+
   const [selectedProgress, setSelectedProgress] = useState(
     watchlistEntry?.progress ?? 0,
   );
+
+  const [confirmationAction, setConfirmationAction] = useState<
+    "remove-watchlist" | "remove-favorite" | null
+  >(null);
 
   const [selectedStatus, setSelectedStatus] = useState<
     WatchlistEntry["status"]
@@ -74,41 +96,13 @@ export function AnimeModal({
     setSelectedProgress((prev) => (episode <= prev ? episode - 1 : episode));
   }
 
-  async function handleRemoveFromWatchlist() {
-    if (!onRemoveFromWatchlist) {
-      return;
-    }
-
-    setWatchlistMessage("Removing from your watchlist...");
-
-    try {
-      await onRemoveFromWatchlist(anime.id);
-    } catch (error) {
-      setWatchlistMessage(
-        error instanceof Error ? error.message : "Could not remove this anime.",
-      );
-    } finally {
-      setWatchlistMessage("");
-    }
-  }
-
   async function handleAddToWatchlist() {
-    if (!onAddToWatchlist) {
-      return;
-    }
-
-    setIsAdding(true);
     setWatchlistMessage("");
 
-    try {
-      await onAddToWatchlist(anime.id);
+    const success = await handleWatchlistToggle();
+
+    if (success) {
       setWatchlistMessage("Added to your watchlist.");
-    } catch (error) {
-      setWatchlistMessage(
-        error instanceof Error ? error.message : "Could not add this anime.",
-      );
-    } finally {
-      setIsAdding(false);
     }
   }
 
@@ -126,250 +120,399 @@ export function AnimeModal({
     }
   }
 
+  async function handleConfirmation() {
+    if (confirmationAction === "remove-watchlist") {
+      const success = await handleWatchlistToggle();
+
+      if (!success) return;
+    }
+
+    if (confirmationAction === "remove-favorite") {
+      handleFavoriteToggle();
+    }
+
+    dialog.close();
+    setConfirmationAction(null);
+  }
+
+  function requestWatchlistRemoval() {
+    setConfirmationAction("remove-watchlist");
+    dialog.open();
+  }
+
+  function requestFavoriteRemoval() {
+    setConfirmationAction("remove-favorite");
+    dialog.open();
+  }
+
+  function renderConfirmationDialog() {
+    const isRemovingWatchlist = confirmationAction === "remove-watchlist";
+    const isConfirming = isUpdatingWatchlist || isUpdatingFavorite;
+
+    return (
+      <Dialog
+        dialogRef={dialog.dialogRef}
+        onClose={dialog.close}
+        showCloseButton={false}
+        className="anime-card-confirmation-dialog"
+      >
+        <h2 className="anime-card-dialog-confirmation-title">
+          {isRemovingWatchlist
+            ? "Remove from watchlist?"
+            : "Remove from favorites?"}
+        </h2>
+
+        <p className="anime-card-dialog-anime-title">
+          {anime.title.english ?? anime.title.romaji}
+        </p>
+
+        <p className="anime-card-dialog-confirmation-message">
+          Are you sure you want to{" "}
+          {isRemovingWatchlist
+            ? "remove this anime from your watchlist"
+            : "remove this anime from your favorites"}
+          ?
+        </p>
+
+        {(watchlistError || updateError) && (
+          <div className="dialog-error-container">
+            <p className="dialog-error-message" role="alert">
+              Watchlist Error: {watchlistError}
+            </p>
+            <p className="dialog-error-message" role="alert">
+              Update Error: {updateError}
+            </p>
+          </div>
+        )}
+
+        <div className="anime-card-dialog-button-container">
+          <button
+            className="anime-card-dialog-cancel-button"
+            type="button"
+            onClick={() => {
+              dialog.close();
+              setConfirmationAction(null);
+            }}
+            disabled={isConfirming}
+          >
+            Cancel
+          </button>
+
+          <button
+            className="anime-card-dialog-confirm-button"
+            type="button"
+            onClick={() => void handleConfirmation()}
+            disabled={isConfirming}
+          >
+            {isConfirming ? "Removing..." : "Confirm"}
+          </button>
+        </div>
+      </Dialog>
+    );
+  }
 
   return (
-    <div className="anime-modal-overlay" onClick={onClose}>
-      <div
-        ref={modalRef}
-        className={`anime-modal ${isInWatchlist ? "entry-modal" : "non-entry-modal"}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-anime-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button
-          className="modal-close"
-          autoFocus
-          type="button"
-          onClick={onClose}
-          aria-label="Close anime details"
+    <>
+      <div className="anime-modal-overlay" onClick={onClose}>
+        <div
+          ref={modalRef}
+          className={`anime-modal ${isInWatchlist ? "entry-modal" : "non-entry-modal"}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-anime-title"
+          onClick={(event) => event.stopPropagation()}
         >
-          <X size={16} strokeWidth={5} />
-        </button>
+          <button
+            className="modal-close"
+            autoFocus
+            type="button"
+            onClick={onClose}
+            aria-label="Close anime details"
+          >
+            <X size={16} strokeWidth={5} />
+          </button>
 
-        <div className="modal-poster-container">
-          {modalPosterFailedToLoad ||
-          (!anime.coverImage.extraLarge && !anime.coverImage.large) ? (
-            <div className="modal-poster-fallback" aria-hidden="true">
-              <span>BOXIME</span>
-              <span>No poster available</span>
-            </div>
-          ) : (
-            <img
-              className="modal-poster-image"
-              src={
-                anime.coverImage.extraLarge
-                  ? anime.coverImage.extraLarge
-                  : anime.coverImage.large || undefined
-              }
-              alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-              onLoad={(event) => {
-                console.log("Loaded image URL:", event.currentTarget.src);
-                console.log("Image dimensions:", {
-                  width: event.currentTarget.naturalWidth,
-                  height: event.currentTarget.naturalHeight,
-                });
-                console.log("large: ", anime.coverImage.large);
-                console.log("extraLarge: ", anime.coverImage.extraLarge);
-              }}
-              onError={() => {
-                setModalPosterFailedToLoad(true);
-              }}
-            />
-          )}
-        </div>
-
-        <div className="modal-details">
-          <h2 id="modal-anime-title">
-            {anime.title.english ?? anime.title.romaji}
-          </h2>
-          <span className="modal-anime-format">
-            {anime.format ? BoximeFormatLabel[anime.format] : "Format unknown"}
-          </span>
-
-          <span className="modal-anime-year">
-            {anime.seasonYear ?? "Year unknown"}
-          </span>
-
-          <span className="modal-anime-score">
-            {anime.averageScore !== null
-              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
-              : "No score"}
-          </span>
-          <span className="modal-anime-airing-status">
-            {anime.status
-              ? BoximeAiringStatusLabel[anime.status]
-              : "Status unknown"}
-          </span>
-          <span className="modal-anime-episodes">
-            {anime.episodes !== null
-              ? `${anime.episodes} ${anime.episodes > 1 ? "episodes" : "episode"}`
-              : "No episode info"}
-          </span>
-
-          <div className="modal-anime-genres">{anime.genres?.join(" · ")}</div>
-          <div className="modal-anime-description">
-            {anime.description ? (
-              <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
-                {anime.description}
-              </ReactMarkdown>
-            ) : (
-              <p>No synopsis available.</p>
-            )}
-
-            {(animePrequels.length > 0 || animeSequels.length > 0) && (
-              <div className="prequel-sequel-container">
-                {animePrequels.length > 0 && (
-                  <div className="prequel-container">
-                    <p>{animePrequels.length > 1 ? "Prequels:" : "Prequel:"}</p>
-                    <div className="prequel-list-container">
-                      {animePrequels.map((prequel) => (
-                        <p className="actual-prequel" key={prequel.id}>
-                          {prequel.title.english ?? prequel.title.romaji}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {animeSequels.length > 0 && (
-                  <div className="sequel-container">
-                    <p>{animeSequels.length > 1 ? "Sequels:" : "Sequel:"} </p>
-                    <div className="sequel-list-container">
-                      {animeSequels.map((sequel) => (
-                        <p className="actual-sequel" key={sequel.id}>
-                          {sequel.title.english ?? sequel.title.romaji}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                )}
+          <div className="modal-poster-container">
+            {modalPosterFailedToLoad ||
+            (!anime.coverImage.extraLarge && !anime.coverImage.large) ? (
+              <div className="modal-poster-fallback" aria-hidden="true">
+                <span>BOXIME</span>
+                <span>No poster available</span>
               </div>
+            ) : (
+              <img
+                className="modal-poster-image"
+                src={
+                  anime.coverImage.extraLarge
+                    ? anime.coverImage.extraLarge
+                    : anime.coverImage.large || undefined
+                }
+                alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                onLoad={(event) => {
+                  console.log("Loaded image URL:", event.currentTarget.src);
+                  console.log("Image dimensions:", {
+                    width: event.currentTarget.naturalWidth,
+                    height: event.currentTarget.naturalHeight,
+                  });
+                  console.log("large: ", anime.coverImage.large);
+                  console.log("extraLarge: ", anime.coverImage.extraLarge);
+                }}
+                onError={() => {
+                  setModalPosterFailedToLoad(true);
+                }}
+              />
             )}
           </div>
 
-          {watchlistMessage && !isInWatchlist && (
-            <p role="status">{watchlistMessage}</p>
-          )}
-        </div>
+          <div className="modal-details">
+            <h2 id="modal-anime-title">
+              {anime.title.english ?? anime.title.romaji}
+            </h2>
+            <span className="modal-anime-format">
+              {anime.format
+                ? BoximeFormatLabel[anime.format]
+                : "Format unknown"}
+            </span>
 
-        {!isInWatchlist &&
-          (isSignedIn ? (
-            <button
-              className="watchlist-add-button"
-              type="button"
-              onClick={handleAddToWatchlist}
-              disabled={isAdding}
-            >
-              {isAdding ? "Adding..." : "Add to watchlist"}
-            </button>
-          ) : (
-            <p>
-              <Link to="/login">Sign in</Link> to add this anime to your
-              watchlist.
-            </p>
-          ))}
+            <span className="modal-anime-year">
+              {anime.seasonYear ?? "Year unknown"}
+            </span>
 
-        {isInWatchlist && (
-          <>
-            <div className="modal-watchlist-actions">
-              {updateError && (
-                <p className="error" role="alert">
-                  {updateError}
-                </p>
+            <span className="modal-anime-score">
+              {anime.averageScore !== null
+                ? `★ ${(anime.averageScore / 10).toFixed(1)}`
+                : "No score"}
+            </span>
+            <span className="modal-anime-airing-status">
+              {anime.status
+                ? BoximeAiringStatusLabel[anime.status]
+                : "Status unknown"}
+            </span>
+            <span className="modal-anime-episodes">
+              {anime.episodes !== null
+                ? `${anime.episodes} ${anime.episodes > 1 ? "episodes" : "episode"}`
+                : "No episode info"}
+            </span>
+
+            <div className="modal-anime-genres">
+              {anime.genres?.join(" · ")}
+            </div>
+            <div className="modal-anime-description">
+              {anime.description ? (
+                <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+                  {anime.description}
+                </ReactMarkdown>
+              ) : (
+                <p>No synopsis available.</p>
               )}
 
-              <div className="status-select-and-save-button-container">
-                <div className="status-select-container">
-                  <label
-                    htmlFor="select-status-label"
-                    className="watchlist-modal-status"
-                  >
-                    Status
-                  </label>
-                  <select
-                  className={`select-status ${selectedStatus.toLowerCase()}`}
-                    id="select-status"
-                    value={selectedStatus}
-                    onChange={(event) =>
-                      setSelectedStatus(
-                        event.target.value as WatchlistEntry["status"],
-                      )
-                    }
-                  >
-                    <option className="current" value="PLANNING">
-                      Planning
-                    </option>
-                    <option value="WATCHING">Watching</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="PAUSED">Paused</option>
-                    <option value="DROPPED">Dropped</option>
-                  </select>
+              {(animePrequels.length > 0 || animeSequels.length > 0) && (
+                <div className="prequel-sequel-container">
+                  {animePrequels.length > 0 && (
+                    <div className="prequel-container">
+                      <p>
+                        {animePrequels.length > 1 ? "Prequels:" : "Prequel:"}
+                      </p>
+                      <div className="prequel-list-container">
+                        {animePrequels.map((prequel) => (
+                          <p className="actual-prequel" key={prequel.id}>
+                            {prequel.title.english ?? prequel.title.romaji}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {animeSequels.length > 0 && (
+                    <div className="sequel-container">
+                      <p>{animeSequels.length > 1 ? "Sequels:" : "Sequel:"} </p>
+                      <div className="sequel-list-container">
+                        {animeSequels.map((sequel) => (
+                          <p className="actual-sequel" key={sequel.id}>
+                            {sequel.title.english ?? sequel.title.romaji}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
+              )}
+            </div>
+          </div>
+
+          {!isInWatchlist &&
+            (isSignedIn ? (
+              <div className="non-entry-modal-actions-container">
                 <button
-                  className="watchlist-save-button"
+                  className="watchlist-add-button"
                   type="button"
-                  onClick={handleSaveChanges}
-                  disabled={!hasUnsavedChanges}
+                  onClick={handleAddToWatchlist}
+                  disabled={isUpdatingWatchlist}
                 >
-                  {isSaving ? "Saving..." : "Save changes"}
+                  {isUpdatingWatchlist ? "Adding..." : "Add to watchlist"}
+                </button>
+
+                <button
+                  className="watchlist-mark-as-favorite-button"
+                  type="button"
+                  onClick={() => {
+                    if (isFavorited) {
+                      requestFavoriteRemoval();
+                    } else {
+                      handleFavoriteToggle();
+                    }
+                  }}
+                  disabled={isUpdatingFavorite}
+                >
+                  {isUpdatingFavorite
+                    ? "Updating..."
+                    : isFavorited
+                      ? "★ Favorited"
+                      : "☆ Mark as favorite"}
                 </button>
               </div>
+            ) : (
+              <p>
+                <Link to="/login">Sign in</Link> to add this anime to your
+                watchlist.
+              </p>
+            ))}
 
-              <fieldset className="watchlist-modal-progress">
-                <legend>
-                  Episodes watched ({selectedProgress}
-                  {anime.episodes !== null ? ` / ${anime.episodes}` : ""})
-                </legend>
+          {isInWatchlist && (
+            <>
+              <div className="modal-watchlist-actions">
+                <div className="status-select-and-save-button-container">
+                  <div className="status-select-container">
+                    <label
+                      htmlFor="select-status-label"
+                      className="watchlist-modal-status"
+                    >
+                      Status
+                    </label>
+                    <select
+                      className={`select-status ${selectedStatus.toLowerCase()}`}
+                      id="select-status"
+                      value={selectedStatus}
+                      onChange={(event) =>
+                        setSelectedStatus(
+                          event.target.value as WatchlistEntry["status"],
+                        )
+                      }
+                    >
+                      <option className="current" value="PLANNING">
+                        Planning
+                      </option>
+                      <option value="WATCHING">Watching</option>
+                      <option value="COMPLETED">Completed</option>
+                      <option value="PAUSED">Paused</option>
+                      <option value="DROPPED">Dropped</option>
+                    </select>
+                  </div>
+                  <button
+                    className="watchlist-save-button"
+                    type="button"
+                    onClick={handleSaveChanges}
+                    disabled={!hasUnsavedChanges}
+                  >
+                    {isSaving ? "Saving..." : "Save changes"}
+                  </button>
 
-                {anime.episodes === null ? (
-                  <p>Episode count unavailable.</p>
-                ) : (
-                  <div className="watchlist-episode-list">
-                    {Array.from(
-                      { length: anime.episodes },
-                      (_, index) => index + 1,
-                    ).map((episode) => {
-                      const isSaved = episode <= watchlistEntry!.progress;
-                      const isSelected = episode <= selectedProgress;
-                      const isNewSelection = isSelected && !isSaved;
-                      const isNextEpisode = episode === selectedProgress + 1;
+                  <button
+                    className="watchlist-mark-as-favorite-button"
+                    type="button"
+                    disabled={isUpdatingFavorite}
+                    onClick={() => {
+                      if (isFavorited) {
+                        requestFavoriteRemoval();
+                      } else {
+                        handleFavoriteToggle();
+                      }
+                    }}
+                  >
+                    {isUpdatingFavorite
+                      ? "Updating..."
+                      : isFavorited
+                        ? "★ Favorited"
+                        : "☆ Mark as favorite"}
+                  </button>
+                </div>
 
-                      return (
-                        <label
-                          className={`episode-label ${
-                            isSaved ? "watched" : ""
-                          } ${isNewSelection || isSelected ? "selected" : ""}`}
-                          key={episode}
-                        >
-                          <input
-                            className={`episode-checkbox ${
+                <fieldset className="watchlist-modal-progress">
+                  <legend>
+                    Episodes watched ({selectedProgress}
+                    {anime.episodes !== null ? ` / ${anime.episodes}` : ""})
+                  </legend>
+
+                  {anime.episodes === null ? (
+                    <p>Episode count unavailable.</p>
+                  ) : (
+                    <div className="watchlist-episode-list">
+                      {Array.from(
+                        { length: anime.episodes },
+                        (_, index) => index + 1,
+                      ).map((episode) => {
+                        const isSaved = episode <= watchlistEntry!.progress;
+                        const isSelected = episode <= selectedProgress;
+                        const isNewSelection = isSelected && !isSaved;
+                        const isNextEpisode = episode === selectedProgress + 1;
+
+                        return (
+                          <label
+                            className={`episode-label ${
                               isSaved ? "watched" : ""
                             } ${isNewSelection || isSelected ? "selected" : ""}`}
-                            type="checkbox"
-                            checked={isSelected}
-                            disabled={!isSelected && !isNextEpisode}
-                            onChange={() => handleEpisodeSelection(episode)}
-                          />
-                          Episode {episode}
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </fieldset>
-              <div className="modal-action-buttons-container">
-                <button
-                  className="modal-remove-from-watchlist-button"
-                  onClick={handleRemoveFromWatchlist}
-                >
-                  Remove from watchlist
-                </button>
+                            key={episode}
+                          >
+                            <input
+                              className={`episode-checkbox ${
+                                isSaved ? "watched" : ""
+                              } ${isNewSelection || isSelected ? "selected" : ""}`}
+                              type="checkbox"
+                              checked={isSelected}
+                              disabled={!isSelected && !isNextEpisode}
+                              onChange={() => handleEpisodeSelection(episode)}
+                            />
+                            Episode {episode}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </fieldset>
+                <div className="modal-action-buttons-container">
+                  <button
+                    type="button"
+                    className="modal-remove-from-watchlist-button"
+                    disabled={isUpdatingWatchlist}
+                    onClick={requestWatchlistRemoval}
+                  >
+                    {" "}
+                    {isUpdatingWatchlist
+                      ? "Removing..."
+                      : "Remove from watchlist"}
+                  </button>
+                  {(watchlistError || updateError) && (
+                    <div className="modal-error-container">
+                      {watchlistError && (
+                        <p className="error" role="alert">
+                          Watchlist Operation error: {watchlistError}
+                        </p>
+                      )}
+                      {updateError && (
+                        <p className="error" role="alert">
+                          Update error: {updateError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+
+      {renderConfirmationDialog()}
+    </>
   );
 }

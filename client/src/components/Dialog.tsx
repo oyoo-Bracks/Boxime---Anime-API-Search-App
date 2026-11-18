@@ -1,4 +1,6 @@
 import type { ReactNode, RefObject } from "react";
+import "../styles/dialog.css";
+import "../styles/animeCardDialog.css";
 
 type DialogProps = {
   children: ReactNode;
@@ -13,7 +15,7 @@ function Dialog({
   dialogRef,
   onClose,
   showCloseButton = true,
-  className = "default-dialog",
+  className = "dialog",
 }: DialogProps) {
   function handleBackdropClick(event: React.MouseEvent<HTMLDialogElement>) {
     const dialog = dialogRef.current;
@@ -36,7 +38,7 @@ function Dialog({
   return (
     <dialog
       ref={dialogRef}
-      className={className}
+      className={`dialog ${className}`}
       onClick={handleBackdropClick}
       onClose={onClose}
     >

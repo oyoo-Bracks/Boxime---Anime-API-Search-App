@@ -9,7 +9,8 @@ import { Icons } from "./icons/Icons.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import "../styles/animeCard.css";
 import { useDialog } from "../hooks/useDialog.ts";
-import Dialog from "./dialog/Dialog";
+import Dialog from "./Dialog.tsx";
+import { useAnimeActions } from "../hooks/useAnimeActions";
 
 type AnimeCardProps = {
   anime: AniListAnime;
@@ -38,18 +39,26 @@ export function AnimeCard({
 }: AnimeCardProps) {
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
-  const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
-  const [watchlistError, setWatchlistError] = useState("");
-  const [isFavorited, setIsFavorited] = useState(false);
-  const [isAddingRemoving, setIsAddingRemoving] = useState(false);
-  const [isMarkingUnmarkingFavorite, setIsMarkingUnmarkingFavorite] =
-    useState(false);
 
   const dialog = useDialog();
 
   const [confirmationAction, setConfirmationAction] = useState<
     "remove-watchlist" | "remove-favorite" | null
   >(null);
+
+  const {
+    isUpdatingWatchlist,
+    isUpdatingFavorite,
+    watchlistError,
+    handleWatchlistToggle,
+    isFavorited,
+    handleFavoriteToggle,
+  } = useAnimeActions({
+    animeId: anime.id,
+    isInWatchlist,
+    onAddToWatchlist,
+    onRemoveFromWatchlist,
+  });
 
   function requestWatchlistRemoval() {
     setConfirmationAction("remove-watchlist");
@@ -62,56 +71,18 @@ export function AnimeCard({
   }
 
   async function handleConfirmation() {
-    try {
-      if (confirmationAction === "remove-watchlist") {
-        setIsUpdatingWatchlist(true);
-        setWatchlistError("");
+    if (confirmationAction === "remove-watchlist") {
+      const success = await handleWatchlistToggle();
 
-        await onRemoveFromWatchlist(anime.id);
-      }
-
-      if (confirmationAction === "remove-favorite") {
-        setIsMarkingUnmarkingFavorite(true);
-        setIsFavorited(false);
-      }
-
-      dialog.close();
-      setConfirmationAction(null);
-    } catch (error) {
-      setWatchlistError(
-        error instanceof Error
-          ? error.message
-          : "Could not update your watchlist.",
-      );
-    } finally {
-      setIsUpdatingWatchlist(false);
-      setIsMarkingUnmarkingFavorite(false);
-    }
-  }
-
-  async function handleWatchlistToggle() {
-    if (isInWatchlist) {
-      requestWatchlistRemoval();
-      return;
+      if (!success) return;
     }
 
-    setIsUpdatingWatchlist(true);
-    setWatchlistError("");
-    setIsAddingRemoving(true);
-
-    try {
-      await onAddToWatchlist(anime.id);
-    } catch (error) {
-      setWatchlistError(
-        error instanceof Error
-          ? error.message
-          : "Could not update your watchlist.",
-      );
-    } finally {
-      setIsUpdatingWatchlist(false);
-      setIsAddingRemoving(false);
-      setIsMarkingUnmarkingFavorite(false);
+    if (confirmationAction === "remove-favorite") {
+      handleFavoriteToggle();
     }
+
+    dialog.close();
+    setConfirmationAction(null);
   }
 
   function openAnimeDetails() {
@@ -122,46 +93,63 @@ export function AnimeCard({
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
-    const isConfirming = isUpdatingWatchlist || isMarkingUnmarkingFavorite;
+    const isConfirming = isUpdatingWatchlist;
 
     return (
       <Dialog
         dialogRef={dialog.dialogRef}
         onClose={dialog.close}
         showCloseButton={false}
-        className="confirmation-dialog"
+        className="anime-card-confirmation-dialog"
       >
-        <h2>
+        <h2 className="anime-card-dialog-confirmation-title">
           {isRemovingWatchlist
             ? "Remove from watchlist?"
             : "Remove from favorites?"}
         </h2>
 
-        <p>
+        <p className="anime-card-dialog-anime-title">
+          {anime.title.english ?? anime.title.romaji}
+        </p>
+
+        <p className="anime-card-dialog-confirmation-message">
           Are you sure you want to{" "}
           {isRemovingWatchlist
             ? "remove this anime from your watchlist"
             : "remove this anime from your favorites"}
           ?
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            dialog.close();
-            setConfirmationAction(null);
-          }}
-          disabled={isConfirming}
-        >
-          Cancel
-        </button>
 
-        <button
-          type="button"
-          onClick={() => void handleConfirmation()}
-          disabled={isConfirming}
-        >
-          {isConfirming ? "Removing..." : "Confirm"}
-        </button>
+        {watchlistError && (
+          <div className="dialog-error-container">
+            <p className="dialog-error-message" role="alert">
+              Watchlist Error: {watchlistError}
+            </p>
+          </div>
+        )}
+
+        <div className="anime-card-dialog-button-container">
+          <button
+            className="anime-card-dialog-cancel-button"
+            type="button"
+            onClick={() => {
+              dialog.close();
+              setConfirmationAction(null);
+            }}
+            disabled={isConfirming}
+          >
+            Cancel
+          </button>
+
+          <button
+            className="anime-card-dialog-confirm-button"
+            type="button"
+            onClick={() => void handleConfirmation()}
+            disabled={isConfirming}
+          >
+            {isConfirming ? "Removing..." : "Confirm"}
+          </button>
+        </div>
       </Dialog>
     );
   }
@@ -289,12 +277,18 @@ export function AnimeCard({
                       : "add-to-watchlist-button"
                   }
                   type="button"
-                  onClick={() => void handleWatchlistToggle()}
+                  onClick={() => {
+                    if (isInWatchlist) {
+                      requestWatchlistRemoval();
+                    } else {
+                      void handleWatchlistToggle();
+                    }
+                  }}
                   disabled={isUpdatingWatchlist}
                   aria-busy={isUpdatingWatchlist}
                   aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
                 >
-                  {isAddingRemoving ? (
+                  {isUpdatingWatchlist ? (
                     <div className="anime-card-update-state"></div>
                   ) : (
                     <Icons
@@ -323,16 +317,18 @@ export function AnimeCard({
                     if (isFavorited) {
                       requestFavoriteRemoval();
                     } else {
-                      setIsFavorited(true);
+                      handleFavoriteToggle();
                     }
                   }}
+                  disabled={isUpdatingFavorite}
+                  aria-busy={isUpdatingFavorite}
                   aria-pressed={isFavorited}
                   aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
                   title={
                     isFavorited ? "Remove from favorites" : "Add to favorites"
                   }
                 >
-                  {isMarkingUnmarkingFavorite ? (
+                  {isUpdatingFavorite ? (
                     <div className="anime-card-update-state"></div>
                   ) : (
                     <Icons
@@ -491,12 +487,18 @@ export function AnimeCard({
                       : "add-to-watchlist-button"
                   }
                   type="button"
-                  onClick={() => void handleWatchlistToggle()}
+                  onClick={() => {
+                    if (isInWatchlist) {
+                      requestWatchlistRemoval();
+                    } else {
+                      void handleWatchlistToggle();
+                    }
+                  }}
                   disabled={isUpdatingWatchlist}
                   aria-busy={isUpdatingWatchlist}
                   aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
                 >
-                  {isAddingRemoving ? (
+                  {isUpdatingWatchlist ? (
                     <div className="anime-card-update-state"></div>
                   ) : (
                     <Icons
@@ -525,16 +527,18 @@ export function AnimeCard({
                     if (isFavorited) {
                       requestFavoriteRemoval();
                     } else {
-                      setIsFavorited(true);
+                      handleFavoriteToggle();
                     }
                   }}
+                  disabled={isUpdatingFavorite}
+                  aria-busy={isUpdatingFavorite}
                   aria-pressed={isFavorited}
                   aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
                   title={
                     isFavorited ? "Remove from favorites" : "Add to favorites"
                   }
                 >
-                  {isMarkingUnmarkingFavorite ? (
+                  {isUpdatingFavorite ? (
                     <div className="anime-card-update-state"></div>
                   ) : (
                     <Icons
