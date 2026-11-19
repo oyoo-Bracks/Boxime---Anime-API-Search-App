@@ -177,13 +177,7 @@ export function AnimeCard({
               openAnimeDetails();
             }
           }}
-          onClick={(event) => {
-            if (
-              event.target instanceof Element &&
-              event.target.closest(".anime-card-actions")
-            ) {
-              return;
-            }
+          onClick={() => {
             openAnimeDetails();
           }}
         >
@@ -249,10 +243,7 @@ export function AnimeCard({
             </span>
           </div>
 
-          <div
-            className="anime-card-actions"
-            onClick={(event) => event.stopPropagation()}
-          >
+          <div className="anime-card-actions">
             {isReadOnly ? (
               <button
                 className={
@@ -287,7 +278,8 @@ export function AnimeCard({
                       : "add-to-watchlist-button"
                   }
                   type="button"
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.stopPropagation();
                     if (isInWatchlist) {
                       requestWatchlistRemoval();
                     } else {
@@ -323,7 +315,8 @@ export function AnimeCard({
                       : "add-to-favorites-button"
                   }
                   type="button"
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.stopPropagation();
                     if (isFavorited) {
                       requestFavoriteRemoval();
                     } else {
@@ -378,14 +371,7 @@ export function AnimeCard({
         <article
           className="anime-card"
           tabIndex={0}
-          onClick={(event) => {
-            if (
-              event.target instanceof Element &&
-              event.target.closest(".anime-card-actions")
-            ) {
-              return;
-            }
-
+          onClick={() => {
             openAnimeDetails();
           }}
         >
@@ -461,7 +447,7 @@ export function AnimeCard({
 
           <div
             className="anime-card-actions"
-            onClick={(event) => event.stopPropagation()}
+            
           >
             {isReadOnly ? (
               <button
@@ -497,7 +483,8 @@ export function AnimeCard({
                       : "add-to-watchlist-button"
                   }
                   type="button"
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.stopPropagation();
                     if (isInWatchlist) {
                       requestWatchlistRemoval();
                     } else {
@@ -533,7 +520,8 @@ export function AnimeCard({
                       : "add-to-favorites-button"
                   }
                   type="button"
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.stopPropagation();
                     if (isFavorited) {
                       requestFavoriteRemoval();
                     } else {
