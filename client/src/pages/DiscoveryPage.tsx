@@ -21,6 +21,7 @@ import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { ResultCount } from "../components/ResultCount.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
+import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -37,6 +38,7 @@ export function DiscoveryPage({
   onLogout,
 }: DiscoveryPageProps) {
   const animeData = useAnimeContext();
+  const { relatedAnimeCache } = animeData;
   const { search, handleSearchSubmit, handleFilterSubmit } = useAnimeSearch({
     getAnime: animeData.getAnime,
     search: animeData.search,
@@ -56,6 +58,12 @@ export function DiscoveryPage({
 
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
+
+  const { handleOpenRelatedAnime } = useRelatedAnime(
+    openAnimeModal,
+    relatedAnimeCache,
+  );
+
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const { genres, initializeAnimeData, fetchAnimeCatalog } = animeData;
@@ -267,7 +275,6 @@ export function DiscoveryPage({
                 Discover anime, explore new worlds, and start keeping track of
                 the stories that stay with you.
               </p>
-
             </div>
           </div>
 
@@ -392,8 +399,8 @@ export function DiscoveryPage({
                 {animeToDisplay.length > 0 ? (
                   animeToDisplay.map((item) => (
                     <AnimeCard
-                    updateError={updateError}
-                    setUpdateError={setUpdateError}
+                      updateError={updateError}
+                      setUpdateError={setUpdateError}
                       viewMode={viewMode}
                       key={item.id}
                       anime={item}
@@ -689,6 +696,7 @@ export function DiscoveryPage({
 
       {selectedAnime && (
         <AnimeModal
+          onOpenRelatedAnime={handleOpenRelatedAnime}
           key={selectedAnime.id}
           anime={selectedAnime}
           onClose={closeAnimeModal}

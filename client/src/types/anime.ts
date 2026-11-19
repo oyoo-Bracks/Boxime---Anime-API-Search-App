@@ -1,4 +1,16 @@
 
+export type AniListAnimeRelation = {
+  id: number;
+  format?: string | null;
+  title: {
+    romaji: string | null;
+    english: string | null;
+  };
+  coverImage: {
+    large: string | null;
+  };
+};
+
 export type AniListAnime = {
   id: number;
   title: {
@@ -18,6 +30,8 @@ export type AniListAnime = {
   genres: string[] | null;
   description: string | null;
   episodes: number | null;
+
+
 
   // Additional anime details
   format?: string | null;

@@ -65,7 +65,7 @@
     "description description description description";
   gap: 5px;
   height: 100%;
-  max-height:450px;
+  max-height: 450px;
   min-width: 0;
   min-height: 0;
   align-items: center;
@@ -98,21 +98,6 @@
   justify-content: end;
 }
 
-.anime-modal.non-entry-modal .prequel-sequel-container {
-  grid-area: relatedContainer;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 100%;
-  justify-content: center;
-}
-
-.anime-modal.entry-modal .prequel-sequel-container {
-  display: grid;
-  grid-template-columns: auto-fill;
-  gap: 5px;
-}
-
 .prequel-container,
 .sequel-container {
   display: flex;
@@ -124,41 +109,66 @@
   border-radius: 4px;
 }
 
-
-.sequel-container > p, .prequel-container > p {
-min-width: 64px;
-max-width: 100%;
+.sequel-container > p,
+.prequel-container > p {
+  min-width: 64px;
+  max-width: 100%;
 }
 
-.prequel-sequel-container {
-  grid-area: relationship;
-
-}
-
-.actual-prequel,
-.actual-sequel {
+div.actual-prequel,
+div.actual-sequel {
   display: flex;
   gap: 5px;
-justify-content: space-between;
+  background: transparent;
+  justify-content: space-between;
   border: 1px solid var(--muted);
   border-radius: 4px;
   padding: 2px 4px;
   cursor: pointer;
   max-width: fit-content;
-  align-items: center;
+  align-items: start;
+  cursor: default;
 }
 
-span.prequel-format, span.sequel-format {
+button.actual-prequel,
+button.actual-sequel {
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 2px 4px;
+  cursor: pointer;
+  max-width: fit-content;
+  align-items: start;
+}
+
+span.prequel-format,
+span.sequel-format {
   padding: 1px 3px;
   border-radius: 4px;
   border: 1px solid var(--border);
 }
 
-.actual-prequel span, .actual-sequel span {
+.actual-prequel span,
+.actual-sequel span,
+.actual-prequel button,
+.actual-sequel button {
   overflow-wrap: word-break;
 }
 
-
+.sequel-title,
+.prequel-title {
+  height: 100%;
+  align-content: center;
+  text-align: start;
+  overflow-wrap: break-word;
+}
 
 .prequel-list-container,
 .sequel-list-container {
@@ -420,8 +430,6 @@ select#select-status option:hover {
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-
-
 
 .watchlist-page .error {
   color: var(--danger);

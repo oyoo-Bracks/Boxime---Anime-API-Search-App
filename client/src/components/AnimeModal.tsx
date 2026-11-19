@@ -14,6 +14,7 @@ import { X } from "lucide-react";
 import { useAnimeActions } from "../hooks/useAnimeActions";
 import { useDialog } from "../hooks/useDialog";
 import Dialog from "./Dialog";
+import { isSupportedAnime } from "../hooks/useRelatedAnime";
 
 type AnimeModalProps = {
   anime: AniListAnime;
@@ -31,6 +32,10 @@ type AnimeModalProps = {
 
   updateError: string | null;
   setUpdateError: React.Dispatch<React.SetStateAction<string | null>>;
+  onOpenRelatedAnime: (
+    animeId: number,
+    cardElement: HTMLElement,
+  ) => Promise<void>;
 };
 
 export function AnimeModal({
@@ -44,6 +49,7 @@ export function AnimeModal({
   updateError,
   setUpdateError,
   onRemoveFromWatchlist,
+  onOpenRelatedAnime,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
     useState<boolean>(false);
@@ -327,14 +333,43 @@ export function AnimeModal({
                         {animePrequels.length > 1 ? "Prequels:" : "Prequel:"}
                       </p>
                       <div className="prequel-list-container">
-                        {animePrequels.map((prequel) => (
-                          <div className="actual-prequel" key={prequel.id}>
-                            <span className="prequel-title">
-                              {prequel.title.english ?? prequel.title.romaji} 
-                            </span>
-                            <span className="prequel-format">{prequel.format? BoximeFormatLabel[prequel.format] : "Format unknown"}</span>
-                          </div>
-                        ))}
+                        {animePrequels.map((prequel) =>
+                          isSupportedAnime(prequel) ? (
+                            <button
+                              type="button"
+                              className="actual-prequel"
+                              key={prequel.id}
+                              onClick={(event) =>
+                                onOpenRelatedAnime(
+                                  prequel.id,
+                                  event.currentTarget,
+                                )
+                              }
+                            >
+                              <span className="prequel-title">
+                                {prequel.title.english ?? prequel.title.romaji}
+                              </span>
+
+                              <span className="prequel-format">
+                                {prequel.format
+                                  ? BoximeFormatLabel[prequel.format]
+                                  : "Format unknown"}
+                              </span>
+                            </button>
+                          ) : (
+                            <div className="actual-prequel" key={prequel.id}>
+                              <span className="prequel-title">
+                                {prequel.title.english ?? prequel.title.romaji}
+                              </span>
+
+                              <span className="prequel-format">
+                                {prequel.format
+                                  ? BoximeFormatLabel[prequel.format]
+                                  : "Format unknown"}
+                              </span>
+                            </div>
+                          ),
+                        )}
                       </div>
                     </div>
                   )}
@@ -343,14 +378,43 @@ export function AnimeModal({
                     <div className="sequel-container">
                       <p>{animeSequels.length > 1 ? "Sequels:" : "Sequel:"} </p>
                       <div className="sequel-list-container">
-                        {animeSequels.map((sequel) => (
-                          <div className="actual-sequel" key={sequel.id}>
-                            <span className="sequel-title">
-                              {sequel.title.english ?? sequel.title.romaji}
-                            </span>
-                            <span className="sequel-format">{sequel.format? BoximeFormatLabel[sequel.format] : "Format unknown"}</span>
-                          </div>
-                        ))}
+                        {animeSequels.map((sequel) =>
+                          isSupportedAnime(sequel) ? (
+                            <button
+                              type="button"
+                              className="actual-sequel"
+                              key={sequel.id}
+                              onClick={(event) =>
+                                onOpenRelatedAnime(
+                                  sequel.id,
+                                  event.currentTarget,
+                                )
+                              }
+                            >
+                              <span className="sequel-title">
+                                {sequel.title.english ?? sequel.title.romaji}
+                              </span>
+
+                              <span className="sequel-format">
+                                {sequel.format
+                                  ? BoximeFormatLabel[sequel.format]
+                                  : "Format unknown"}
+                              </span>
+                            </button>
+                          ) : (
+                            <div className="actual-sequel" key={sequel.id}>
+                              <span className="sequel-title">
+                                {sequel.title.english ?? sequel.title.romaji}
+                              </span>
+
+                              <span className="sequel-format">
+                                {sequel.format
+                                  ? BoximeFormatLabel[sequel.format]
+                                  : "Format unknown"}
+                              </span>
+                            </div>
+                          ),
+                        )}
                       </div>
                     </div>
                   )}

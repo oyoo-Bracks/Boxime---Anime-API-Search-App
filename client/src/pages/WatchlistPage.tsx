@@ -11,6 +11,7 @@ import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts
 import { AnimeCard } from "../components/AnimeCard.tsx";
 import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { EmptyState } from "../components/EmptyState.tsx";
+import { useRelatedAnime } from "../hooks/useRelatedAnime";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -54,12 +55,18 @@ export function WatchlistPage({
     removeFromWatchlist,
     setWatchlistSortOption,
     watchlistSortOption,
+    relatedAnimeCache,
   } = useWatchlistContext();
 
   const { viewMode, setViewMode } = catalogViewMode;
 
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
+
+  const { handleOpenRelatedAnime } = useRelatedAnime(
+    openAnimeModal,
+    relatedAnimeCache,
+  );
 
   const fetchedAnime = animeData.anime;
 
@@ -128,7 +135,7 @@ export function WatchlistPage({
       />
 
       <WatchlistController
-      submittedQuery={search.submittedQuery}
+        submittedQuery={search.submittedQuery}
         searchMode={searchMode}
         submittedFormatOptions={search.submittedFormatOptions}
         submittedGenreOptions={search.submittedGenreOptions}
@@ -232,7 +239,7 @@ export function WatchlistPage({
                   animeToDisplay.map((item) => (
                     <AnimeCard
                       setUpdateError={setUpdateError}
-                    updateError={updateError}
+                      updateError={updateError}
                       viewMode={viewMode}
                       key={item.id}
                       anime={item}
@@ -291,7 +298,8 @@ export function WatchlistPage({
 
       {selectedAnime && (
         <AnimeModal
-        setUpdateError={setUpdateError}
+          onOpenRelatedAnime={handleOpenRelatedAnime}
+          setUpdateError={setUpdateError}
           anime={selectedAnime}
           onClose={closeAnimeModal}
           onRemoveFromWatchlist={handleRemoveFromWatchlist}

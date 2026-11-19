@@ -6,6 +6,7 @@ import type { useWatchlistController } from "../../hooks/useWatchlistController"
 import type { useCatalogViewMode } from "../../hooks/useCatalogViewMode";
 import type { useAnimeSearch } from "../../hooks/useAnimeSearch";
 import type { AniListAnime, BoximeSortOptions } from "../../types/anime";
+import type { useRelatedAnimeCache } from "../../hooks/useRelatedAnime";
 
 type WatchlistContextType = ReturnType<typeof useWatchlist> & {
   animeData: ReturnType<typeof useAnime>;
@@ -16,6 +17,7 @@ type WatchlistContextType = ReturnType<typeof useWatchlist> & {
   animeToDisplay: AniListAnime[];
   watchlistSortOption: BoximeSortOptions;
   setWatchlistSortOption: (option: BoximeSortOptions) => void;
+  relatedAnimeCache: ReturnType<typeof useRelatedAnimeCache>;
 } & ReturnType<typeof useWatchlistController>;
 
 export const WatchlistContext = createContext<WatchlistContextType | undefined>(

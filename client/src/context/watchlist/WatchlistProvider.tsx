@@ -103,6 +103,7 @@ export function WatchlistProvider({
         animeToDisplay,
         watchlistSortOption,
         setWatchlistSortOption,
+        relatedAnimeCache: animeData.relatedAnimeCache,
       }}
     >
       {children}
