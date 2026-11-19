@@ -429,62 +429,148 @@ export async function fetchAnimeByIds(
     return [];
   }
 
-  const REQUEST_QUERY = `
-    query ($ids: [Int], $perPage: Int) {
-      Page(perPage: $perPage) {
-        pageInfo {
-          hasNextPage
-          currentPage
+  
+const REQUEST_QUERY = `
+  query ($ids: [Int], $perPage: Int) {
+    Page(perPage: $perPage) {
+      pageInfo {
+        hasNextPage
+        currentPage
+      }
+
+      media(id_in: $ids, type: ANIME) {
+        id
+
+        title {
+          romaji
+          english
+          native
         }
 
-        media(id_in: $ids, type: ANIME) {
+        episodes
+
+        coverImage {
+          large
+          extraLarge
+          color
+          medium
+        }
+
+        seasonYear
+        averageScore
+        trending
+        genres
+        description(asHtml: false)
+
+        # Additional anime details
+        format
+        status
+        duration
+        bannerImage
+        meanScore
+        popularity
+        season
+
+        startDate {
+          year
+          month
+          day
+        }
+
+        endDate {
+          year
+          month
+          day
+        }
+
+        nextAiringEpisode {
+          episode
+          airingAt
+          timeUntilAiring
+        }
+
+        airingSchedule(
+          notYetAired: true,
+          page: 1,
+          perPage: 5
+        ) {
+          nodes {
+            episode
+            airingAt
+            timeUntilAiring
+          }
+        }
+
+        trailer {
           id
+          site
+          thumbnail
+        }
 
-          title {
-            romaji
-            english
-            native
+        relations {
+          edges {
+            relationType
+            node {
+              id
+              type
+              format
+              title {
+                romaji
+                english
+              }
+              coverImage {
+                large
+              }
+            }
           }
+        }
 
-          episodes
-
-          coverImage {
-            large
-            extraLarge
-            color
-            medium
+        characters(page: 1, perPage: 10) {
+          edges {
+            role
+            node {
+              id
+              name {
+                full
+                native
+              }
+              image {
+                large
+              }
+              description
+            }
+            voiceActors(
+              language: JAPANESE,
+              sort: [RELEVANCE]
+            ) {
+              id
+              name {
+                full
+              }
+              image {
+                large
+              }
+            }
           }
-
-          seasonYear
-          averageScore
-          trending
-          genres
-          description(asHtml: false)
-
-          # Additional anime details
-          format
-          status
-          duration
-          bannerImage
-          meanScore
-          popularity
-          season
-
-          startDate {
-            year
-            month
-            day
+          pageInfo {
+            hasNextPage
           }
+        }
 
-          endDate {
-            year
-            month
-            day
+        studios {
+          edges {
+            isMain
+            node {
+              id
+              name
+            }
           }
         }
       }
     }
-  `;
+  }
+`;
+
 
   const VARIABLES = {
     ids: animeIdArray,

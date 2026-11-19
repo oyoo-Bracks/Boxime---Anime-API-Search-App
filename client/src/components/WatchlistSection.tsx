@@ -11,8 +11,19 @@ type WatchlistSectionProps = {
   error: string | null;
 };
 
-export function WatchlistSection({ sectionTitle, sectionClassName, animeList, isLoading, entries, onAnimeSelected, error }: WatchlistSectionProps) {
+export function WatchlistSection({
+  sectionTitle,
+  sectionClassName,
+  animeList,
+  isLoading,
+  entries,
+  onAnimeSelected,
+  error,
+}: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
+
+  console.log("WatchlistSection rendered with animeList:", animeList);
+  
   return (
     <section className={`watchlist-list-section ${sectionClassName}`}>
       <h3 tabIndex={0} className={`list-header ${sectionHeaderClassName}`}>

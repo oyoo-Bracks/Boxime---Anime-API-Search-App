@@ -156,6 +156,8 @@ export function useWatchlist(
     [entries],
   );
 
+  console.log("useWatchlist rendered with animeWatchlist:", animeWatchlist);
+
   const watchingAnime = useMemo(
     () =>
       sortAnime(
