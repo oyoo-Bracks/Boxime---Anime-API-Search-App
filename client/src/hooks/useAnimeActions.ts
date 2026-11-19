@@ -55,6 +55,7 @@ export function useAnimeActions({
     isUpdatingWatchlist,
     isUpdatingFavorite,
     watchlistError,
+    setWatchlistError,
     handleWatchlistToggle,
     isFavorited,
     handleFavoriteToggle,

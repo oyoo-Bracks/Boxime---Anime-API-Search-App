@@ -72,10 +72,30 @@
 }
 
 .non-entry-modal-actions-container {
-  grid-area: action;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.non-entry-modal-error-and-actions-container {
+  grid-area: action;
+ display: flex;
+ justify-content: end;
+}
+
+.non-entry-modal-error-container {
+  flex: 1;
+  text-align: center;
+  align-content: center;
+}
+
+.modal-error-container {
+  align-self: center;
+}
+
+.dialog-error-and-actions-container {
+  display: flex;
+  justify-content: end;
 }
 
 .anime-modal.non-entry-modal .prequel-sequel-container {

@@ -217,6 +217,7 @@ export function useWatchlist(
     isLoading,
     error,
     updateError,
+    setUpdateError,
     addToWatchlist,
     removeFromWatchlist,
     editWatchlistEntry,

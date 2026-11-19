@@ -29,7 +29,8 @@ type AnimeModalProps = {
     progress: number,
   ) => Promise<void>;
 
-  updateError?: string | null;
+  updateError: string | null;
+  setUpdateError: React.Dispatch<React.SetStateAction<string | null>>;
 };
 
 export function AnimeModal({
@@ -41,6 +42,7 @@ export function AnimeModal({
   watchlistEntry,
   onEditWatchlistEntry,
   updateError,
+  setUpdateError,
   onRemoveFromWatchlist,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
@@ -53,6 +55,7 @@ export function AnimeModal({
     isUpdatingWatchlist,
     isUpdatingFavorite,
     watchlistError,
+    setWatchlistError,
     handleWatchlistToggle,
     handleFavoriteToggle,
     isFavorited,
@@ -92,6 +95,12 @@ export function AnimeModal({
       .filter((edge) => edge.relationType === "PREQUEL")
       .map((edge) => edge.node) ?? [];
 
+  function handleModalClose() {
+    setWatchlistError("");
+    setUpdateError?.(null);
+    onClose();
+  }
+
   function handleEpisodeSelection(episode: number) {
     setSelectedProgress((prev) => (episode <= prev ? episode - 1 : episode));
   }
@@ -108,7 +117,8 @@ export function AnimeModal({
 
   async function handleSaveChanges() {
     if (!onEditWatchlistEntry || !hasUnsavedChanges) return;
-
+    setUpdateError(null);
+    setWatchlistError("");
     setIsSaving(true);
 
     try {
@@ -136,18 +146,22 @@ export function AnimeModal({
   }
 
   function requestWatchlistRemoval() {
+    setUpdateError(null);
+    setWatchlistError("");
     setConfirmationAction("remove-watchlist");
     dialog.open();
   }
 
   function requestFavoriteRemoval() {
+    setUpdateError(null);
+    setWatchlistError("");
     setConfirmationAction("remove-favorite");
     dialog.open();
   }
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
-    const isConfirming = isUpdatingWatchlist || isUpdatingFavorite;
+    const isConfirming = isUpdatingWatchlist;
 
     return (
       <Dialog
@@ -174,38 +188,37 @@ export function AnimeModal({
           ?
         </p>
 
-        {(watchlistError || updateError) && (
-          <div className="dialog-error-container">
-            <p className="dialog-error-message" role="alert">
-              Watchlist Error: {watchlistError}
-            </p>
-            <p className="dialog-error-message" role="alert">
-              Update Error: {updateError}
-            </p>
+        <div className="dialog-error-and-actions-container">
+          {watchlistError && (
+            <div className="dialog-error-container">
+              <p className="dialog-error-message" role="alert">
+                Error: {watchlistError}
+              </p>
+            </div>
+          )}
+
+          <div className="anime-card-dialog-button-container">
+            <button
+              className="anime-card-dialog-cancel-button"
+              type="button"
+              onClick={() => {
+                dialog.close();
+                setConfirmationAction(null);
+              }}
+              disabled={isConfirming}
+            >
+              Cancel
+            </button>
+
+            <button
+              className="anime-card-dialog-confirm-button"
+              type="button"
+              onClick={() => void handleConfirmation()}
+              disabled={isConfirming}
+            >
+              {isConfirming ? "Removing..." : "Confirm"}
+            </button>
           </div>
-        )}
-
-        <div className="anime-card-dialog-button-container">
-          <button
-            className="anime-card-dialog-cancel-button"
-            type="button"
-            onClick={() => {
-              dialog.close();
-              setConfirmationAction(null);
-            }}
-            disabled={isConfirming}
-          >
-            Cancel
-          </button>
-
-          <button
-            className="anime-card-dialog-confirm-button"
-            type="button"
-            onClick={() => void handleConfirmation()}
-            disabled={isConfirming}
-          >
-            {isConfirming ? "Removing..." : "Confirm"}
-          </button>
         </div>
       </Dialog>
     );
@@ -213,7 +226,7 @@ export function AnimeModal({
 
   return (
     <>
-      <div className="anime-modal-overlay" onClick={onClose}>
+      <div className="anime-modal-overlay" onClick={handleModalClose}>
         <div
           ref={modalRef}
           className={`anime-modal ${isInWatchlist ? "entry-modal" : "non-entry-modal"}`}
@@ -226,7 +239,7 @@ export function AnimeModal({
             className="modal-close"
             autoFocus
             type="button"
-            onClick={onClose}
+            onClick={handleModalClose}
             aria-label="Close anime details"
           >
             <X size={16} strokeWidth={5} />
@@ -342,34 +355,44 @@ export function AnimeModal({
 
           {!isInWatchlist &&
             (isSignedIn ? (
-              <div className="non-entry-modal-actions-container">
-                <button
-                  className="watchlist-add-button"
-                  type="button"
-                  onClick={handleAddToWatchlist}
-                  disabled={isUpdatingWatchlist}
-                >
-                  {isUpdatingWatchlist ? "Adding..." : "Add to watchlist"}
-                </button>
+              <div className="non-entry-modal-error-and-actions-container">
+                {watchlistError && (
+                  <div className="non-entry-modal-error-container">
+                    <p className="dialog-error-message" role="alert">
+                      Error: {watchlistError}
+                    </p>
+                  </div>
+                )}
 
-                <button
-                  className="watchlist-mark-as-favorite-button"
-                  type="button"
-                  onClick={() => {
-                    if (isFavorited) {
-                      requestFavoriteRemoval();
-                    } else {
-                      handleFavoriteToggle();
-                    }
-                  }}
-                  disabled={isUpdatingFavorite}
-                >
-                  {isUpdatingFavorite
-                    ? "Updating..."
-                    : isFavorited
-                      ? "★ Favorited"
-                      : "☆ Mark as favorite"}
-                </button>
+                <div className="non-entry-modal-actions-container">
+                  <button
+                    className="watchlist-add-button"
+                    type="button"
+                    onClick={handleAddToWatchlist}
+                    disabled={isUpdatingWatchlist}
+                  >
+                    {isUpdatingWatchlist ? "Adding..." : "Add to watchlist"}
+                  </button>
+
+                  <button
+                    className="watchlist-mark-as-favorite-button"
+                    type="button"
+                    onClick={() => {
+                      if (isFavorited) {
+                        requestFavoriteRemoval();
+                      } else {
+                        handleFavoriteToggle();
+                      }
+                    }}
+                    disabled={isUpdatingFavorite}
+                  >
+                    {isUpdatingFavorite
+                      ? "Updating..."
+                      : isFavorited
+                        ? "★ Favorited"
+                        : "☆ Mark as favorite"}
+                  </button>
+                </div>
               </div>
             ) : (
               <p>
@@ -486,23 +509,15 @@ export function AnimeModal({
                     disabled={isUpdatingWatchlist}
                     onClick={requestWatchlistRemoval}
                   >
-                    {" "}
                     {isUpdatingWatchlist
                       ? "Removing..."
                       : "Remove from watchlist"}
                   </button>
-                  {(watchlistError || updateError) && (
+                  {updateError && (
                     <div className="modal-error-container">
-                      {watchlistError && (
-                        <p className="error" role="alert">
-                          Watchlist Operation error: {watchlistError}
-                        </p>
-                      )}
-                      {updateError && (
-                        <p className="error" role="alert">
-                          Update error: {updateError}
-                        </p>
-                      )}
+                      <p className="error" role="alert">
+                        Error: {updateError}
+                      </p>
                     </div>
                   )}
                 </div>

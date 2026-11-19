@@ -18,6 +18,17 @@ h2.anime-card-dialog-confirmation-title {
     border-radius: 5px; 
 }
 
+.dialog-error-and-actions-container {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+}
+
+.dialog-error-container {
+  flex: 1;
+  text-align: center;
+}
+
 .anime-card-dialog-button-container {
     display: flex;
     justify-content: flex-end;

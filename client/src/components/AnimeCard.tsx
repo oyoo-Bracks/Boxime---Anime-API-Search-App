@@ -23,6 +23,8 @@ type AnimeCardProps = {
   onSelect: (anime: AniListAnime, cardElement: HTMLElement) => void;
   watchlistEntry: WatchlistEntry | null;
   viewMode: "grid" | "list";
+  updateError: string | null;
+  setUpdateError: (error: string | null) => void;
 };
 
 export function AnimeCard({
@@ -36,6 +38,7 @@ export function AnimeCard({
   viewMode,
   onSelect,
   watchlistEntry,
+  setUpdateError,
 }: AnimeCardProps) {
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
@@ -49,9 +52,10 @@ export function AnimeCard({
   const {
     isUpdatingWatchlist,
     isUpdatingFavorite,
-    watchlistError,
     handleWatchlistToggle,
     isFavorited,
+    watchlistError,
+    setWatchlistError,
     handleFavoriteToggle,
   } = useAnimeActions({
     animeId: anime.id,
@@ -61,11 +65,15 @@ export function AnimeCard({
   });
 
   function requestWatchlistRemoval() {
+    setUpdateError(null);
+    setWatchlistError("");
     setConfirmationAction("remove-watchlist");
     dialog.open();
   }
 
   function requestFavoriteRemoval() {
+    setUpdateError(null);
+    setWatchlistError("");
     setConfirmationAction("remove-favorite");
     dialog.open();
   }
@@ -120,35 +128,37 @@ export function AnimeCard({
           ?
         </p>
 
-        {watchlistError && (
-          <div className="dialog-error-container">
-            <p className="dialog-error-message" role="alert">
-              Watchlist Error: {watchlistError}
-            </p>
+        <div className="dialog-error-and-actions-container">
+          {watchlistError && (
+            <div className="dialog-error-container">
+              <p className="dialog-error-message" role="alert">
+                Error: {watchlistError}
+              </p>
+            </div>
+          )}
+
+          <div className="anime-card-dialog-button-container">
+            <button
+              className="anime-card-dialog-cancel-button"
+              type="button"
+              onClick={() => {
+                dialog.close();
+                setConfirmationAction(null);
+              }}
+              disabled={isConfirming}
+            >
+              Cancel
+            </button>
+
+            <button
+              className="anime-card-dialog-confirm-button"
+              type="button"
+              onClick={() => void handleConfirmation()}
+              disabled={isConfirming}
+            >
+              {isConfirming ? "Removing..." : "Confirm"}
+            </button>
           </div>
-        )}
-
-        <div className="anime-card-dialog-button-container">
-          <button
-            className="anime-card-dialog-cancel-button"
-            type="button"
-            onClick={() => {
-              dialog.close();
-              setConfirmationAction(null);
-            }}
-            disabled={isConfirming}
-          >
-            Cancel
-          </button>
-
-          <button
-            className="anime-card-dialog-confirm-button"
-            type="button"
-            onClick={() => void handleConfirmation()}
-            disabled={isConfirming}
-          >
-            {isConfirming ? "Removing..." : "Confirm"}
-          </button>
         </div>
       </Dialog>
     );
@@ -354,7 +364,7 @@ export function AnimeCard({
 
             {watchlistError && (
               <p className="anime-card-watchlist-message" role="status">
-                {watchlistError}
+                Error: {watchlistError}
               </p>
             )}
           </div>
@@ -564,7 +574,7 @@ export function AnimeCard({
 
             {watchlistError && (
               <p className="anime-card-watchlist-message" role="status">
-                {watchlistError}
+                Error: {watchlistError}
               </p>
             )}
           </div>

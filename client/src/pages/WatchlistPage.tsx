@@ -29,6 +29,7 @@ export function WatchlistPage({
     isLoading,
     error,
     updateError,
+    setUpdateError,
     editWatchlistEntry: editWatchlistEntryFromContext,
     watchingAnime,
     completedAnime,
@@ -230,6 +231,8 @@ export function WatchlistPage({
                 {animeToDisplay.length > 0 ? (
                   animeToDisplay.map((item) => (
                     <AnimeCard
+                      setUpdateError={setUpdateError}
+                    updateError={updateError}
                       viewMode={viewMode}
                       key={item.id}
                       anime={item}
@@ -288,6 +291,7 @@ export function WatchlistPage({
 
       {selectedAnime && (
         <AnimeModal
+        setUpdateError={setUpdateError}
           anime={selectedAnime}
           onClose={closeAnimeModal}
           onRemoveFromWatchlist={handleRemoveFromWatchlist}

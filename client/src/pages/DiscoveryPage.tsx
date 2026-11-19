@@ -48,6 +48,7 @@ export function DiscoveryPage({
     isLoading: watchlistPreviewLoading,
     error: watchlistPreviewError,
     updateError,
+    setUpdateError,
     addToWatchlist,
     removeFromWatchlist,
     editWatchlistEntry: editWatchlistEntryFromContext,
@@ -391,6 +392,8 @@ export function DiscoveryPage({
                 {animeToDisplay.length > 0 ? (
                   animeToDisplay.map((item) => (
                     <AnimeCard
+                    updateError={updateError}
+                    setUpdateError={setUpdateError}
                       viewMode={viewMode}
                       key={item.id}
                       anime={item}
@@ -696,6 +699,7 @@ export function DiscoveryPage({
           watchlistEntry={selectedWatchlistEntry}
           onEditWatchlistEntry={handleEditWatchlistEntry}
           updateError={updateError}
+          setUpdateError={setUpdateError}
         />
       )}
     </>
