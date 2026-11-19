@@ -59,7 +59,7 @@ export function DiscoveryPage({
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
 
-  const { handleOpenRelatedAnime } = useRelatedAnime(
+  const { handleOpenRelatedAnime, prefetchRelatedAnime } = useRelatedAnime(
     openAnimeModal,
     relatedAnimeCache,
   );
@@ -696,6 +696,7 @@ export function DiscoveryPage({
 
       {selectedAnime && (
         <AnimeModal
+          onPrefetchRelatedAnime={prefetchRelatedAnime}
           onOpenRelatedAnime={handleOpenRelatedAnime}
           key={selectedAnime.id}
           anime={selectedAnime}

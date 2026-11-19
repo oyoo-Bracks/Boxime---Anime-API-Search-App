@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import type { AniListAnimeRelation, AniListAnime } from "../types/anime";
 import { fetchAnimeByIds } from "../api/anilist";
 
@@ -25,6 +25,30 @@ export function useRelatedAnime(
   openAnimeModal: (anime: AniListAnime, cardElement: HTMLElement) => void,
   relatedAnimeCache: ReturnType<typeof useRelatedAnimeCache>,
 ) {
+
+  const prefetchRelatedAnime = useCallback(
+    async (relatedAnime: AniListAnimeRelation[]) => {
+      const animeToFetch = relatedAnime.filter(
+        (anime) =>
+          isSupportedAnime(anime) && !relatedAnimeCache.current.has(anime.id),
+      );
+
+      if (animeToFetch.length === 0) return;
+
+      try {
+        const fetchedAnime = await fetchAnimeByIds(
+          animeToFetch.map((anime) => anime.id),
+        );
+
+        fetchedAnime.forEach((anime) => {
+          relatedAnimeCache.current.set(anime.id, anime);
+        });
+      } catch (error) {
+        console.error("Error prefetching related anime:", error);
+      }
+    },
+    [relatedAnimeCache],
+  );
   async function handleOpenRelatedAnime(
     animeId: number,
     cardElement: HTMLElement,
@@ -51,5 +75,6 @@ export function useRelatedAnime(
 
   return {
     handleOpenRelatedAnime,
+    prefetchRelatedAnime,
   };
 }

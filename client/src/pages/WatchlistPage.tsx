@@ -63,7 +63,7 @@ export function WatchlistPage({
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
 
-  const { handleOpenRelatedAnime } = useRelatedAnime(
+  const { handleOpenRelatedAnime, prefetchRelatedAnime } = useRelatedAnime(
     openAnimeModal,
     relatedAnimeCache,
   );
@@ -298,6 +298,7 @@ export function WatchlistPage({
 
       {selectedAnime && (
         <AnimeModal
+          onPrefetchRelatedAnime={prefetchRelatedAnime}
           onOpenRelatedAnime={handleOpenRelatedAnime}
           setUpdateError={setUpdateError}
           anime={selectedAnime}

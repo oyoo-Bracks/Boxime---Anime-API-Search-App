@@ -5,8 +5,9 @@ import {
   BoximeAiringStatusLabel,
   type AniListAnime,
   BoximeFormatLabel,
+  type AniListAnimeRelation,
 } from "../types/anime";
-import { useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import "../styles/animeModal.css";
 import type { WatchlistEntry } from "../api/watchlist";
@@ -36,6 +37,9 @@ type AnimeModalProps = {
     animeId: number,
     cardElement: HTMLElement,
   ) => Promise<void>;
+  onPrefetchRelatedAnime: (
+    relatedAnime: AniListAnimeRelation[],
+  ) => Promise<void>;
 };
 
 export function AnimeModal({
@@ -50,6 +54,7 @@ export function AnimeModal({
   setUpdateError,
   onRemoveFromWatchlist,
   onOpenRelatedAnime,
+  onPrefetchRelatedAnime,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
     useState<boolean>(false);
@@ -100,6 +105,18 @@ export function AnimeModal({
     anime.relations?.edges
       .filter((edge) => edge.relationType === "PREQUEL")
       .map((edge) => edge.node) ?? [];
+
+  useEffect(() => {
+    const relatedAnime =
+      anime.relations?.edges
+        .filter(
+          (edge) =>
+            edge.relationType === "PREQUEL" || edge.relationType === "SEQUEL",
+        )
+        .map((edge) => edge.node) ?? [];
+
+    void onPrefetchRelatedAnime(relatedAnime);
+  }, [anime, onPrefetchRelatedAnime]);
 
   function handleModalClose() {
     setWatchlistError("");
