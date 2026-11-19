@@ -159,6 +159,9 @@ export const BoximeFormatLabel: Record<NonNullable<AniListAnime["format"]>, stri
   OVA: "OVA",
   ONA: "ONA",
   MUSIC: "Music",
+  MANGA: "Manga",
+  NOVEL: "Novel",
+  ONE_SHOT: "One Shot",
 };
 
 export type AniListInitialData = {

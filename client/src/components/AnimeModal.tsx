@@ -328,9 +328,12 @@ export function AnimeModal({
                       </p>
                       <div className="prequel-list-container">
                         {animePrequels.map((prequel) => (
-                          <p className="actual-prequel" key={prequel.id}>
-                            {prequel.title.english ?? prequel.title.romaji}
-                          </p>
+                          <div className="actual-prequel" key={prequel.id}>
+                            <span className="prequel-title">
+                              {prequel.title.english ?? prequel.title.romaji} 
+                            </span>
+                            <span className="prequel-format">{prequel.format? BoximeFormatLabel[prequel.format] : "Format unknown"}</span>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -341,9 +344,12 @@ export function AnimeModal({
                       <p>{animeSequels.length > 1 ? "Sequels:" : "Sequel:"} </p>
                       <div className="sequel-list-container">
                         {animeSequels.map((sequel) => (
-                          <p className="actual-sequel" key={sequel.id}>
-                            {sequel.title.english ?? sequel.title.romaji}
-                          </p>
+                          <div className="actual-sequel" key={sequel.id}>
+                            <span className="sequel-title">
+                              {sequel.title.english ?? sequel.title.romaji}
+                            </span>
+                            <span className="sequel-format">{sequel.format? BoximeFormatLabel[sequel.format] : "Format unknown"}</span>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -404,7 +410,7 @@ export function AnimeModal({
           {isInWatchlist && (
             <>
               <div className="modal-watchlist-actions">
-                <div className="status-select-and-save-button-container">
+                <div className="status-select-save-fav-button-container">
                   <div className="status-select-container">
                     <label
                       htmlFor="select-status-label"
@@ -440,24 +446,27 @@ export function AnimeModal({
                     {isSaving ? "Saving..." : "Save changes"}
                   </button>
 
-                  <button
-                    className="watchlist-mark-as-favorite-button"
-                    type="button"
-                    disabled={isUpdatingFavorite}
-                    onClick={() => {
-                      if (isFavorited) {
-                        requestFavoriteRemoval();
-                      } else {
-                        handleFavoriteToggle();
-                      }
-                    }}
-                  >
-                    {isUpdatingFavorite
-                      ? "Updating..."
-                      : isFavorited
-                        ? "★ Favorited"
-                        : "☆ Mark as favorite"}
-                  </button>
+                  <div className="entry-modal-fav-mark-button-container">
+                    {" "}
+                    <button
+                      className="watchlist-mark-as-favorite-button"
+                      type="button"
+                      disabled={isUpdatingFavorite}
+                      onClick={() => {
+                        if (isFavorited) {
+                          requestFavoriteRemoval();
+                        } else {
+                          handleFavoriteToggle();
+                        }
+                      }}
+                    >
+                      {isUpdatingFavorite
+                        ? "Updating..."
+                        : isFavorited
+                          ? "★ Favorited"
+                          : "☆ Mark as favorite"}
+                    </button>
+                  </div>
                 </div>
 
                 <fieldset className="watchlist-modal-progress">
