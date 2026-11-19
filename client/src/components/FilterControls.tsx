@@ -34,6 +34,7 @@ export function FilterControls({
   filterControlMode = "catalogFilter",
 }: FilterControlsProps) {
   const [isGenrePopupOpen, setIsGenrePopupOpen] = useState(false);
+  const genreFilterRef = useRef<HTMLDivElement>(null);
 
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
@@ -69,7 +70,6 @@ export function FilterControls({
     !genreOptions.every((genre) => submittedGenreOptions.includes(genre));
 
   const isFilterSubmitted = isFormatFilterSubmitted || isGenreFilterSubmitted;
-
 
   console.log("Submitted formats:", submittedFormatOptions);
   console.log("Submitted genres:", submittedGenreOptions);
@@ -114,6 +114,23 @@ export function FilterControls({
     previousMode.current = filterControlMode;
   }, [filterControlMode, onFormatClear, onGenreClear]);
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        genreFilterRef.current &&
+        !genreFilterRef.current.contains(event.target as Node)
+      ) {
+        setIsGenrePopupOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   return (
     <div className={className}>
       <button
@@ -124,7 +141,7 @@ export function FilterControls({
       >
         <X size={16} strokeWidth={5} />
       </button>
-      <div className="extra-filters">
+      <div className="extra-filters" ref={genreFilterRef}>
         <div role="group" aria-label="Anime formats" className="format-filters">
           <label
             className={`format-filter-label ${formatOptions.includes("series") ? "active" : ""} ${submittedFormatOptions.includes("series") ? "submitted" : ""}`}
