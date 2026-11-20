@@ -1,6 +1,9 @@
 import type { AniListAnime, WatchlistSortOptions } from "../types/anime";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { AnimeEntryCard } from "./AnimeEntryCard.tsx";
+import {getStatusLayoutClassName} from "../utils/getStatusLayoutClassName.ts";
+import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
+
 type WatchlistSectionProps = {
   sectionTitle: string;
   sectionClassName: string;
@@ -10,6 +13,7 @@ type WatchlistSectionProps = {
   onAnimeSelected: (animeId: number) => void;
   error: string | null;
   watchlistSortOptions: WatchlistSortOptions;
+  displayedStatus: WatchlistDisplayStatus[]; // Add this line to include displayedStatus in the props
 };
 
 export function WatchlistSection({
@@ -21,6 +25,8 @@ export function WatchlistSection({
   onAnimeSelected,
   error,
   watchlistSortOptions,
+  displayedStatus, 
+
 }: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
 
@@ -41,7 +47,7 @@ export function WatchlistSection({
       ) : animeList.length === 0 ? (
         <p>Empty List</p>
       ) : (
-        <ul className="watchlist">
+        <ul className={`watchlist ${getStatusLayoutClassName(displayedStatus)}`}>
           {animeList.map((anime) => (
             <li tabIndex={0} key={anime.id}>
               <AnimeEntryCard

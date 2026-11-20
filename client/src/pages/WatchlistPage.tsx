@@ -13,6 +13,7 @@ import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { EmptyState } from "../components/EmptyState.tsx";
 import { useRelatedAnime } from "../hooks/useRelatedAnime";
 import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
+import {getStatusLayoutClassName} from "../utils/getStatusLayoutClassName.ts";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -152,6 +153,8 @@ export function WatchlistPage({
     filteredAnimeIds.has(anime.id),
   );
 
+
+
   return (
     <main className="watchlist-page">
       <BoximeHeader
@@ -196,7 +199,9 @@ export function WatchlistPage({
       />
 
       {searchMode === "watchlist" ? (
-        <div className="watchlist-main-content">
+        <div
+          className={`watchlist-main-content ${getStatusLayoutClassName(displayedStatus)}`}
+        >
           {isCheckingSession ? (
             <p>Checking your account...</p>
           ) : !currentUser ? (
@@ -244,6 +249,7 @@ export function WatchlistPage({
                 )
                 .map((section) => (
                   <WatchlistSection
+                  displayedStatus={displayedStatus}
                     key={section.status}
                     watchlistSortOptions={watchlistSortOption}
                     sectionTitle={section.title}

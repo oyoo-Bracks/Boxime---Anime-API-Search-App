@@ -24,9 +24,34 @@
   gap: 10px;
 }
 
+.watchlist-main-content.single-status {
+  grid-template-columns: 1fr;
+}
+
+.watchlist-main-content.two-statuses {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.watchlist-main-content.three-statuses {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.watchlist-main-content.four-statuses {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .watchlist-anime-grid {
   min-width: 0;
 }
+
+.watchlist-main-content.single-status h3.list-header{
+  width: 100%;
+  max-width: fit-content;
+  padding: 5px 55px;
+  align-self: center;
+}
+
+
 
 .watchlist-anime-grid.grid-view {
   display: grid;
@@ -121,6 +146,75 @@ ul.watchlist {
   );
 }
 
+ul.watchlist.single-status {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+}
+
+ul.watchlist.single-status .anime-entry-card,
+ul.watchlist.two-statuses .anime-entry-card {
+  height: 100%;
+}
+
+ul.watchlist.single-status span.anime-entry-title,
+ul.watchlist.two-statuses span.anime-entry-title {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.two-statuses {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+}
+
+/*for single status , and single entry*/
+ul.watchlist.single-status:has(> :only-child) {
+  display:flex;
+  width:max-content;
+  align-self:center;
+}
+
+.watchlist-main-content.single-status section.watchlist-list-section {
+  display: flex;
+  flex-direction: column;
+  
+}
+ul.watchlist.single-status:has(> :only-child) > li:only-child {
+ 
+}
+/*for single status , and single entry endline*/
+
+/*for single status , and two entries*/
+ul.watchlist.single-status:has(> :nth-child(2):last-child) {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+}
+
+ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:first-child {
+  grid-column: 2 / span 3;
+  
+}
+
+ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:last-child {
+  grid-column: 5/span 3;
+}
+
+/*for single status , and two entries endline*/
+
+/*for single status , and three entries*/
+ul.watchlist.single-status:has(> :nth-child(3):last-child) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+
+
+/*for single status , and three entries endline*/
+
 .watchlist::-webkit-scrollbar {
   width: 8px;
 }
@@ -197,8 +291,6 @@ ul.watchlist {
   font-size: 1.1rem;
   font-weight: 700;
 }
-
-
 
 @media (max-width: 600px) {
   .watchlist-page {
