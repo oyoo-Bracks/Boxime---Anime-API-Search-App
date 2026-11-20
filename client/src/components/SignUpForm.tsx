@@ -1,13 +1,17 @@
 import type { SubmitEvent } from "react";
 import { useState } from "react";
 
-export function SignUpForm() {
+type SignUpFormProps = {
+  onSignupSuccess?: () => Promise<void>;
+};
+
+export function SignUpForm({ onSignupSuccess }: SignUpFormProps) {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setSuccessMessage("");
     setErrorMessage("");
 
@@ -20,11 +24,13 @@ export function SignUpForm() {
     };
 
     try {
+      setIsSubmitting(true);
       const response = await fetch("http://localhost:3000/api/auth/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(signupData),
       });
 
@@ -37,11 +43,15 @@ export function SignUpForm() {
       setSuccessMessage("Account created successfully!");
 
       console.log("Signup successful:", result.user);
+
+      await onSignupSuccess?.();
     } catch (error) {
       console.error("Signup failed:", error);
       setErrorMessage(
         error instanceof Error ? error.message : "Could not create account.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   }
   return (
@@ -81,7 +91,9 @@ export function SignUpForm() {
         autoComplete="new-password"
       />
 
-      <button type="submit">Create account</button>
+      <button disabled={isSubmitting} type="submit">
+        {isSubmitting ? "Creating account..." : "Create account"}
+      </button>
       {successMessage && <p role="status">{successMessage}</p>}
       {errorMessage && <p role="alert">{errorMessage}</p>}
     </form>

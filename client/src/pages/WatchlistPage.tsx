@@ -129,6 +129,7 @@ export function WatchlistPage({
   return (
     <main className="watchlist-page">
       <BoximeHeader
+      onPage="watchlist"
         currentUser={currentUser}
         isCheckingSession={isCheckingSession}
         onLogout={onLogout}

@@ -9,15 +9,20 @@ router.post("/signup", async (request, response) => {
 
     const normalizedUsername =
         typeof username === "string" ? username.trim().toLowerCase() : "";
+
     const normalizedEmail =
         typeof email === "string" ? email.trim().toLowerCase() : "";
+
     const cleanDisplayName =
         typeof displayName === "string" ? displayName.trim() : "";
 
     const usernameIsValid = /^[a-z0-9_]{3,24}$/.test(normalizedUsername);
+
     const displayNameIsValid =
         cleanDisplayName.length >= 1 && cleanDisplayName.length <= 40;
+
     const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
+
     const passwordIsValid =
         typeof password === "string" &&
         password.trim() !== "" &&
@@ -41,7 +46,23 @@ router.post("/signup", async (request, response) => {
             [normalizedUsername, cleanDisplayName, normalizedEmail, passwordHash],
         );
 
-        return response.status(201).json({ user: result.rows[0] });
+        const newUser = result.rows[0];
+
+        request.session.userId = newUser.id;
+        console.log("Signup session:", request.session);
+
+        request.session.save((error) => {
+            if (error) {
+                console.error("Could not save signup session:", error);
+
+                return response.status(500).json({
+                    message: "Account created, but could not establish a session.",
+                });
+            }
+
+            return response.status(201).json({ user: newUser });
+        });
+
     } catch (error) {
         if (error?.code === "23505") {
             return response.status(409).json({

@@ -140,6 +140,17 @@ summary {
   color: #cebcbc;
   background: #93253c;
   font-size: 1rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border 0.2s ease,
+    opacity 0.2s ease;
+    
+}
+
+
+.log-out-button:hover {
+ border: 1px solid rgb(152, 158, 160);
 }
 
 .sign-in-button {

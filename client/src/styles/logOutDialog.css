@@ -1,0 +1,42 @@
+.dialog.logout-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+button.anime-card-dialog-cancel-button {
+  background-color: rgb(173, 99, 86);
+  color: var(--text);
+  border: 1px solid var(--text);
+}
+
+.dialog.logout-dialog .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dialog-logout-dialog .dialog-actions button {
+  padding: 3px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button.logout-dialog-confirm-button {
+  background-color: #93253c;
+  color: var(--text);
+  border: 1px solid var(--text);
+  padding: 3px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button.logout-dialog-cancel-button {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--muted);
+  padding: 3px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+

@@ -7,13 +7,14 @@ type LogInFormProps = {
 
 export function LogInForm({ onLoginSuccess }: LogInFormProps) {
   const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setSuccessMessage("");
     setErrorMessage("");
+    setSuccessMessage("");
 
     const formData = new FormData(event.currentTarget);
     const logInData = {
@@ -22,6 +23,7 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
     };
 
     try {
+      setIsSubmitting(true);
       const response = await fetch("http://localhost:3000/api/auth/login", {
         method: "POST",
         credentials: "include",
@@ -38,6 +40,7 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
       }
 
       setSuccessMessage("Logged in successfully!");
+
       await onLoginSuccess?.();
 
       console.log("Login successful:", result.user);
@@ -46,6 +49,8 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not log in.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -71,7 +76,9 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
         required
       />
 
-      <button type="submit">Log In</button>
+      <button disabled={isSubmitting} type="submit">
+        {isSubmitting ? "Logging in..." : "Log In"}
+      </button>
       {successMessage && <p role="status">{successMessage}</p>}
       {errorMessage && <p role="alert">{errorMessage}</p>}
     </form>

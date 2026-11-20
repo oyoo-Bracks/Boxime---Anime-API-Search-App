@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from "react";
 import "../styles/dialog.css";
 import "../styles/animeCardDialog.css";
+import "../styles/logOutDialog.css";
+
 
 type DialogProps = {
   children: ReactNode;

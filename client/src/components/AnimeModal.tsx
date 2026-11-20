@@ -57,7 +57,7 @@ export function AnimeModal({
   onPrefetchRelatedAnime,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
-    useState<boolean>(true);
+    useState<boolean>(false);
 
   const isInWatchlist = !!watchlistEntry;
   const dialog = useDialog();

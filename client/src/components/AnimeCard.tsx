@@ -378,7 +378,6 @@ export function AnimeCard({
           <div className="anime-poster">
             {posterFailedToLoadState || !anime.coverImage.large ? (
               <div className="card-poster-fallback" aria-hidden="true">
-                <span>BOXIME</span>
                 <span>No poster available</span>
               </div>
             ) : (
@@ -556,7 +555,8 @@ export function AnimeCard({
               </div>
             ) : (
               <Link className="sign-in-prompt-button" to="/login">
-                Sign in to add
+                <p>Sign in</p>
+                
               </Link>
             )}
 

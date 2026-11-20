@@ -6,9 +6,10 @@ import "../styles/authPage.css";
 type AuthPageProps = {
   mode: "login" | "signup";
   onLoginSuccess?: () => Promise<void>;
+  onSignupSuccess?: () => Promise<void>;
 };
 
-export function AuthPage({ mode, onLoginSuccess }: AuthPageProps) {
+export function AuthPage({ mode, onLoginSuccess, onSignupSuccess }: AuthPageProps) {
   const isLogin = mode === "login";
 
   return (
@@ -20,7 +21,7 @@ export function AuthPage({ mode, onLoginSuccess }: AuthPageProps) {
 
         <h1>{isLogin ? "Welcome back" : "Join Boxime"}</h1>
 
-        {isLogin ? <LogInForm onLoginSuccess={onLoginSuccess} /> : <SignUpForm />}
+        {isLogin ? <LogInForm onLoginSuccess={onLoginSuccess} /> : <SignUpForm  onSignupSuccess={onSignupSuccess} />}
 
         <p className="auth-switch">
           {isLogin ? "New to Boxime?" : "Already have an account?"}{" "}

@@ -2,15 +2,48 @@ import type { User } from "../api/auth.ts";
 import { Link } from "react-router";
 import boximeIcon from "../assets/boxime-icon.svg";
 import "../styles/boximeHeader.css";
-
+import { useRef, useState } from "react";
+import Dialog from "./Dialog";
 
 type BoximeHeaderProps = {
   currentUser: User | null;
   isCheckingSession: boolean;
   onLogout?: () => Promise<void>;
+  onPage?: "watchlist" | "home";
 };
 
-export function BoximeHeader({ currentUser, isCheckingSession, onLogout }: BoximeHeaderProps) {
+export function BoximeHeader({
+  currentUser,
+  isCheckingSession,
+  onLogout,
+  onPage,
+}: BoximeHeaderProps) {
+  const logoutDialogRef = useRef<HTMLDialogElement>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  function openLogoutDialog() {
+    logoutDialogRef.current?.showModal();
+  }
+
+  function closeLogoutDialog() {
+    logoutDialogRef.current?.close();
+  }
+
+  async function handleLogout() {
+    if (!onLogout || isLoggingOut) return;
+
+    setIsLoggingOut(true);
+
+    try {
+      await onLogout();
+      closeLogoutDialog();
+    } catch (error) {
+      console.error("Error logging out:", error);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
+
   return (
     <header className="site-header">
       <Link to="/" className="brand" aria-label="Boxime Home">
@@ -26,9 +59,16 @@ export function BoximeHeader({ currentUser, isCheckingSession, onLogout }: Boxim
         )}
 
         <nav className="main-nav" aria-label="Main navigation">
-          <Link className="nav-watchlist" to="/watchlist">
-            My List
-          </Link>
+          {onPage === "home" ? (
+            <Link className="nav-watchlist" to="/watchlist">
+              My List
+            </Link>
+          ) : (
+            <Link className="nav-home" to="/">
+              Home
+            </Link>
+          )}
+
           <details className="account-menu">
             <summary>My Account</summary>
             <div className="account-menu-panel">
@@ -47,7 +87,7 @@ export function BoximeHeader({ currentUser, isCheckingSession, onLogout }: Boxim
               )}
             </div>
           </details>
-          <a href="#about">About</a>
+          {onPage === "home" ? <a href="#about">About</a> : null}
         </nav>
       </div>
 
@@ -58,7 +98,7 @@ export function BoximeHeader({ currentUser, isCheckingSession, onLogout }: Boxim
           <button
             type="button"
             className="log-out-button"
-            onClick={() => void onLogout?.()}
+            onClick={openLogoutDialog}
           >
             Log out
           </button>
@@ -68,6 +108,32 @@ export function BoximeHeader({ currentUser, isCheckingSession, onLogout }: Boxim
           </Link>
         )}
       </div>
+
+      <Dialog dialogRef={logoutDialogRef} onClose={closeLogoutDialog} showCloseButton={false} className="logout-dialog">
+        <h2>Log out</h2>
+
+        <p>Are you sure you want to log out of your Boxime account?</p>
+
+        <div className="dialog-actions">
+          <button
+          className="logout-dialog-cancel-button"
+            type="button"
+            onClick={closeLogoutDialog}
+            disabled={isLoggingOut}
+          >
+            Cancel
+          </button>
+
+          <button
+          className="logout-dialog-confirm-button"
+            type="button"
+            onClick={() => void handleLogout()}
+            disabled={isLoggingOut}
+          >
+            {isLoggingOut ? "Logging out..." : "Log out"}
+          </button>
+        </div>
+      </Dialog>
     </header>
   );
 }

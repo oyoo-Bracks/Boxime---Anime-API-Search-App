@@ -37,6 +37,8 @@ export function DiscoveryPage({
   isCheckingSession,
   onLogout,
 }: DiscoveryPageProps) {
+
+  console.log("CurrentUser in DiscoveryPage: ", currentUser);
   const animeData = useAnimeContext();
   const { relatedAnimeCache } = animeData;
   const { search, handleSearchSubmit, handleFilterSubmit } = useAnimeSearch({
@@ -198,6 +200,7 @@ export function DiscoveryPage({
     <>
       <div className="app" inert={!!selectedAnime}>
         <BoximeHeader
+        onPage="home"
           currentUser={currentUser}
           isCheckingSession={isCheckingSession}
           onLogout={onLogout}

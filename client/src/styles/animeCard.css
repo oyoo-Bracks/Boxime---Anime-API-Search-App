@@ -1,4 +1,4 @@
-﻿.card-poster-fallback {
+﻿.anime-grid.grid-view .card-poster-fallback {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,17 +8,33 @@
   text-align: center;
   width: 100%;
   height: 100%;
+  gap: 10px;
 }
 
-.card-poster-fallback span:first-child {
+.anime-grid.grid-view .card-poster-fallback span:first-child {
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: 0.2em;
+  font-family: var(--title-font);
 }
 
-.card-poster-fallback span:last-child {
+.anime-grid.grid-view .card-poster-fallback span:last-child {
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.anime-grid.list-view .card-poster-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  padding: 5px;
+  justify-content: center;
+  background: linear-gradient(145deg, var(--surface-raised), var(--background));
+  color: var(--accent);
+  text-align: center;
+  width: 100%;
+  height: 100%;
 }
 
 .anime-card {

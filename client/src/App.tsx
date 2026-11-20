@@ -36,6 +36,17 @@ function App() {
     }
   }
 
+  async function handleSignupSuccess() {
+    try {
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+      navigate("/");
+      console.log("Signup successful: navigating to home page");
+    } catch (error) {
+      console.error("Could not load account after signup:", error);
+    }
+  }
+
   async function handleLogout() {
     try {
       await logOut();
@@ -71,10 +82,13 @@ function App() {
         <Route
           path="/login"
           element={
-            <AuthPage mode="login" onLoginSuccess={handleLoginSuccess} />
+            <AuthPage
+              mode="login"
+              onLoginSuccess={handleLoginSuccess}
+            />
           }
         />
-        <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/signup" element={<AuthPage mode="signup" onSignupSuccess={handleSignupSuccess} />} />
       </Routes>
     </WatchlistProvider>
   );
