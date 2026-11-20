@@ -2,6 +2,7 @@ import {
   type AniListAnime,
   BoximeAiringStatusLabel,
   BoximeFormatLabel,
+  type WatchlistSortOptions,
 } from "../types/anime";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useState } from "react";
@@ -10,15 +11,31 @@ type AnimeEntryCardProps = {
   anime: AniListAnime;
   entry: WatchlistEntry;
   onSelected: () => void;
+  watchlistSortOptions: WatchlistSortOptions;
 };
 
 export function AnimeEntryCard({
   anime,
   entry,
   onSelected,
+  watchlistSortOptions,
 }: AnimeEntryCardProps) {
   const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
     useState(false);
+
+  function dateDisplayFormat(date: string | undefined): string {
+    if (!date) {
+      return "No date available";
+    }
+
+    return new Date(date)
+      .toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+      .replace(",", ".");
+  }
 
   return (
     <article className="anime-entry-card" onClick={onSelected}>
@@ -54,9 +71,12 @@ export function AnimeEntryCard({
             ? BoximeAiringStatusLabel[anime.status]
             : "No status available"}
         </span>
-        <span className={`anime-entry-watchlist-status ${entry.status.toLowerCase()}`}>
+        <span
+          className={`anime-entry-watchlist-status ${entry.status.toLowerCase()}`}
+        >
           {entry.status || "No watchlist status available"}
         </span>
+
         <span className="anime-entry-progress">
           {!anime.episodes
             ? "No episodes available"
@@ -64,6 +84,22 @@ export function AnimeEntryCard({
               ? "Not started"
               : `${entry.progress} / ${anime.episodes}`}
         </span>
+
+        {watchlistSortOptions === "recentlyAdded" && (
+          <span className="entry-crud-date anime-entry-date-added">
+            {entry.added_at
+              ? `Added on: ${dateDisplayFormat(entry.added_at)}`
+              : "No date added available"}
+          </span>
+        )}
+
+        {watchlistSortOptions === "recentlyUpdated" && (
+          <span className="entry-crud-date anime-entry-date-updated">
+            {entry.updated_at
+              ? `Last Update: ${dateDisplayFormat(entry.updated_at)}`
+              : "No date added available"}
+          </span>
+        )}
       </div>
     </article>
   );

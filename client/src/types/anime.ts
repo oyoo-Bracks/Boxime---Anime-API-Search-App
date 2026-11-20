@@ -139,7 +139,7 @@ export type AniListResponse = {
 };
 
 export type BoximeSortOptions = "score" | "year" | "title" | "trending";
-export type WatchlistSortOptions = BoximeSortOptions | "recentlyAdded";
+export type WatchlistSortOptions = BoximeSortOptions | "recentlyAdded" | "recentlyUpdated";
 
 export type BoximeFormatOptions =
   | "series"

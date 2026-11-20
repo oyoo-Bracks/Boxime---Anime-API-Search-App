@@ -48,13 +48,14 @@
   grid-area: data;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-rows: 1fr auto auto auto;
+  grid-template-rows: 1fr auto auto auto auto;
   grid-template-areas:
     "title title title"
     "genres genres genres"
     "format year airingStatus"
-    "watchlistStatus watchlistStatus progress";
-  gap: 2px;
+    "watchlistStatus watchlistStatus progress"
+    "crudDate crudDate crudDate";
+  gap: 3px;
   background: var(--surface);
   border-radius: 6px;
   padding: 3px 5px;
@@ -62,6 +63,10 @@
   transition:
     transform 180ms ease,
     border-color 180ms ease;
+}
+
+.entry-crud-date {
+grid-area: crudDate;
 }
 
 .anime-entry-title {

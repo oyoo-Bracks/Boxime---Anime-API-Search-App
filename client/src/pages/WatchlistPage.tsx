@@ -12,6 +12,7 @@ import { AnimeCard } from "../components/AnimeCard.tsx";
 import { useAnimeModal } from "../hooks/useAnimeModal.ts";
 import { EmptyState } from "../components/EmptyState.tsx";
 import { useRelatedAnime } from "../hooks/useRelatedAnime";
+import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -202,55 +203,58 @@ export function WatchlistPage({
             <p>You need to be logged in to view your watchlist.</p>
           ) : (
             <>
-              <WatchlistSection
-                sectionTitle="Watching"
-                sectionClassName="watching-section"
-                animeList={filteredWatchingAnime}
-                isLoading={isLoading}
-                entries={entries}
-                onAnimeSelected={handleAnimeSelected}
-                error={error}
-              />
-
-              <WatchlistSection
-                sectionTitle="Planning"
-                sectionClassName="planning-section"
-                animeList={filteredPlanningAnime}
-                isLoading={isLoading}
-                entries={entries}
-                onAnimeSelected={handleAnimeSelected}
-                error={error}
-              />
-
-              <WatchlistSection
-                sectionTitle="Completed"
-                sectionClassName="completed-section"
-                animeList={filteredCompletedAnime}
-                isLoading={isLoading}
-                entries={entries}
-                onAnimeSelected={handleAnimeSelected}
-                error={error}
-              />
-
-              <WatchlistSection
-                sectionTitle="Paused"
-                sectionClassName="paused-section"
-                animeList={filteredPausedAnime}
-                isLoading={isLoading}
-                entries={entries}
-                onAnimeSelected={handleAnimeSelected}
-                error={error}
-              />
-
-              <WatchlistSection
-                sectionTitle="Dropped"
-                sectionClassName="dropped-section"
-                animeList={filteredDroppedAnime}
-                isLoading={isLoading}
-                entries={entries}
-                onAnimeSelected={handleAnimeSelected}
-                error={error}
-              />
+              {[
+                {
+                  status: "watching",
+                  title: "Watching",
+                  className: "watching-section",
+                  anime: filteredWatchingAnime,
+                },
+                {
+                  status: "planning",
+                  title: "Planning",
+                  className: "planning-section",
+                  anime: filteredPlanningAnime,
+                },
+                {
+                  status: "completed",
+                  title: "Completed",
+                  className: "completed-section",
+                  anime: filteredCompletedAnime,
+                },
+                {
+                  status: "paused",
+                  title: "Paused",
+                  className: "paused-section",
+                  anime: filteredPausedAnime,
+                },
+                {
+                  status: "dropped",
+                  title: "Dropped",
+                  className: "dropped-section",
+                  anime: filteredDroppedAnime,
+                },
+              ]
+                .filter(
+                  (section) =>
+                    displayedStatus.includes("all") ||
+                    displayedStatus.includes(
+                      section.status as WatchlistDisplayStatus,
+                    ),
+                )
+                .map((section) => (
+                  <WatchlistSection
+                    key={section.status}
+                    watchlistSortOptions={watchlistSortOption}
+                    sectionTitle={section.title}
+                    sectionClassName={section.className}
+                    animeList={section.anime}
+                    isLoading={isLoading}
+                    entries={entries}
+                    onAnimeSelected={handleAnimeSelected}
+                    error={error}
+                  />
+                ))}
             </>
           )}
         </div>

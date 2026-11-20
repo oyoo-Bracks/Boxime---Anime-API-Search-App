@@ -8,6 +8,13 @@ export type WatchlistDisplayStatus =
   | "paused"
   | "dropped";
 
+const allStatuses: Exclude<WatchlistDisplayStatus, "all">[] = [
+  "watching",
+  "planning",
+  "completed",
+  "paused",
+  "dropped",
+];
 export function useWatchlistController() {
   const [operationMode, setOperationMode] = useState<"normal" | "organize">(
     "normal",
@@ -39,7 +46,13 @@ export function useWatchlistController() {
       ? updatedStatuses.filter((currentStatus) => currentStatus !== status)
       : [...updatedStatuses, status];
 
-    setDisplayedStatus(newStatuses.length > 0 ? newStatuses : ["all"]);
+    const allStatusesSelected = allStatuses.every((status) =>
+      newStatuses.includes(status),
+    );
+
+    setDisplayedStatus(
+      newStatuses.length === 0 || allStatusesSelected ? ["all"] : newStatuses,
+    );
   }
 
   return {

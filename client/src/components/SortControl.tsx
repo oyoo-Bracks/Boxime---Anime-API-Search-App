@@ -38,7 +38,7 @@ export function SortControl({
 
               onWatchlistSortChange(option);
             } else {
-              if (option === "recentlyAdded") {
+              if (option === "recentlyAdded" || option === "recentlyUpdated") {
                 return;
               }
 
@@ -47,7 +47,10 @@ export function SortControl({
           }}
         >
           {sortOwner === "watchlist" && (
-            <option value="recentlyAdded">Recently Added</option>
+            <>
+              <option value="recentlyAdded">Recently Added</option>
+              <option value="recentlyUpdated">Recently Updated</option>
+            </>
           )}
           <option value="trending">Trending</option>
           <option value="score">Highest score</option>

@@ -1,4 +1,4 @@
-import type { AniListAnime } from "../types/anime";
+import type { AniListAnime, WatchlistSortOptions } from "../types/anime";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { AnimeEntryCard } from "./AnimeEntryCard.tsx";
 type WatchlistSectionProps = {
@@ -9,6 +9,7 @@ type WatchlistSectionProps = {
   entries: WatchlistEntry[];
   onAnimeSelected: (animeId: number) => void;
   error: string | null;
+  watchlistSortOptions: WatchlistSortOptions;
 };
 
 export function WatchlistSection({
@@ -19,6 +20,7 @@ export function WatchlistSection({
   entries,
   onAnimeSelected,
   error,
+  watchlistSortOptions,
 }: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
 
@@ -43,6 +45,7 @@ export function WatchlistSection({
           {animeList.map((anime) => (
             <li tabIndex={0} key={anime.id}>
               <AnimeEntryCard
+              watchlistSortOptions={watchlistSortOptions}
                 anime={anime}
                 entry={entries.find((entry) => entry.anime_id === anime.id)!}
                 onSelected={() => onAnimeSelected(anime.id)}
