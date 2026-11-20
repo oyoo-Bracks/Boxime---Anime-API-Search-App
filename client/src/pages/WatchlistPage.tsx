@@ -56,6 +56,7 @@ export function WatchlistPage({
     setWatchlistSortOption,
     watchlistSortOption,
     relatedAnimeCache,
+    watchlistAnimeToDisplay,
   } = useWatchlistContext();
 
   const { viewMode, setViewMode } = catalogViewMode;
@@ -126,10 +127,34 @@ export function WatchlistPage({
     animeToDisplay: animeToDisplay.length,
   });
 
+  const filteredAnimeIds = new Set(
+    watchlistAnimeToDisplay.map((anime) => anime.id),
+  );
+
+  const filteredWatchingAnime = watchingAnime.filter((anime) =>
+    filteredAnimeIds.has(anime.id),
+  );
+
+  const filteredPlanningAnime = planningAnime.filter((anime) =>
+    filteredAnimeIds.has(anime.id),
+  );
+
+  const filteredCompletedAnime = completedAnime.filter((anime) =>
+    filteredAnimeIds.has(anime.id),
+  );
+
+  const filteredPausedAnime = pausedAnime.filter((anime) =>
+    filteredAnimeIds.has(anime.id),
+  );
+
+  const filteredDroppedAnime = droppedAnime.filter((anime) =>
+    filteredAnimeIds.has(anime.id),
+  );
+
   return (
     <main className="watchlist-page">
       <BoximeHeader
-      onPage="watchlist"
+        onPage="watchlist"
         currentUser={currentUser}
         isCheckingSession={isCheckingSession}
         onLogout={onLogout}
@@ -180,7 +205,7 @@ export function WatchlistPage({
               <WatchlistSection
                 sectionTitle="Watching"
                 sectionClassName="watching-section"
-                animeList={watchingAnime}
+                animeList={filteredWatchingAnime}
                 isLoading={isLoading}
                 entries={entries}
                 onAnimeSelected={handleAnimeSelected}
@@ -190,7 +215,7 @@ export function WatchlistPage({
               <WatchlistSection
                 sectionTitle="Planning"
                 sectionClassName="planning-section"
-                animeList={planningAnime}
+                animeList={filteredPlanningAnime}
                 isLoading={isLoading}
                 entries={entries}
                 onAnimeSelected={handleAnimeSelected}
@@ -200,7 +225,7 @@ export function WatchlistPage({
               <WatchlistSection
                 sectionTitle="Completed"
                 sectionClassName="completed-section"
-                animeList={completedAnime}
+                animeList={filteredCompletedAnime}
                 isLoading={isLoading}
                 entries={entries}
                 onAnimeSelected={handleAnimeSelected}
@@ -210,7 +235,7 @@ export function WatchlistPage({
               <WatchlistSection
                 sectionTitle="Paused"
                 sectionClassName="paused-section"
-                animeList={pausedAnime}
+                animeList={filteredPausedAnime}
                 isLoading={isLoading}
                 entries={entries}
                 onAnimeSelected={handleAnimeSelected}
@@ -220,7 +245,7 @@ export function WatchlistPage({
               <WatchlistSection
                 sectionTitle="Dropped"
                 sectionClassName="dropped-section"
-                animeList={droppedAnime}
+                animeList={filteredDroppedAnime}
                 isLoading={isLoading}
                 entries={entries}
                 onAnimeSelected={handleAnimeSelected}

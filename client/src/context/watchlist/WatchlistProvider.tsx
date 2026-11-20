@@ -9,6 +9,7 @@ import { useAnimeCatalog } from "../../hooks/useAnimeCatalog";
 import { useAnime } from "../../hooks/useAnime";
 import { type ReactNode, useEffect, useState } from "react";
 import type { WatchlistSortOptions } from "../../types/anime";
+import { useWatchlistCatalog } from "../../hooks/useWatchlistCatalog";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -26,6 +27,14 @@ export function WatchlistProvider({
     useState<WatchlistSortOptions>("recentlyAdded");
   const watchlistData = useWatchlist(userId, watchlistSortOption);
   const search = useSearch();
+
+  const { filteredAnime: watchlistAnimeToDisplay } = useWatchlistCatalog({
+    anime: watchlistData.animeWatchlist,
+    query: search.submittedQuery,
+    formats: search.formatOptions,
+    genres: search.genreOptions,
+  });
+
   const animeSearch = useAnimeSearch({
     getAnime: watchlistAnimeData.getAnime,
     search,
@@ -104,6 +113,7 @@ export function WatchlistProvider({
         watchlistSortOption,
         setWatchlistSortOption,
         relatedAnimeCache: animeData.relatedAnimeCache,
+        watchlistAnimeToDisplay,
       }}
     >
       {children}

@@ -15,6 +15,7 @@ type WatchlistContextType = ReturnType<typeof useWatchlist> & {
   catalogViewMode: ReturnType<typeof useCatalogViewMode>;
   animeSearch: ReturnType<typeof useAnimeSearch>;
   animeToDisplay: AniListAnime[];
+  watchlistAnimeToDisplay: AniListAnime[];
   watchlistSortOption: WatchlistSortOptions;
   setWatchlistSortOption: (option: WatchlistSortOptions) => void;
   relatedAnimeCache: ReturnType<typeof useRelatedAnimeCache>;
