@@ -57,7 +57,7 @@ export function AnimeModal({
   onPrefetchRelatedAnime,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
-    useState<boolean>(false);
+    useState<boolean>(true);
 
   const isInWatchlist = !!watchlistEntry;
   const dialog = useDialog();
@@ -346,7 +346,7 @@ export function AnimeModal({
                 <div className="prequel-sequel-container">
                   {animePrequels.length > 0 && (
                     <div className="prequel-container">
-                      <p>
+                      <p className={`prequel-label ${animePrequels.length > 1 ? "prequels" : "prequel"}`}>
                         {animePrequels.length > 1 ? "Prequels:" : "Prequel:"}
                       </p>
                       <div className="prequel-list-container">
@@ -393,7 +393,9 @@ export function AnimeModal({
 
                   {animeSequels.length > 0 && (
                     <div className="sequel-container">
-                      <p>{animeSequels.length > 1 ? "Sequels:" : "Sequel:"} </p>
+                      <p className={`sequel-label ${animeSequels.length > 1 ? "sequels" : "sequel"}`}>
+                        {animeSequels.length > 1 ? "Sequels:" : "Sequel:"} 
+                      </p>
                       <div className="sequel-list-container">
                         {animeSequels.map((sequel) =>
                           isSupportedAnime(sequel) ? (

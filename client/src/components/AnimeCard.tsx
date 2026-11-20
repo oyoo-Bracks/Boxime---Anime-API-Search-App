@@ -212,7 +212,7 @@ export function AnimeCard({
               </span>
 
               <span className="anime-year">
-                {anime.seasonYear ?? "Year unknown"}
+                {anime.seasonYear ?? "Release year unknown"}
               </span>
             </div>
 

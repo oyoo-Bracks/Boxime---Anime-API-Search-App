@@ -46,6 +46,34 @@
   width: 100%;
 }
 
+.modal-poster-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 450px;
+  height: 100%;
+  gap: 10px;
+  padding:40px 60px;
+  background: linear-gradient(145deg, var(--surface-raised), var(--background));
+  color: var(--accent);
+  text-align: center;
+  border: 2px solid var(--border);
+  border-radius: inherit;
+}
+
+.modal-poster-fallback span:first-child {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.modal-poster-fallback span:last-child {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 .modal-details {
   grid-area: details;
   display: grid;
@@ -103,14 +131,19 @@
   display: flex;
   width: auto;
   gap: 5px;
-  align-items: start;
   border: 1px dashed var(--muted);
   padding: 5px;
   border-radius: 4px;
 }
 
-.sequel-container > p,
-.prequel-container > p {
+.prequel-sequel-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+p.sequel-label,
+p.prequel-label {
   min-width: 64px;
   max-width: 100%;
 }
@@ -628,8 +661,4 @@ select#select-status option:hover {
   background-color: transparent;
   border: 2px solid var(--text);
   color: var(--text);
-}
-
-.modal-poster-fallback {
-  border-radius: inherit;
 }
