@@ -1,4 +1,3 @@
-
 export type AniListAnimeRelation = {
   id: number;
   format?: string | null;
@@ -30,8 +29,6 @@ export type AniListAnime = {
   genres: string[] | null;
   description: string | null;
   episodes: number | null;
-
-
 
   // Additional anime details
   format?: string | null;
@@ -142,9 +139,15 @@ export type AniListResponse = {
 };
 
 export type BoximeSortOptions = "score" | "year" | "title" | "trending";
+export type WatchlistSortOptions = BoximeSortOptions | "recentlyAdded";
 
-export type BoximeFormatOptions = "series" | "movie" | "ova" | "ona" | "special" | "tv_short";
-
+export type BoximeFormatOptions =
+  | "series"
+  | "movie"
+  | "ova"
+  | "ona"
+  | "special"
+  | "tv_short";
 
 export type AniListPage = {
   pageInfo: {
@@ -165,7 +168,10 @@ export const BoximeAiringStatusLabel: Record<
   HIATUS: "On Hiatus",
 };
 
-export const BoximeFormatLabel: Record<NonNullable<AniListAnime["format"]>, string> = {
+export const BoximeFormatLabel: Record<
+  NonNullable<AniListAnime["format"]>,
+  string
+> = {
   TV: "Series",
   TV_SHORT: "TV Short",
   MOVIE: "Movie",

@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
-import type { AniListAnime, BoximeSortOptions } from "../types/anime";
-import { sortAnime } from "../utils/sortAnime";
+import type { AniListAnime, WatchlistSortOptions } from "../types/anime";
+import { sortWatchlistAnime } from "../utils/sortAnime";
 
 import { fetchAnimeByIds } from "../api/anilist";
 import {
@@ -13,7 +13,7 @@ import {
 
 export function useWatchlist(
   userId: number | null,
-  sortOption: BoximeSortOptions,
+  sortOption: WatchlistSortOptions,
 ) {
   const [entries, setEntries] = useState<WatchlistEntry[]>([]);
   const [animeWatchlist, setAnimeWatchlist] = useState<AniListAnime[]>([]);
@@ -160,57 +160,62 @@ export function useWatchlist(
 
   const watchingAnime = useMemo(
     () =>
-      sortAnime(
+      sortWatchlistAnime(
         animeWatchlist.filter(
           (anime) => statusByAnimeId.get(anime.id) === "WATCHING",
         ),
+        entries,
         sortOption,
       ),
-    [animeWatchlist, statusByAnimeId, sortOption],
+    [animeWatchlist, statusByAnimeId, sortOption, entries],
   );
 
   const completedAnime = useMemo(
     () =>
-      sortAnime(
+      sortWatchlistAnime(
         animeWatchlist.filter(
           (anime) => statusByAnimeId.get(anime.id) === "COMPLETED",
         ),
+        entries,
         sortOption,
       ),
-    [animeWatchlist, statusByAnimeId, sortOption],
+    [animeWatchlist, statusByAnimeId, sortOption, entries],
   );
 
   const planningAnime = useMemo(
     () =>
-      sortAnime(
+      sortWatchlistAnime(
         animeWatchlist.filter(
           (anime) => statusByAnimeId.get(anime.id) === "PLANNING",
         ),
+        entries,
         sortOption,
       ),
-    [animeWatchlist, statusByAnimeId, sortOption],
+    [animeWatchlist, statusByAnimeId, sortOption, entries],
   );
 
   const pausedAnime = useMemo(
     () =>
-      sortAnime(
+      sortWatchlistAnime(
         animeWatchlist.filter((anime) =>
          statusByAnimeId.get(anime.id) === "PAUSED",
         ),
+        entries,
         sortOption,
       ),
-    [animeWatchlist, statusByAnimeId, sortOption],
+    [animeWatchlist, statusByAnimeId, sortOption, entries],
   );
 
   const droppedAnime = useMemo(
     () =>
-      sortAnime(
+      sortWatchlistAnime(
         animeWatchlist.filter((anime) =>
           statusByAnimeId.get(anime.id) === "DROPPED",
         ),
+        entries,
         sortOption,
       ),
-    [animeWatchlist, statusByAnimeId, sortOption],
+    [animeWatchlist, statusByAnimeId, sortOption, entries],
   );
 
   return {

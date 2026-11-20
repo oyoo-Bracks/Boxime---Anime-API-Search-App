@@ -8,7 +8,7 @@ import { useAnimeSearch } from "../../hooks/useAnimeSearch";
 import { useAnimeCatalog } from "../../hooks/useAnimeCatalog";
 import { useAnime } from "../../hooks/useAnime";
 import { type ReactNode, useEffect, useState } from "react";
-import type { BoximeSortOptions } from "../../types/anime";
+import type { WatchlistSortOptions } from "../../types/anime";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -23,7 +23,7 @@ export function WatchlistProvider({
   const watchlistAnimeData = useAnime(animeData.catalogCache);
   const { genres } = animeData;
   const [watchlistSortOption, setWatchlistSortOption] =
-    useState<BoximeSortOptions>("trending");
+    useState<WatchlistSortOptions>("recentlyAdded");
   const watchlistData = useWatchlist(userId, watchlistSortOption);
   const search = useSearch();
   const animeSearch = useAnimeSearch({

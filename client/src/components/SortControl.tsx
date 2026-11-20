@@ -1,11 +1,11 @@
-import type { BoximeSortOptions } from "../types/anime";
+import type { BoximeSortOptions, WatchlistSortOptions } from "../types/anime";
 import "../styles/sortControl.css";
 type SortControlProps = {
   isLoading: boolean;
   submittedQuery: string;
-  sortOption: BoximeSortOptions;
+  sortOption: BoximeSortOptions | WatchlistSortOptions;
   onCatalogSortChange: (option: BoximeSortOptions) => void;
-  onWatchlistSortChange?: (option: BoximeSortOptions) => void;
+  onWatchlistSortChange?: (option: WatchlistSortOptions) => void;
   sortOwner: "watchlist" | "catalog";
 };
 
@@ -27,7 +27,7 @@ export function SortControl({
           className={`sort-select ${isLoading && !submittedQuery ? "loading" : ""}`}
           value={sortOption}
           onChange={(event) => {
-            const option = event.target.value as BoximeSortOptions;
+            const option = event.target.value as WatchlistSortOptions;
 
             if (sortOwner === "watchlist") {
               if (!onWatchlistSortChange) {
@@ -38,10 +38,17 @@ export function SortControl({
 
               onWatchlistSortChange(option);
             } else {
+              if (option === "recentlyAdded") {
+                return;
+              }
+
               onCatalogSortChange(option);
             }
           }}
         >
+          {sortOwner === "watchlist" && (
+            <option value="recentlyAdded">Recently Added</option>
+          )}
           <option value="trending">Trending</option>
           <option value="score">Highest score</option>
           <option value="year">Newest first</option>

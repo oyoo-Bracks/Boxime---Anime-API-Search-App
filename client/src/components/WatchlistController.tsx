@@ -2,6 +2,7 @@ import type {
   AniListAnime,
   BoximeFormatOptions,
   BoximeSortOptions,
+  WatchlistSortOptions,
 } from "../types/anime.ts";
 import { SearchForm } from "./SearchForm.tsx";
 import { SortControl } from "./SortControl.tsx";
@@ -34,9 +35,9 @@ type WatchlistControllerProps = {
   setEntryCardViewMode: (mode: "compact" | "card") => void;
   animeToDisplay: AniListAnime[];
   sortOption: BoximeSortOptions;
-  watchlistSortOption: BoximeSortOptions;
+  watchlistSortOption: WatchlistSortOptions;
   onSortChange: (sort: BoximeSortOptions) => void;
-  onWatchlistSortChange: (sort: BoximeSortOptions) => void;
+  onWatchlistSortChange: (sort: WatchlistSortOptions) => void;
   submittedQuery: string;
 } & Pick<
   ReturnType<typeof useWatchlistController>,

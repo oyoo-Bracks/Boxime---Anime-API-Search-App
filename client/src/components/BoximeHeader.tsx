@@ -103,20 +103,31 @@ export function BoximeHeader({
             Log out
           </button>
         ) : (
-          <Link className="sign-in-button" to="/login">
+          <Link
+            className="sign-in-button"
+            to="/login"
+            state={{
+              from: onPage === "watchlist" ? "/watchlist" : "/",
+            }}
+          >
             Sign in
           </Link>
         )}
       </div>
 
-      <Dialog dialogRef={logoutDialogRef} onClose={closeLogoutDialog} showCloseButton={false} className="logout-dialog">
+      <Dialog
+        dialogRef={logoutDialogRef}
+        onClose={closeLogoutDialog}
+        showCloseButton={false}
+        className="logout-dialog"
+      >
         <h2>Log out</h2>
 
         <p>Are you sure you want to log out of your Boxime account?</p>
 
         <div className="dialog-actions">
           <button
-          className="logout-dialog-cancel-button"
+            className="logout-dialog-cancel-button"
             type="button"
             onClick={closeLogoutDialog}
             disabled={isLoggingOut}
@@ -125,7 +136,7 @@ export function BoximeHeader({
           </button>
 
           <button
-          className="logout-dialog-confirm-button"
+            className="logout-dialog-confirm-button"
             type="button"
             onClick={() => void handleLogout()}
             disabled={isLoggingOut}

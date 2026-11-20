@@ -1,5 +1,5 @@
-
-import type { AniListAnime, BoximeSortOptions } from "../types/anime";
+import type { AniListAnime, BoximeSortOptions, WatchlistSortOptions } from "../types/anime";
+import type { WatchlistEntry } from "../api/watchlist";
 
 export function sortAnime(
   anime: AniListAnime[],
@@ -27,4 +27,26 @@ export function sortAnime(
 
     return 0;
   });
+}
+
+export function sortWatchlistAnime(
+  anime: AniListAnime[],
+  entries: WatchlistEntry[],
+  sortOption: WatchlistSortOptions,
+) {
+  if (sortOption === "recentlyAdded") {
+    const addedAtByAnimeId = new Map(
+      entries.map((entry) => [entry.anime_id, entry.added_at]),
+    );
+
+    return anime.toSorted((a, b) => {
+      const dateA = new Date(addedAtByAnimeId.get(a.id) ?? 0).getTime();
+
+      const dateB = new Date(addedAtByAnimeId.get(b.id) ?? 0).getTime();
+
+      return dateB - dateA;
+    });
+  }
+
+  return sortAnime(anime, sortOption);
 }
