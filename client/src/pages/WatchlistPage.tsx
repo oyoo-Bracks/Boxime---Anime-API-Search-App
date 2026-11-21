@@ -16,8 +16,6 @@ import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts"
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
 import { useState } from "react";
 
-
-
 type WatchlistPageProps = {
   currentUser: User | null;
   isCheckingSession: boolean;
@@ -171,6 +169,13 @@ export function WatchlistPage({
     filteredAnimeIds.has(anime.id),
   );
 
+  const hasSubmittedFilters =
+    search.submittedQuery.trim() !== "" ||
+    search.formatOptions.length > 0 ||
+    search.genreOptions.length > 0;
+
+  const hasNoSearchResults = watchlistAnimeToDisplay.length === 0;
+
   return (
     <main className="watchlist-page">
       <BoximeHeader
@@ -222,10 +227,14 @@ export function WatchlistPage({
             <p>Checking your account...</p>
           ) : !currentUser ? (
             <p>You need to be logged in to view your watchlist.</p>
+          ) : hasSubmittedFilters && hasNoSearchResults ? (
+            <EmptyState
+            emptyStateOwner="watchlist"
+              filterType="submitted"
+              search={search}
+              animeData={animeData}
+            />
           ) : (
-
-
-
             <>
               {[
                 {
@@ -329,6 +338,7 @@ export function WatchlistPage({
                   ))
                 ) : (
                   <EmptyState
+                    emptyStateOwner="catalog"
                     filterType="local"
                     animeData={animeData}
                     search={search}
@@ -359,6 +369,7 @@ export function WatchlistPage({
             <EmptyState
               animeData={animeData}
               search={search}
+              emptyStateOwner="catalog"
               filterType="submitted"
             />
           )}

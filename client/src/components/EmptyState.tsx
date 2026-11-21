@@ -1,6 +1,8 @@
 import "../styles/emptyState.css";
 
 type EmptyStateProps = {
+  emptyStateOwner: "watchlist" | "catalog";
+
   animeData: {
     displayedQuery: string;
   };
@@ -13,7 +15,13 @@ type EmptyStateProps = {
   handleFilterSubmit?: () => void;
 };
 
-export function EmptyState({ animeData, search, filterType, handleFilterSubmit }: EmptyStateProps) {
+export function EmptyState({
+  animeData,
+  search,
+  filterType,
+  handleFilterSubmit,
+  emptyStateOwner,
+}: EmptyStateProps) {
   if (filterType === "submitted") {
     return (
       <div className="empty-state empty-fetch-state">
@@ -23,8 +31,12 @@ export function EmptyState({ animeData, search, filterType, handleFilterSubmit }
         </h3>
         <p>
           {animeData.displayedQuery
-            ? `We couldn't find any anime for "${animeData.displayedQuery}". Try another title.`
-            : "Search for an anime title to get started."}
+            ? emptyStateOwner === "watchlist"
+              ? `No "${animeData.displayedQuery}" in your watchlist.`
+              : `We couldn't find any anime for "${animeData.displayedQuery}". Try another title.`
+            : emptyStateOwner === "watchlist"
+              ? "Nothing found in your watchlist."
+              : "Search for an anime title to get started."}
         </p>
 
         <button
@@ -44,12 +56,10 @@ export function EmptyState({ animeData, search, filterType, handleFilterSubmit }
     return (
       <div className="empty-state empty-local-filter-state">
         <h3>No titles found</h3>
-        <p>
-            Local filters returned no results.
-        </p>
+        <p>Local filters returned no results.</p>
         <p>Try submitting the selected filters.</p>
 
-            <button
+        <button
           className="reset-button"
           onClick={() => {
             handleFilterSubmit?.();

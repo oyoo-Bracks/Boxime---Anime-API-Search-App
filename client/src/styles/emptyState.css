@@ -5,6 +5,10 @@
   text-align: center;
   display: flex;
   flex-direction: column;
+  margin-top: 20px;
+  max-height: fit-content;
+  max-width:300px;
+  width: 100%;
 }
 
 .empty-state h3 {
@@ -45,4 +49,11 @@
     grid-column: 3 / span 2;
     justify-self: center;
     align-self: center;
+}
+
+.watchlist-main-content .empty-state {
+    grid-column: 1 / span 5;
+    max-height: fit-content;
+    justify-self:center
+ 
 }

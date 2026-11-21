@@ -34,6 +34,7 @@ select#anime-sort {
   border: 1px solid var(--text);
   border-radius: 3px;
   background-color: var(--surface);
+  max-width: 100%;
   width: 125px;
   padding: 3px 5px;
   color: var(--text);
@@ -44,6 +45,11 @@ select#anime-sort {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+select#anime-sort.sort-select.watchlist {
+  width: 154px;
+  max-width: 154px;
 }
 
 select#anime-sort option:checked {

@@ -427,6 +427,7 @@ export function DiscoveryPage({
               {animeToDisplay.length === 0 && (
                 <EmptyState
                   filterType="local"
+                  emptyStateOwner="catalog"
                   animeData={animeData}
                   search={search}
                   handleFilterSubmit={handleFilterSubmit}
@@ -455,6 +456,7 @@ export function DiscoveryPage({
             </>
           ) : (
             <EmptyState
+              emptyStateOwner="catalog"
               filterType="submitted"
               animeData={animeData}
               search={search}

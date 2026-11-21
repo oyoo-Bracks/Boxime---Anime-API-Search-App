@@ -57,8 +57,9 @@ export function SearchForm({
           type="button"
           onClick={onFormClear}
           aria-label="Clear search"
+          disabled={(!query && !submittedQuery )|| isLoading}
         >
-          {query && !isLoading ? "X" : ""}
+          {(submittedQuery || query) && !isLoading ? "X" : ""}
         </button>
       
       <button

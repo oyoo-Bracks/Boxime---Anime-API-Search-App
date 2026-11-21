@@ -310,7 +310,11 @@ export function AnimeEntryCard({
               aria-label={`Remove ${anime.title.english ?? anime.title.romaji} from watchlist`}
               title="Remove from watchlist"
             >
-              <Trash2 size={20} />
+              {isUpdatingWatchlist ? (
+                <div className="anime-card-update-state"></div>
+              ) : (
+                <Trash2 size={20} />
+              )}
             </button>
           </div>
         )}

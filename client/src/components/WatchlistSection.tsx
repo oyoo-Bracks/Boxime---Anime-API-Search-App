@@ -3,6 +3,7 @@ import type { WatchlistEntry } from "../api/watchlist.ts";
 import { AnimeEntryCard } from "./AnimeEntryCard.tsx";
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
 import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 
 type WatchlistSectionProps = {
   operationMode: "normal" | "organize";
@@ -43,6 +44,15 @@ export function WatchlistSection({
 
   console.log("WatchlistSection rendered with animeList:", animeList);
 
+  const { search } = useWatchlistContext();
+
+  const hasSubmittedFilters =
+    search.submittedQuery.trim() !== "" ||
+    search.formatOptions.length > 0 ||
+    search.genreOptions.length > 0;
+
+  const hasNoSearchResults = animeList.length === 0;
+
   return (
     <section className={`watchlist-list-section ${sectionClassName}`}>
       <h3 tabIndex={0} className={`list-header ${sectionHeaderClassName}`}>
@@ -59,9 +69,11 @@ export function WatchlistSection({
         <ul
           className={`watchlist ${getStatusLayoutClassName(displayedStatus)}`}
         >
-          {animeList.length === 0 ? (
+          {hasNoSearchResults ? (
             <li className="empty-list-state" tabIndex={0}>
-              Empty List.
+              {hasSubmittedFilters
+                ? "No anime found in this section."
+                : "Empty List."}
             </li>
           ) : (
             animeList.map((anime) => (
@@ -85,7 +97,7 @@ export function WatchlistSection({
                   setSkipFavoriteRemovalConfirmation={
                     setSkipFavoriteRemovalConfirmation
                   }
-                ></AnimeEntryCard>
+                />
               </li>
             ))
           )}

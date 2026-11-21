@@ -24,7 +24,7 @@ export function SortControl({
       <div className="select-container">
         <select
           id="anime-sort"
-          className={`sort-select ${isLoading && !submittedQuery ? "loading" : ""}`}
+          className={`sort-select ${sortOwner === "watchlist" ? "watchlist" : ""} ${isLoading && !submittedQuery ? "loading" : ""}`}
           value={sortOption}
           onChange={(event) => {
             const option = event.target.value as WatchlistSortOptions;
