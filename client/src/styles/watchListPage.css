@@ -44,14 +44,9 @@
   min-width: 0;
 }
 
-.watchlist-main-content.single-status h3.list-header{
+.watchlist-main-content.single-status h3.list-header {
   width: 100%;
-  max-width: fit-content;
-  padding: 5px 55px;
-  align-self: center;
 }
-
-
 
 .watchlist-anime-grid.grid-view {
   display: grid;
@@ -169,39 +164,72 @@ ul.watchlist.two-statuses {
   grid-template-rows: repeat(5, 1fr);
 }
 
+/*for two-statuses , and single entry*/
+ul.watchlist.two-statuses:has(> :only-child) {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, 1fr);
+  width: 100%;
+}
+/*for two-status , and single entry endline*/
+
 /*for single status , and single entry*/
 ul.watchlist.single-status:has(> :only-child) {
-  display:flex;
-  width:max-content;
-  align-self:center;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, 1fr);
+  width: 100%;
+}
+
+ul.watchlist.single-status:has(> :only-child) li:only-child {
+  max-width: 550px;
+  width: 100%;
+  justify-self: center;
 }
 
 .watchlist-main-content.single-status section.watchlist-list-section {
   display: flex;
   flex-direction: column;
-  
+  justify-items: center;
 }
-ul.watchlist.single-status:has(> :only-child) > li:only-child {
- 
+
+.watchlist-main-content.single-status
+  section.watchlist-list-section
+  h3.list-header {
+    max-width: 300px;
+  justify-self: center;
+  align-self: center;
 }
+.watchlist-main-content.single-status
+  section.watchlist-list-section
+  ul.watchlist.single-status {
+  grid-column: 1 / span 5;
+  grid-row: 2;
+}
+
 /*for single status , and single entry endline*/
 
 /*for single status , and two entries*/
 ul.watchlist.single-status:has(> :nth-child(2):last-child) {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
+  width: 100%;
+  justify-items: center;
+}
+
+ul.watchlist.single-status:has(> :nth-child(2):last-child) > li {
+  max-width: 550px;
+  width: 100%;
 }
 
 ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:first-child {
-  grid-column: 2 / span 3;
-  
+  justify-self: end;
 }
 
 ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:last-child {
-  grid-column: 5/span 3;
+  justify-self: start;
 }
-
 /*for single status , and two entries endline*/
 
 /*for single status , and three entries*/
@@ -209,9 +237,8 @@ ul.watchlist.single-status:has(> :nth-child(3):last-child) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+  width: 100%;
 }
-
-
 
 /*for single status , and three entries endline*/
 
