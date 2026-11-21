@@ -2,7 +2,7 @@ import type { ReactNode, RefObject } from "react";
 import "../styles/dialog.css";
 import "../styles/animeCardDialog.css";
 import "../styles/logOutDialog.css";
-
+import "../styles/animeEntryCardDialog.css";
 
 type DialogProps = {
   children: ReactNode;
@@ -41,7 +41,10 @@ function Dialog({
     <dialog
       ref={dialogRef}
       className={`dialog ${className}`}
-      onClick={handleBackdropClick}
+      onClick={(event) => {
+        event.stopPropagation();
+        handleBackdropClick(event);
+      }}
       onClose={onClose}
     >
       {children}

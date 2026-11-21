@@ -37,7 +37,6 @@ export function DiscoveryPage({
   isCheckingSession,
   onLogout,
 }: DiscoveryPageProps) {
-
   console.log("CurrentUser in DiscoveryPage: ", currentUser);
   const animeData = useAnimeContext();
   const { relatedAnimeCache } = animeData;
@@ -200,7 +199,7 @@ export function DiscoveryPage({
     <>
       <div className="app" inert={!!selectedAnime}>
         <BoximeHeader
-        onPage="home"
+          onPage="home"
           currentUser={currentUser}
           isCheckingSession={isCheckingSession}
           onLogout={onLogout}
@@ -399,7 +398,7 @@ export function DiscoveryPage({
               <div
                 className={`anime-grid ${viewMode === "list" ? "list-view" : "grid-view"}`}
               >
-                {animeToDisplay.length > 0 ? (
+                {animeToDisplay.length > 0 &&
                   animeToDisplay.map((item) => (
                     <AnimeCard
                       updateError={updateError}
@@ -422,16 +421,17 @@ export function DiscoveryPage({
                       onRemoveFromWatchlist={handleRemoveFromWatchlist}
                       onSelect={handleAnimeSelect}
                     />
-                  ))
-                ) : (
-                  <EmptyState
-                    filterType="local"
-                    animeData={animeData}
-                    search={search}
-                    handleFilterSubmit={handleFilterSubmit}
-                  />
-                )}
+                  ))}
               </div>
+
+              {animeToDisplay.length === 0 && (
+                <EmptyState
+                  filterType="local"
+                  animeData={animeData}
+                  search={search}
+                  handleFilterSubmit={handleFilterSubmit}
+                />
+              )}
 
               {animeData.hasNextPage && animeToDisplay.length > 0 && (
                 <button

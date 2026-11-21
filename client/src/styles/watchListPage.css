@@ -48,6 +48,12 @@
   width: 100%;
 }
 
+.empty-list-state {
+  color: var(--muted-text);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
 .watchlist-anime-grid.grid-view {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

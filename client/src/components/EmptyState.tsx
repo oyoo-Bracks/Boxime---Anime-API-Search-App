@@ -1,3 +1,5 @@
+import "../styles/emptyState.css";
+
 type EmptyStateProps = {
   animeData: {
     displayedQuery: string;

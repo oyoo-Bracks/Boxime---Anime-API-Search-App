@@ -14,6 +14,9 @@ import { EmptyState } from "../components/EmptyState.tsx";
 import { useRelatedAnime } from "../hooks/useRelatedAnime";
 import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
+import { useState } from "react";
+
+
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -60,6 +63,12 @@ export function WatchlistPage({
     relatedAnimeCache,
     watchlistAnimeToDisplay,
   } = useWatchlistContext();
+
+  const [skipWatchlistDeleteConfirmation, setSkipWatchlistDeleteConfirmation] =
+    useState(false);
+
+  const [skipFavoriteRemovalConfirmation, setSkipFavoriteRemovalConfirmation] =
+    useState(false);
 
   const { viewMode, setViewMode } = catalogViewMode;
 
@@ -112,6 +121,15 @@ export function WatchlistPage({
 
   async function handleRemoveFromWatchlist(animeId: number) {
     await removeFromWatchlist(animeId);
+  }
+
+  function handleOperationModeChange(mode: "normal" | "organize") {
+    setOperationMode(mode);
+
+    if (mode === "normal") {
+      setSkipWatchlistDeleteConfirmation(false);
+      setSkipFavoriteRemovalConfirmation(false);
+    }
   }
 
   const selectedEntry = selectedAnime
@@ -186,7 +204,7 @@ export function WatchlistPage({
         animeCardViewMode={viewMode}
         setAnimeCardViewMode={setViewMode}
         operationMode={operationMode}
-        setOperationMode={setOperationMode}
+        setOperationMode={handleOperationModeChange}
         displayedStatus={displayedStatus}
         handleDisplayedStatusChange={handleDisplayedStatusChange}
         entryCardViewMode={entryCardViewMode}
@@ -247,7 +265,20 @@ export function WatchlistPage({
                 )
                 .map((section) => (
                   <WatchlistSection
-                  operationMode={operationMode}
+                    skipWatchlistDeleteConfirmation={
+                      skipWatchlistDeleteConfirmation
+                    }
+                    setSkipWatchlistDeleteConfirmation={
+                      setSkipWatchlistDeleteConfirmation
+                    }
+                    skipFavoriteRemovalConfirmation={
+                      skipFavoriteRemovalConfirmation
+                    }
+                    setSkipFavoriteRemovalConfirmation={
+                      setSkipFavoriteRemovalConfirmation
+                    }
+                    onDelete={handleRemoveFromWatchlist}
+                    operationMode={operationMode}
                     displayedStatus={displayedStatus}
                     key={section.status}
                     watchlistSortOptions={watchlistSortOption}

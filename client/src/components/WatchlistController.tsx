@@ -39,15 +39,20 @@ type WatchlistControllerProps = {
   onSortChange: (sort: BoximeSortOptions) => void;
   onWatchlistSortChange: (sort: WatchlistSortOptions) => void;
   submittedQuery: string;
-} & Pick<
-  ReturnType<typeof useWatchlistController>,
-  | "searchMode"
-  | "setSearchMode"
-  | "operationMode"
-  | "setOperationMode"
-  | "displayedStatus"
-  | "handleDisplayedStatusChange"
->;
+} & Omit<
+  Pick<
+    ReturnType<typeof useWatchlistController>,
+    | "searchMode"
+    | "setSearchMode"
+    | "operationMode"
+    | "setOperationMode"
+    | "displayedStatus"
+    | "handleDisplayedStatusChange"
+  >,
+  "setOperationMode"
+> & {
+    setOperationMode: (mode: "normal" | "organize") => void;
+  };
 
 export function WatchlistController({
   searchMode,

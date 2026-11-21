@@ -14,7 +14,12 @@ type WatchlistSectionProps = {
   onAnimeSelected: (animeId: number) => void;
   error: string | null;
   watchlistSortOptions: WatchlistSortOptions;
-  displayedStatus: WatchlistDisplayStatus[]; // Add this line to include displayedStatus in the props
+  displayedStatus: WatchlistDisplayStatus[];
+  onDelete: (animeId: number) => Promise<void>;
+  skipWatchlistDeleteConfirmation: boolean;
+  setSkipWatchlistDeleteConfirmation: (value: boolean) => void;
+  skipFavoriteRemovalConfirmation: boolean;
+  setSkipFavoriteRemovalConfirmation: (value: boolean) => void;
 };
 
 export function WatchlistSection({
@@ -28,6 +33,11 @@ export function WatchlistSection({
   error,
   watchlistSortOptions,
   displayedStatus,
+  onDelete,
+  skipWatchlistDeleteConfirmation,
+  setSkipWatchlistDeleteConfirmation,
+  skipFavoriteRemovalConfirmation,
+  setSkipFavoriteRemovalConfirmation,
 }: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
 
@@ -45,23 +55,40 @@ export function WatchlistSection({
         <p className="error" role="alert">
           {error}
         </p>
-      ) : animeList.length === 0 ? (
-        <p>Empty List</p>
       ) : (
         <ul
           className={`watchlist ${getStatusLayoutClassName(displayedStatus)}`}
         >
-          {animeList.map((anime) => (
-            <li tabIndex={0} key={anime.id}>
-              <AnimeEntryCard
-                operationMode={operationMode}
-                watchlistSortOptions={watchlistSortOptions}
-                anime={anime}
-                entry={entries.find((entry) => entry.anime_id === anime.id)!}
-                onSelected={() => onAnimeSelected(anime.id)}
-              ></AnimeEntryCard>
+          {animeList.length === 0  ? (
+            <li className="empty-list-state" tabIndex={0}>
+              Empty List.
             </li>
-          ))}
+          ) : (
+            animeList.map((anime) => (
+              <li tabIndex={0} key={anime.id}>
+                <AnimeEntryCard
+                  operationMode={operationMode}
+                  watchlistSortOptions={watchlistSortOptions}
+                  anime={anime}
+                  entry={entries.find((entry) => entry.anime_id === anime.id)!}
+                  onSelected={() => onAnimeSelected(anime.id)}
+                  onDelete={() => onDelete(anime.id)}
+                  skipWatchlistDeleteConfirmation={
+                    skipWatchlistDeleteConfirmation
+                  }
+                  setSkipWatchlistDeleteConfirmation={
+                    setSkipWatchlistDeleteConfirmation
+                  }
+                  skipFavoriteRemovalConfirmation={
+                    skipFavoriteRemovalConfirmation
+                  }
+                  setSkipFavoriteRemovalConfirmation={
+                    setSkipFavoriteRemovalConfirmation
+                  }
+                ></AnimeEntryCard>
+              </li>
+            ))
+          )}
         </ul>
       )}
     </section>

@@ -7,13 +7,23 @@ import {
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { Icons } from "./icons/Icons";
+import { useAnimeActions } from "../hooks/useAnimeActions";
+import { useDialog } from "../hooks/useDialog";
+import { dateDisplayFormat } from "../utils/dateDisplayFormat";
+import Dialog from "./Dialog";
 
 type AnimeEntryCardProps = {
   anime: AniListAnime;
   entry: WatchlistEntry;
   onSelected: () => void;
+  onDelete: () => Promise<void>;
   watchlistSortOptions: WatchlistSortOptions;
   operationMode: "normal" | "organize";
+  skipWatchlistDeleteConfirmation: boolean;
+  setSkipWatchlistDeleteConfirmation: (value: boolean) => void;
+  skipFavoriteRemovalConfirmation: boolean;
+  setSkipFavoriteRemovalConfirmation: (value: boolean) => void;
 };
 
 export function AnimeEntryCard({
@@ -22,23 +32,165 @@ export function AnimeEntryCard({
   onSelected,
   watchlistSortOptions,
   operationMode,
+  onDelete,
+  skipWatchlistDeleteConfirmation,
+  setSkipWatchlistDeleteConfirmation,
+  skipFavoriteRemovalConfirmation,
+  setSkipFavoriteRemovalConfirmation,
 }: AnimeEntryCardProps) {
   const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
     useState(false);
 
-  function dateDisplayFormat(date: string | undefined): string {
-    if (!date) {
-      return "No date available";
+  const dialog = useDialog();
+
+  const [confirmationAction, setConfirmationAction] = useState<
+    "remove-watchlist" | "remove-favorite" | null
+  >(null);
+
+  const [dontAskAgain, setDontAskAgain] = useState(false);
+
+  const {
+    isFavorited,
+    isUpdatingFavorite,
+    handleFavoriteToggle,
+    isUpdatingWatchlist,
+    handleWatchlistToggle,
+    watchlistError,
+    setWatchlistError,
+  } = useAnimeActions({
+    animeId: anime.id,
+    isInWatchlist: true,
+    onRemoveFromWatchlist: onDelete,
+  });
+
+  function requestWatchlistRemoval() {
+    setWatchlistError("");
+
+    if (skipWatchlistDeleteConfirmation) {
+      void handleWatchlistToggle();
+      return;
     }
 
-    return new Date(date)
-      .toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-      .replace(",", ".");
+    setConfirmationAction("remove-watchlist");
+    setDontAskAgain(false);
+    dialog.open();
   }
+
+  function requestFavoriteRemoval() {
+    if (skipFavoriteRemovalConfirmation) {
+      handleFavoriteToggle();
+      return;
+    }
+
+    setConfirmationAction("remove-favorite");
+    setDontAskAgain(false);
+    dialog.open();
+  }
+
+  async function handleConfirmation() {
+    if (confirmationAction === "remove-watchlist") {
+      const success = await handleWatchlistToggle();
+
+      if (!success) return;
+
+      if (dontAskAgain) {
+        setSkipWatchlistDeleteConfirmation(true);
+      }
+    }
+
+    if (confirmationAction === "remove-favorite") {
+      handleFavoriteToggle();
+
+      if (dontAskAgain) {
+        setSkipFavoriteRemovalConfirmation(true);
+      }
+    }
+
+    dialog.close();
+    setConfirmationAction(null);
+    setDontAskAgain(false);
+  }
+
+  function handleCancelConfirmation() {
+    dialog.close();
+    setConfirmationAction(null);
+    setDontAskAgain(false);
+    setWatchlistError("");
+  }
+
+  function renderConfirmationDialog() {
+    const isRemovingWatchlist = confirmationAction === "remove-watchlist";
+    const isConfirming = isUpdatingWatchlist;
+
+    return (
+      <Dialog
+        dialogRef={dialog.dialogRef}
+        onClose={handleCancelConfirmation}
+        showCloseButton={false}
+        className="anime-card-confirmation-dialog"
+      >
+        <h2 className="anime-card-dialog-confirmation-title">
+          {isRemovingWatchlist
+            ? "Remove from watchlist?"
+            : "Remove from favorites?"}
+        </h2>
+
+        <p className="anime-card-dialog-anime-title">
+          {anime.title.english ?? anime.title.romaji}
+        </p>
+
+        <p className="anime-card-dialog-confirmation-message">
+          Are you sure you want to{" "}
+          {isRemovingWatchlist
+            ? "remove this anime from your watchlist"
+            : "remove this anime from your favorites"}
+          ?
+        </p>
+
+        <label className="dont-ask-again-label">
+          <input
+            className="dont-ask-again-checkbox"
+            type="checkbox"
+            checked={dontAskAgain}
+            onChange={(event) => setDontAskAgain(event.target.checked)}
+          />
+          Don't ask me again
+        </label>
+
+        <div className="dialog-error-and-actions-container">
+          {isRemovingWatchlist && watchlistError && (
+            <div className="dialog-error-container">
+              <p className="dialog-error-message" role="alert">
+                Error: {watchlistError}
+              </p>
+            </div>
+          )}
+
+          <div className="anime-card-dialog-button-container">
+            <button
+              className="anime-card-dialog-cancel-button"
+              type="button"
+              onClick={handleCancelConfirmation}
+              disabled={isConfirming}
+            >
+              Cancel
+            </button>
+
+            <button
+              className="anime-card-dialog-confirm-button"
+              type="button"
+              onClick={() => void handleConfirmation()}
+              disabled={isConfirming}
+            >
+              {isConfirming ? "Removing..." : "Confirm"}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+    );
+  }
+
+  // ++++++++++++++++
 
   return (
     <article className="anime-entry-card" onClick={onSelected}>
@@ -105,15 +257,65 @@ export function AnimeEntryCard({
         )}
 
         {operationMode === "organize" && (
-          
-          <span className="anime-entry-organize-handle">
-            
-            <Trash2 size={18} />
-          </span>
-        )}
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="anime-entry-organize-handle"
+          >
+            {/* Favorite button */}
+            <button
+              className={
+                isFavorited
+                  ? "remove-from-favorites-button"
+                  : "add-to-favorites-button"
+              }
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (isFavorited) {
+                  requestFavoriteRemoval();
+                } else {
+                  handleFavoriteToggle();
+                }
+              }}
+              disabled={isUpdatingFavorite}
+              aria-busy={isUpdatingFavorite}
+              aria-pressed={isFavorited}
+              aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
+              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
+            >
+              {isUpdatingFavorite ? (
+                <div className="anime-card-update-state"></div>
+              ) : (
+                <Icons
+                  name={
+                    isFavorited ? "remove-from-favorites" : "add-to-favorites"
+                  }
+                  className={
+                    isFavorited
+                      ? "remove-from-favorites-icon"
+                      : "add-to-favorites-icon"
+                  }
+                />
+              )}
+            </button>
 
- 
+            {/* Delete button */}
+            <button
+              className="remove-from-watchlist-button"
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                requestWatchlistRemoval();
+              }}
+              aria-label={`Remove ${anime.title.english ?? anime.title.romaji} from watchlist`}
+              title="Remove from watchlist"
+            >
+              <Trash2 size={20} />
+            </button>
+          </div>
+        )}
       </div>
+      {renderConfirmationDialog()}
     </article>
   );
 }

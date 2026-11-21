@@ -66,13 +66,21 @@
 }
 
 .entry-crud-date {
-grid-area: crudDate;
+  grid-area: crudDate;
 }
 
 .anime-entry-organize-handle {
- grid-column: 1/ span 3;
-justify-self: end;
-color: var(--accent);
+  grid-column: 1 / span 3;
+  justify-self: end;
+  display: flex;
+  gap: 10px;
+  color: var(--accent);
+  align-items: center;
+  padding: 3px 5px;
+}
+
+.anime-entry-organize-handle .remove-from-watchlist-button {
+  color: #d83a59;
 }
 
 .anime-entry-title {

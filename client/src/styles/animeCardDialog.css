@@ -18,6 +18,41 @@ h2.anime-card-dialog-confirmation-title {
     border-radius: 5px; 
 }
 
+.dont-ask-again-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text);
+}
+
+.dont-ask-again-checkbox {
+    width: 16px;
+    height: 16px;
+}
+
+.dont-ask-again-label input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--muted);
+  mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+}
+
+.dont-ask-again-label input[type="checkbox"]:checked {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--accent);
+  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+}
+
+.dont-ask-again-label:has(input[type="checkbox"]:checked) {
+  color: var(--accent);
+}
+
+
 .dialog-error-and-actions-container {
     display: flex;
     justify-content: end;

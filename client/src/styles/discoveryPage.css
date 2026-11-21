@@ -783,22 +783,7 @@ input.search-input.matched-submitted {
   width: 100%;
 }
 
-.empty-state {
-  padding: 55px 20px;
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-  text-align: center;
-}
 
-.empty-symbol {
-  color: var(--accent);
-  font-size: 36px;
-}
-
-.empty-state p {
-  color: var(--muted);
-  font-size: 13px;
-}
 
 .site-footer {
   grid-area: footer;

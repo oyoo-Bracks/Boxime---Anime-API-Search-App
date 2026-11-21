@@ -1,0 +1,48 @@
+.empty-state {
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-state h3 {
+  color: var(--text);
+  padding-bottom: 10px;
+}
+
+.empty-state button {
+  padding: 5px 10px;
+  width: fit-content;
+  border: 2px solid var(--muted-text);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--text);
+  margin-top: 10px;
+  align-self: center;
+  font-family: var(--button-font);
+  letter-spacing: 0.5px;
+}
+
+.empty-state button:hover {
+  background: var(--accent-strong);
+  color: var(--background);
+  border: 2px solid var(--accent-strong);
+}
+
+.empty-symbol {
+  color: var(--accent);
+  font-size: 36px;
+}
+
+.empty-state p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.watchlist-anime-grid .empty-state {
+    grid-column: 3 / span 2;
+    justify-self: center;
+    align-self: center;
+}

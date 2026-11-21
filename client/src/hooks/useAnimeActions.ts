@@ -2,14 +2,14 @@ import { useState } from "react";
 
 type UseAnimeActionsProps = {
   animeId: number;
-  isInWatchlist: boolean;
-  onAddToWatchlist: (animeId: number) => Promise<void>;
-  onRemoveFromWatchlist: (animeId: number) => Promise<void>;
+  isInWatchlist?: boolean;
+  onAddToWatchlist?: (animeId: number) => Promise<void>;
+  onRemoveFromWatchlist?: (animeId: number) => Promise<void>;
 };
 
 export function useAnimeActions({
   animeId,
-  isInWatchlist,
+  isInWatchlist = false,
   onAddToWatchlist,
   onRemoveFromWatchlist,
 }: UseAnimeActionsProps) {
@@ -28,8 +28,10 @@ export function useAnimeActions({
 
     try {
       if (isInWatchlist) {
+        if (!onRemoveFromWatchlist) return false;
         await onRemoveFromWatchlist(animeId);
       } else {
+        if (!onAddToWatchlist) return false;
         await onAddToWatchlist(animeId);
       }
 
