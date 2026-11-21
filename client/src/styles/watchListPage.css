@@ -54,6 +54,11 @@
   text-align: center;
 }
 
+ul.watchlist.two-statuses .empty-list-state {
+  grid-column: 1 / span 2;
+
+}
+
 .watchlist-anime-grid.grid-view {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

@@ -59,7 +59,7 @@ export function WatchlistSection({
         <ul
           className={`watchlist ${getStatusLayoutClassName(displayedStatus)}`}
         >
-          {animeList.length === 0  ? (
+          {animeList.length === 0 ? (
             <li className="empty-list-state" tabIndex={0}>
               Empty List.
             </li>

@@ -223,6 +223,9 @@ export function WatchlistPage({
           ) : !currentUser ? (
             <p>You need to be logged in to view your watchlist.</p>
           ) : (
+
+
+
             <>
               {[
                 {
