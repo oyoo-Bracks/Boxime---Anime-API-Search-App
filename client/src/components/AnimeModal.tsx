@@ -16,6 +16,7 @@ import { useAnimeActions } from "../hooks/useAnimeActions";
 import { useDialog } from "../hooks/useDialog";
 import Dialog from "./Dialog";
 import { isSupportedAnime } from "../hooks/useRelatedAnime";
+import {dateDisplayFormat} from "../utils/dateDisplayFormat";
 
 type AnimeModalProps = {
   anime: AniListAnime;
@@ -346,7 +347,9 @@ export function AnimeModal({
                 <div className="prequel-sequel-container">
                   {animePrequels.length > 0 && (
                     <div className="prequel-container">
-                      <p className={`prequel-label ${animePrequels.length > 1 ? "prequels" : "prequel"}`}>
+                      <p
+                        className={`prequel-label ${animePrequels.length > 1 ? "prequels" : "prequel"}`}
+                      >
                         {animePrequels.length > 1 ? "Prequels:" : "Prequel:"}
                       </p>
                       <div className="prequel-list-container">
@@ -393,8 +396,10 @@ export function AnimeModal({
 
                   {animeSequels.length > 0 && (
                     <div className="sequel-container">
-                      <p className={`sequel-label ${animeSequels.length > 1 ? "sequels" : "sequel"}`}>
-                        {animeSequels.length > 1 ? "Sequels:" : "Sequel:"} 
+                      <p
+                        className={`sequel-label ${animeSequels.length > 1 ? "sequels" : "sequel"}`}
+                      >
+                        {animeSequels.length > 1 ? "Sequels:" : "Sequel:"}
                       </p>
                       <div className="sequel-list-container">
                         {animeSequels.map((sequel) =>
@@ -612,6 +617,11 @@ export function AnimeModal({
                       </p>
                     </div>
                   )}
+
+                  <div className="entry-dates-container">
+                    <p>Added on: {dateDisplayFormat(watchlistEntry?.added_at)}</p>
+                    <p>Updated on: {dateDisplayFormat(watchlistEntry?.updated_at)}</p>
+                  </div>
                 </div>
               </div>
             </>

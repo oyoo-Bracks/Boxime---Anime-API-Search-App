@@ -55,7 +55,7 @@
   max-height: 450px;
   height: 100%;
   gap: 10px;
-  padding:40px 60px;
+  padding: 40px 60px;
   background: linear-gradient(145deg, var(--surface-raised), var(--background));
   color: var(--accent);
   text-align: center;
@@ -119,6 +119,19 @@
 
 .modal-error-container {
   align-self: center;
+}
+
+.entry-dates-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: end;
+}
+
+.entry-dates-container p {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 4px;
 }
 
 .dialog-error-and-actions-container {

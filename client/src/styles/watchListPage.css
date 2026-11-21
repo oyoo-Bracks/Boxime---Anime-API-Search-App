@@ -164,15 +164,6 @@ ul.watchlist.two-statuses {
   grid-template-rows: repeat(5, 1fr);
 }
 
-/*for two-statuses , and single entry*/
-ul.watchlist.two-statuses:has(> :only-child) {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: repeat(5, 1fr);
-  width: 100%;
-}
-/*for two-status , and single entry endline*/
-
 /*for single status , and single entry*/
 ul.watchlist.single-status:has(> :only-child) {
   display: grid;
@@ -181,7 +172,7 @@ ul.watchlist.single-status:has(> :only-child) {
   width: 100%;
 }
 
-ul.watchlist.single-status:has(> :only-child) li:only-child {
+ul.watchlist.single-status:has(> :only-child) li:only-child  {
   max-width: 550px;
   width: 100%;
   justify-self: center;

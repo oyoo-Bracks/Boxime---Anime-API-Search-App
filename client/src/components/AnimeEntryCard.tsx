@@ -6,12 +6,14 @@ import {
 } from "../types/anime";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 
 type AnimeEntryCardProps = {
   anime: AniListAnime;
   entry: WatchlistEntry;
   onSelected: () => void;
   watchlistSortOptions: WatchlistSortOptions;
+  operationMode: "normal" | "organize";
 };
 
 export function AnimeEntryCard({
@@ -19,6 +21,7 @@ export function AnimeEntryCard({
   entry,
   onSelected,
   watchlistSortOptions,
+  operationMode,
 }: AnimeEntryCardProps) {
   const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
     useState(false);
@@ -100,6 +103,16 @@ export function AnimeEntryCard({
               : "No date added available"}
           </span>
         )}
+
+        {operationMode === "organize" && (
+          
+          <span className="anime-entry-organize-handle">
+            
+            <Trash2 size={18} />
+          </span>
+        )}
+
+ 
       </div>
     </article>
   );

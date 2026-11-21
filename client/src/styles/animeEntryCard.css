@@ -69,6 +69,12 @@
 grid-area: crudDate;
 }
 
+.anime-entry-organize-handle {
+ grid-column: 1/ span 3;
+justify-self: end;
+color: var(--accent);
+}
+
 .anime-entry-title {
   grid-area: title;
   border-bottom: 1px solid var(--border);
