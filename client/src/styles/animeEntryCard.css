@@ -57,9 +57,16 @@
   border: 1px solid var(--text);
 }
 
+.anime-entry-card.card-view .anime-entry-data {
+  height: 100%;
+  flex:1;
+  padding-top: 0;
+}
+
+
 .anime-entry-card.card-view .anime-entry-poster {
   width: 100%;
-  aspect-ratio: 4 / 4.6;
+  aspect-ratio: 4 / 4.6; 
   overflow: hidden;
   border-radius: 0;
   border: 0;
