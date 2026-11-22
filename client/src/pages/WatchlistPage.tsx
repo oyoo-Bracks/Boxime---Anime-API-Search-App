@@ -252,17 +252,19 @@ export function WatchlistPage({
                   className: "planning-section",
                   anime: filteredPlanningAnime,
                 },
-                {
-                  status: "completed",
-                  title: "Completed",
-                  className: "completed-section",
-                  anime: filteredCompletedAnime,
-                },
+             
                 {
                   status: "paused",
                   title: "Paused",
                   className: "paused-section",
                   anime: filteredPausedAnime,
+                },
+
+                   {
+                  status: "completed",
+                  title: "Completed",
+                  className: "completed-section",
+                  anime: filteredCompletedAnime,
                 },
                 {
                   status: "dropped",

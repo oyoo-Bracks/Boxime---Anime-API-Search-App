@@ -9,6 +9,10 @@
   font-size: 14px;
 }
 
+.anime-entry-card.card-view .anime-entry-data {
+  padding:10px;
+}
+
 .anime-entry-card.card-view {
   display: flex;
   flex-direction: column;
@@ -60,7 +64,6 @@
 .anime-entry-card.card-view .anime-entry-data {
   height: 100%;
   flex:1;
-  padding-top: 0;
 }
 
 

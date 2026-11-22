@@ -214,14 +214,7 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("all")}
               />
             </label>
-            <label>
-              Completed
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("completed")}
-                onChange={() => handleDisplayedStatusChange("completed")}
-              />
-            </label>
+
             <label>
               Watching
               <input
@@ -244,6 +237,14 @@ export function WatchlistController({
                 type="checkbox"
                 checked={displayedStatus.includes("paused")}
                 onChange={() => handleDisplayedStatusChange("paused")}
+              />
+            </label>
+            <label>
+              Completed
+              <input
+                type="checkbox"
+                checked={displayedStatus.includes("completed")}
+                onChange={() => handleDisplayedStatusChange("completed")}
               />
             </label>
             <label>
