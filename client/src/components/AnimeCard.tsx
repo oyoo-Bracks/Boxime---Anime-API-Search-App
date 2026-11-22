@@ -190,7 +190,7 @@ export function AnimeCard({
             ) : (
               <img
                 className="anime-poster-image"
-                src={anime.coverImage.large}
+                src={anime.coverImage.extraLarge ?? anime.coverImage.large}
                 alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
                 onError={() => setPosterFailedToLoad(true)}
               />
@@ -383,7 +383,7 @@ export function AnimeCard({
             ) : (
               <img
                 className="anime-poster-image"
-                src={anime.coverImage.large}
+                src={anime.coverImage.extraLarge ?? anime.coverImage.large}
                 alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
                 onError={() => setPosterFailedToLoad(true)}
               />

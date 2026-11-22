@@ -307,6 +307,7 @@
   place-items: center;
   overflow: hidden;
   isolation: isolate;
+  border-bottom: 1px solid var(--border);
 }
 
 .grid-view .anime-poster .anime-poster-image {

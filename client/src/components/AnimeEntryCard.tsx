@@ -12,6 +12,7 @@ import { useAnimeActions } from "../hooks/useAnimeActions";
 import { useDialog } from "../hooks/useDialog";
 import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 import Dialog from "./Dialog";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 
 type AnimeEntryCardProps = {
   anime: AniListAnime;
@@ -48,6 +49,8 @@ export function AnimeEntryCard({
   >(null);
 
   const [dontAskAgain, setDontAskAgain] = useState(false);
+
+ const {entryCardViewMode} = useWatchlistContext();
 
   const {
     isFavorited,
@@ -193,14 +196,14 @@ export function AnimeEntryCard({
   // ++++++++++++++++
 
   return (
-    <article className="anime-entry-card" onClick={onSelected}>
+    <article className={`anime-entry-card ${entryCardViewMode === "card" ? "card-view" : "list-view"}`} onClick={onSelected}>
       <div className="anime-entry-poster">
         {entryPosterFailedToLoadState || !anime.coverImage.large ? (
           <div className="anime-entry-poster-fallback">No Image Available</div>
         ) : (
           <img
             className="anime-entry-poster-image"
-            src={anime.coverImage.large}
+            src={anime.coverImage.extraLarge ?? anime.coverImage.large}
             alt="Anime Poster"
             onError={() => setEntryPosterFailedToLoadState(true)}
           />
