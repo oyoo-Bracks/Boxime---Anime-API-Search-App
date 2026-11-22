@@ -56,7 +56,6 @@
 
 ul.watchlist.two-statuses .empty-list-state {
   grid-column: 1 / span 2;
-
 }
 
 .watchlist-anime-grid.grid-view {
@@ -101,6 +100,25 @@ ul.watchlist.two-statuses .empty-list-state {
     black calc(100% - 10px),
     transparent 100%
   );
+}
+
+.watchlist-page-sign-in-prompt {
+  font-size: 1rem;
+  text-align: center;
+  grid-column: 1 / -1;
+  margin-top: 20px;
+}
+
+a.watchlist-page-sign-in-prompt-link {
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--text);
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+
+a.watchlist-page-sign-in-prompt-link:hover {
+  background-color: var(--surface-raised);
 }
 
 .watchlist-catalog-content::-webkit-scrollbar {
@@ -183,7 +201,7 @@ ul.watchlist.single-status:has(> :only-child) {
   width: 100%;
 }
 
-ul.watchlist.single-status:has(> :only-child) li:only-child  {
+ul.watchlist.single-status:has(> :only-child) li:only-child {
   max-width: 550px;
   width: 100%;
   justify-self: center;
@@ -198,7 +216,7 @@ ul.watchlist.single-status:has(> :only-child) li:only-child  {
 .watchlist-main-content.single-status
   section.watchlist-list-section
   h3.list-header {
-    max-width: 300px;
+  max-width: 300px;
   justify-self: center;
   align-self: center;
 }

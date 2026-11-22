@@ -15,6 +15,7 @@ import { useRelatedAnime } from "../hooks/useRelatedAnime";
 import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
 import { useState } from "react";
+import { Link } from "react-router/internal/react-server-client";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -226,10 +227,12 @@ export function WatchlistPage({
           {isCheckingSession ? (
             <p>Checking your account...</p>
           ) : !currentUser ? (
-            <p>You need to be logged in to view your watchlist.</p>
+            <div className="watchlist-page-sign-in-prompt">
+              <Link className="watchlist-page-sign-in-prompt-link" to="/login">Sign in to view your watchlist</Link>
+            </div>
           ) : hasSubmittedFilters && hasNoSearchResults ? (
             <EmptyState
-            emptyStateOwner="watchlist"
+              emptyStateOwner="watchlist"
               filterType="submitted"
               search={search}
               animeData={animeData}

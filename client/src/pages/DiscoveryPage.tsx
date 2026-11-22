@@ -309,7 +309,11 @@ export function DiscoveryPage({
           </div>
 
           <div className="hero-stats-container">
-            <aside className="hero-stats" aria-labelledby="hero-stats-title">
+            <Link
+              to="/watchlist"
+              className={`hero-stats ${!currentUser ? "not-signed-in" : ""} ${isWatchlistPreviewLoading ? "loading" : ""}`}
+              aria-labelledby="hero-stats-title"
+            >
               <h2 id="hero-stats-title">My Stats</h2>
 
               {isCheckingSession && !USE_MOCK_DATA ? (
@@ -341,7 +345,7 @@ export function DiscoveryPage({
                   )}
                 </>
               )}
-            </aside>
+            </Link>
           </div>
         </section>
 
@@ -610,7 +614,13 @@ export function DiscoveryPage({
                 aria-label="Your anime watchlist, ordered by most recently updated"
               >
                 {sideWatchlist.map(({ entry, anime: item }) => (
-                  <li key={entry.anime_id}>
+                  <li
+                    onClick={(event) => {
+                      console.log("Selected anime: ", item);
+                      handleAnimeSelect(item, event.target as HTMLElement);
+                    }}
+                    key={entry.anime_id}
+                  >
                     <span className="side-anime-title">
                       {item.title.english ?? item.title.romaji}
                     </span>
@@ -625,7 +635,7 @@ export function DiscoveryPage({
                       <span className="side-anime-progress">
                         {item.episodes
                           ? `Episode ${entry.progress} / ${item.episodes}`
-                          : "Not yet airing"}
+                          : "No episodes yet."}
                       </span>
                     </div>
                   </li>

@@ -489,7 +489,7 @@ export function AnimeModal({
                 </div>
               </div>
             ) : (
-              <p>
+              <p className="modal-sign-in-prompt">
                 <Link to="/login">Sign in</Link> to add this anime to your
                 watchlist.
               </p>

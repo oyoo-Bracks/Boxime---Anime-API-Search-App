@@ -46,6 +46,14 @@
   width: 100%;
 }
 
+
+p.modal-sign-in-prompt {
+  color: var(--accent);
+  font-size: 1rem;
+  text-align: center;
+grid-column: 1 / -1;
+}
+
 .modal-poster-fallback {
   display: flex;
   flex-direction: column;

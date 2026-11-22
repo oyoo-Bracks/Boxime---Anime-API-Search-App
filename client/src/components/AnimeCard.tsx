@@ -212,7 +212,7 @@ export function AnimeCard({
               </span>
 
               <span className="anime-year">
-                {anime.seasonYear ?? "Release year unknown"}
+                {anime.seasonYear ?? "No Info"}
               </span>
             </div>
 
@@ -350,7 +350,7 @@ export function AnimeCard({
                 </button>
               </div>
             ) : (
-              <Link className="sign-in-prompt-button" to="/login">
+              <Link onClick={(event) => { event.stopPropagation(); }} className="sign-in-prompt-button" to="/login">
                 Sign in to add
               </Link>
             )}
