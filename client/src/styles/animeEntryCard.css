@@ -18,9 +18,40 @@
   border: 1px solid var(--border);
 }
 
+.watchlist-main-content.single-status
+  ul.watchlist.single-status
+  li:only-child:has(.anime-entry-card.card-view) {
+  max-width: 350px;
+  width: 100%;
+}
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(2):last-child)
+  li:has(.anime-entry-card.card-view) {
+  max-width: 350px;
+  width: 100%;
+}
 
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(3):last-child)
+  li:has(.anime-entry-card.card-view) {
+  max-width: 350px;
+  width: 350px;
+}
 
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(3):last-child):has(
+    .anime-entry-card.card-view
+  ) {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  width: auto;
+  justify-content: center;
+}
 
+.watchlist-main-content.three-statuses ul.watchlist.three-statuses li:has(.anime-entry-card.card-view) .anime-entry-poster  {
+
+  max-height: 500px;
+}
 
 .anime-entry-card.card-view:hover {
   border: 1px solid var(--text);
