@@ -35,11 +35,14 @@ export function WatchlistProvider({
     genres: search.genreOptions,
   });
 
+  const controller = useWatchlistController();
+  const { searchMode } = controller;
+
   const animeSearch = useAnimeSearch({
     getAnime: watchlistAnimeData.getAnime,
     search,
+    searchMode,
   });
-  const controller = useWatchlistController();
   const catalogViewMode = useCatalogViewMode("grid");
 
   const { animeToDisplay } = useAnimeCatalog({
@@ -57,6 +60,10 @@ export function WatchlistProvider({
   useEffect(() => {
     // Wait until the shared initial catalog is available.
     if (initialAnime.length === 0) {
+      return;
+    }
+
+    if (searchMode === "watchlist" || search.submittedQuery) {
       return;
     }
 
@@ -78,6 +85,7 @@ export function WatchlistProvider({
     search.submittedSortOption,
     search.submittedGenreOptions,
     search.submittedFormatOptions,
+    searchMode,
   ]);
 
   useEffect(() => {

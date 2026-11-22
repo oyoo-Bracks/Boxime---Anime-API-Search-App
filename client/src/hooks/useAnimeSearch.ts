@@ -6,10 +6,14 @@ type GetAnimeFunction = (options: GetAnimeOptions) => Promise<void>;
 type UseAnimeSearchOptions = {
   getAnime: GetAnimeFunction;
   search: ReturnType<typeof useSearch>;
+  searchMode?: "watchlist" | "anilist";
 };
 
-export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
-  
+export function useAnimeSearch({
+  getAnime,
+  search,
+  searchMode = "anilist",
+}: UseAnimeSearchOptions) {
   function handleFilterSubmit() {
     const hasChanges =
       search.genreOptions.length !== search.submittedGenreOptions.length ||
@@ -25,6 +29,8 @@ export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
 
     search.handleFilterSubmit();
 
+    if (searchMode === "watchlist") return;
+
     void getAnime({
       searchTerm: search.submittedQuery,
       requestSort: search.submittedSortOption,
@@ -35,6 +41,8 @@ export function useAnimeSearch({ getAnime, search }: UseAnimeSearchOptions) {
 
   function handleSearchSubmit(searchTerm: string) {
     search.handleFormSubmit(searchTerm);
+
+    if (searchMode === "watchlist") return;
 
     void getAnime({
       searchTerm,
