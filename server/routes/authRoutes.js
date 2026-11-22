@@ -29,7 +29,36 @@ router.post("/signup", async (request, response) => {
         password.length >= 8 &&
         Buffer.byteLength(password, "utf8") <= 72;
 
+
+
     if (!usernameIsValid || !emailIsValid || !passwordIsValid || !displayNameIsValid) {
+
+        if (!usernameIsValid) {
+            return response.status(400).json({
+                message:
+                    "Username must be 3 to 24 characters long and can only contain letters, numbers, or underscores.",
+            });
+        }
+
+        if (!displayNameIsValid) {
+            return response.status(400).json({
+                message:
+                    "Display name must be between 1 and 40 characters long.",
+            });
+        }
+
+        if (!emailIsValid) {
+            return response.status(400).json({
+                message: "Please enter a valid email address.",
+            });
+        }
+
+        if (!passwordIsValid) {
+            return response.status(400).json({
+                message: "Password must be at least 8 characters long.",
+            });
+        }
+
         return response.status(400).json({
             message:
                 "Enter a display name (1 to 40 characters), a username (3 to 24 letters, numbers, or underscores), a valid email, and a password (at least 8 characters).",

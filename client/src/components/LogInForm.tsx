@@ -1,15 +1,22 @@
-import { useState } from "react";
 import type { SubmitEvent } from "react";
 
 type LogInFormProps = {
   onLoginSuccess?: () => Promise<void>;
+  onCancel?: () => void;
+  isSubmitting: boolean;
+  setErrorMessage: (message: string) => void;
+  setIsSubmitting: (isSubmitting: boolean) => void;
+  setSuccessMessage: (message: string) => void;
 };
 
-export function LogInForm({ onLoginSuccess }: LogInFormProps) {
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-
+export function LogInForm({
+  onLoginSuccess,
+  onCancel,
+  isSubmitting,
+  setErrorMessage,
+  setIsSubmitting,
+  setSuccessMessage,
+}: LogInFormProps) {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -56,7 +63,7 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
 
   return (
     <form className="login-form" onSubmit={handleSubmit}>
-      <h2>Log In</h2>
+      <h1>Log In</h1>
 
       <label htmlFor="login-username">Username</label>
       <input
@@ -76,11 +83,15 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
         required
       />
 
-      <button disabled={isSubmitting} type="submit">
-        {isSubmitting ? "Logging in..." : "Log In"}
-      </button>
-      {successMessage && <p role="status">{successMessage}</p>}
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      <div className="form-button-container">
+       
+        <button className="form-submit-button" disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Logging in..." : "Log In"}
+        </button>
+         <button className="form-cancel-button" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

@@ -110,15 +110,23 @@ ul.watchlist.two-statuses .empty-list-state {
 }
 
 a.watchlist-page-sign-in-prompt-link {
+  display: inline-block;
   color: var(--text);
   text-decoration: none;
   border: 1px solid var(--text);
   padding: 5px 10px;
   border-radius: 4px;
+  transform: none;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
 }
 
 a.watchlist-page-sign-in-prompt-link:hover {
   background-color: var(--surface-raised);
+  transform: translateY(-2px);
+  filter: none;
 }
 
 .watchlist-catalog-content::-webkit-scrollbar {

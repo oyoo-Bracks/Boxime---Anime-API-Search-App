@@ -63,6 +63,11 @@ details:hover {
   filter: brightness(1.08);
 }
 
+label:has(input[type="checkbox"]):hover, label:has(input[type="radio"]):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
 button,
 a {
   transition:

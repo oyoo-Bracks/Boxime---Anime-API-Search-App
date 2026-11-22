@@ -1,15 +1,22 @@
 import type { SubmitEvent } from "react";
-import { useState } from "react";
 
 type SignUpFormProps = {
   onSignupSuccess?: () => Promise<void>;
+  onCancel?: () => void;
+  isSubmitting: boolean;
+  setErrorMessage: (message: string) => void;
+  setIsSubmitting: (isSubmitting: boolean) => void;
+  setSuccessMessage: (message: string) => void;
 };
 
-export function SignUpForm({ onSignupSuccess }: SignUpFormProps) {
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
+export function SignUpForm({
+  onSignupSuccess,
+  onCancel,
+  isSubmitting,
+  setErrorMessage,
+  setIsSubmitting,
+  setSuccessMessage,
+}: SignUpFormProps) {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSuccessMessage("");
@@ -56,7 +63,7 @@ export function SignUpForm({ onSignupSuccess }: SignUpFormProps) {
   }
   return (
     <form onSubmit={handleSubmit} className="signup-form">
-      <h2>Sign Up</h2>
+      <h1>Sign Up</h1>
 
       <label htmlFor="displayName">Display name</label>
       <input
@@ -91,11 +98,18 @@ export function SignUpForm({ onSignupSuccess }: SignUpFormProps) {
         autoComplete="new-password"
       />
 
-      <button disabled={isSubmitting} type="submit">
-        {isSubmitting ? "Creating account..." : "Create account"}
-      </button>
-      {successMessage && <p role="status">{successMessage}</p>}
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      <div className="form-button-container">
+        <button
+          className="form-submit-button"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting ? "Creating account..." : "Create account"}
+        </button>
+        <button className="form-cancel-button" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }
