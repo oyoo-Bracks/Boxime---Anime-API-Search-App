@@ -228,7 +228,18 @@ export function WatchlistPage({
             <p>Checking your account...</p>
           ) : !currentUser ? (
             <div className="watchlist-page-sign-in-prompt">
-              <Link className="watchlist-page-sign-in-prompt-link" to="/login">Sign in to view your watchlist</Link>
+              <Link
+                className="watchlist-page-sign-in-prompt-link"
+                to="/login"
+                state={{
+                  from: {
+                    pathname: "/watchlist",
+                    search: "?mode=watchlist",
+                  },
+                }}
+              >
+                Sign in to view your watchlist
+              </Link>
             </div>
           ) : hasSubmittedFilters && hasNoSearchResults ? (
             <EmptyState
@@ -252,7 +263,7 @@ export function WatchlistPage({
                   className: "planning-section",
                   anime: filteredPlanningAnime,
                 },
-             
+
                 {
                   status: "paused",
                   title: "Paused",
@@ -260,7 +271,7 @@ export function WatchlistPage({
                   anime: filteredPausedAnime,
                 },
 
-                   {
+                {
                   status: "completed",
                   title: "Completed",
                   className: "completed-section",

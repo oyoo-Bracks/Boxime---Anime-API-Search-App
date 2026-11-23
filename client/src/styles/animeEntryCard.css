@@ -10,7 +10,7 @@
 }
 
 .anime-entry-card.card-view .anime-entry-data {
-  padding:10px;
+  padding: 10px;
 }
 
 .anime-entry-card.card-view {
@@ -36,10 +36,33 @@
 }
 
 .watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(4):last-child)
+  li:has(.anime-entry-card.card-view) {
+  max-width: 350px;
+  width: 350px;
+  min-width: fit-content;
+}
+
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(4):last-child) {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  width: auto;
+  justify-content: center;
+}
+
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(4):last-child) .anime-entry-poster {
+    height: 100%;
+    max-height: 400px;
+  }
+
+.watchlist-main-content.single-status
   ul.watchlist.single-status:has(> :nth-child(3):last-child)
   li:has(.anime-entry-card.card-view) {
   max-width: 350px;
   width: 350px;
+  min-width: fit-content;
 }
 
 .watchlist-main-content.single-status
@@ -52,8 +75,27 @@
   justify-content: center;
 }
 
-.watchlist-main-content.three-statuses ul.watchlist.three-statuses li:has(.anime-entry-card.card-view) .anime-entry-poster  {
+ul.watchlist.single-status:has(.anime-entry-card.card-view):has(
+    > :nth-child(5)
+  ) {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
 
+ul.watchlist.three-statuses:has(.anime-entry-card.card-view) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.watchlist-main-content.three-statuses
+  ul.watchlist.three-statuses
+  li:has(.anime-entry-card.card-view)
+  .anime-entry-poster {
   max-height: 500px;
 }
 
@@ -63,13 +105,12 @@
 
 .anime-entry-card.card-view .anime-entry-data {
   height: 100%;
-  flex:1;
+  flex: 1;
 }
 
-
 .anime-entry-card.card-view .anime-entry-poster {
-  width: 100%;
-  aspect-ratio: 4 / 4.6; 
+  width: 100%; 
+  aspect-ratio: 4 / 4.6;
   overflow: hidden;
   border-radius: 0;
   border: 0;
@@ -198,3 +239,5 @@
 .anime-entry-progress {
   grid-area: progress;
 }
+
+
