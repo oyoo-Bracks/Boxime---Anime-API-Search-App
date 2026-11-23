@@ -264,7 +264,6 @@ export function AnimeEntryCard({
             onClick={(event) => event.stopPropagation()}
             className="anime-entry-organize-handle"
           >
-            {/* Favorite button */}
             <button
               className={
                 isFavorited
@@ -302,7 +301,6 @@ export function AnimeEntryCard({
               )}
             </button>
 
-            {/* Delete button */}
             <button
               className="remove-from-watchlist-button"
               type="button"

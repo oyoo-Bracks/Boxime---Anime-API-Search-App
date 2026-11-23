@@ -195,6 +195,13 @@ ul.watchlist.two-statuses span.anime-entry-title {
   align-items: center;
 }
 
+ul.watchlist.single-status:has(> li:only-child > .anime-entry-card.card-view) {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, 1fr);
+  width: 100%;
+}
+
 ul.watchlist.two-statuses {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -202,7 +209,7 @@ ul.watchlist.two-statuses {
 }
 
 /*for single status , and single entry*/
-ul.watchlist.single-status:has(> :only-child) {
+ul.watchlist.single-status:has(> :only-child):has(.anime-entry-card.list-view) {
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: repeat(5, 1fr);

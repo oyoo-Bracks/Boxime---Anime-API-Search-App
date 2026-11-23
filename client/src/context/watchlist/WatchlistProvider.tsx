@@ -58,7 +58,6 @@ export function WatchlistProvider({
   const { initializeFromSharedInitialData } = watchlistAnimeData;
 
   useEffect(() => {
-    // Wait until the shared initial catalog is available.
     if (initialAnime.length === 0) {
       return;
     }
@@ -67,8 +66,8 @@ export function WatchlistProvider({
       return;
     }
 
-    // Don't fetch a catalog while a search query is active.
-    // Search results are handled by useAnimeSearch.
+    // dont fetch a catalog while a search query is active.
+    
     if (search.submittedQuery) {
       return;
     }

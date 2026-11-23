@@ -142,10 +142,9 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
     }
   }
 
-  // Fetch initial anime catalog and genre collection
+  // fetch initial anime catalog and genre collection
 
   const initializeAnimeData = useCallback(async () => {
-    // Don't fetch again if genres are already cached.
     if (genresCache.current.length > 0) {
       return;
     }
@@ -174,11 +173,10 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
         return;
       }
 
-      // Cache the genre collection.
       genresCache.current = result.genres;
       setGenres(result.genres);
 
-      // Store the initial anime catalog.
+      // store the initial anime catalog.
       const initialAnime = result.page.media;
 
       const initialCacheEntry: CatalogCacheEntry = {

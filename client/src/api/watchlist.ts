@@ -28,7 +28,6 @@ export async function addAnimeToWatchlist(
     message?: string;
   }>(response);
 
-  // If the entry already exists, return it so the UI can still reflect that state.
   if (response.status === 409) {
     const entries = await getWatchList();
     const existingEntry = entries.find((entry) => entry.anime_id === animeId);

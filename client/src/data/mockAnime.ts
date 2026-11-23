@@ -63,7 +63,6 @@ function createMockPoster(index: number) {
 }
 
 export const mockAnime: AniListAnime[] = mockTitles.map((title, index) => ({
-  // These IDs are deliberately outside AniList's real catalogue range.
   id: 900001 + index,
   title: { romaji: title, english: title },
   coverImage: {
@@ -85,16 +84,75 @@ export const mockAnime: AniListAnime[] = mockTitles.map((title, index) => ({
 
 type MockWatchlistEntry = WatchlistEntry & { updated_at: string };
 
-// Deliberately listed out of date order so the page has to sort by updated_at.
 export const mockWatchlistEntries: MockWatchlistEntry[] = [
-  { anime_id: 900001, status: "COMPLETED", progress: 26, added_at: "2026-09-01T08:00:00Z", updated_at: "2026-10-13T10:00:00Z" },
-  { anime_id: 900002, status: "WATCHING", progress: 18, added_at: "2026-09-03T08:00:00Z", updated_at: "2026-10-18T12:30:00Z" },
-  { anime_id: 900003, status: "PLANNING", progress: 0, added_at: "2026-09-05T08:00:00Z", updated_at: "2026-10-10T09:15:00Z" },
-  { anime_id: 900004, status: "WATCHING", progress: 7, added_at: "2026-09-07T08:00:00Z", updated_at: "2026-10-21T07:45:00Z" },
-  { anime_id: 900005, status: "PAUSED", progress: 12, added_at: "2026-09-09T08:00:00Z", updated_at: "2026-10-15T18:20:00Z" },
-  { anime_id: 900006, status: "COMPLETED", progress: 24, added_at: "2026-09-11T08:00:00Z", updated_at: "2026-10-11T16:00:00Z" },
-  { anime_id: 900007, status: "DROPPED", progress: 9, added_at: "2026-09-13T08:00:00Z", updated_at: "2026-10-08T14:00:00Z" },
-  { anime_id: 900008, status: "WATCHING", progress: 5, added_at: "2026-09-15T08:00:00Z", updated_at: "2026-10-19T20:10:00Z" },
-  { anime_id: 900009, status: "PLANNING", progress: 0, added_at: "2026-09-17T08:00:00Z", updated_at: "2026-10-09T11:30:00Z" },
-  { anime_id: 900010, status: "WATCHING", progress: 42, added_at: "2026-09-19T08:00:00Z", updated_at: "2026-10-17T06:40:00Z" },
+  {
+    anime_id: 900001,
+    status: "COMPLETED",
+    progress: 26,
+    added_at: "2026-09-01T08:00:00Z",
+    updated_at: "2026-10-13T10:00:00Z",
+  },
+  {
+    anime_id: 900002,
+    status: "WATCHING",
+    progress: 18,
+    added_at: "2026-09-03T08:00:00Z",
+    updated_at: "2026-10-18T12:30:00Z",
+  },
+  {
+    anime_id: 900003,
+    status: "PLANNING",
+    progress: 0,
+    added_at: "2026-09-05T08:00:00Z",
+    updated_at: "2026-10-10T09:15:00Z",
+  },
+  {
+    anime_id: 900004,
+    status: "WATCHING",
+    progress: 7,
+    added_at: "2026-09-07T08:00:00Z",
+    updated_at: "2026-10-21T07:45:00Z",
+  },
+  {
+    anime_id: 900005,
+    status: "PAUSED",
+    progress: 12,
+    added_at: "2026-09-09T08:00:00Z",
+    updated_at: "2026-10-15T18:20:00Z",
+  },
+  {
+    anime_id: 900006,
+    status: "COMPLETED",
+    progress: 24,
+    added_at: "2026-09-11T08:00:00Z",
+    updated_at: "2026-10-11T16:00:00Z",
+  },
+  {
+    anime_id: 900007,
+    status: "DROPPED",
+    progress: 9,
+    added_at: "2026-09-13T08:00:00Z",
+    updated_at: "2026-10-08T14:00:00Z",
+  },
+  {
+    anime_id: 900008,
+    status: "WATCHING",
+    progress: 5,
+    added_at: "2026-09-15T08:00:00Z",
+    updated_at: "2026-10-19T20:10:00Z",
+  },
+  {
+    anime_id: 900009,
+    status: "PLANNING",
+    progress: 0,
+    added_at: "2026-09-17T08:00:00Z",
+    updated_at: "2026-10-09T11:30:00Z",
+  },
+  {
+    anime_id: 900010,
+    status: "WATCHING",
+    progress: 42,
+    added_at: "2026-09-19T08:00:00Z",
+    updated_at: "2026-10-17T06:40:00Z",
+  },
 ];

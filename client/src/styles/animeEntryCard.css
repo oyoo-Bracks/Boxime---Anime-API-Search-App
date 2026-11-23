@@ -11,6 +11,7 @@
 
 .anime-entry-card.card-view .anime-entry-data {
   padding: 10px;
+  padding-top: 0;
 }
 
 .anime-entry-card.card-view {
@@ -36,15 +37,23 @@
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(4):last-child)
+  ul.watchlist.single-status:has(> :nth-child(3):last-child)
   li:has(.anime-entry-card.card-view) {
   max-width: 350px;
-  width: 350px;
-  min-width: fit-content;
+  width: 100%;
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(4):last-child) {
+  ul.watchlist.single-status:has(> :nth-child(4):last-child)
+  li:has(.anime-entry-card.card-view) {
+  max-width: 350px;
+  width: 100%;
+}
+
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(4):last-child):has(
+    .anime-entry-card.card-view
+  ) {
   display: grid;
   grid-template-columns: auto auto auto auto;
   width: auto;
@@ -52,17 +61,22 @@
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(4):last-child) .anime-entry-poster {
-    height: 100%;
-    max-height: 400px;
-  }
+  ul.watchlist.single-status:has(> :nth-child(4):last-child)
+  .anime-entry-poster {
+  height: 100%;
+  max-height: 400px;
+}
+
+ul.watchlist.three-statuses:has(.anime-entry-card.card-view)
+  .anime-entry-card.card-view {
+  height: 100%;
+}
 
 .watchlist-main-content.single-status
   ul.watchlist.single-status:has(> :nth-child(3):last-child)
   li:has(.anime-entry-card.card-view) {
   max-width: 350px;
-  width: 350px;
-  min-width: fit-content;
+  width: 100%;
 }
 
 .watchlist-main-content.single-status
@@ -71,8 +85,23 @@
   ) {
   display: grid;
   grid-template-columns: auto auto auto;
-  width: auto;
   justify-content: center;
+}
+
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(3):last-child):has(
+    .anime-entry-card.card-view
+  )
+  li:has(.anime-entry-card.card-view) {
+  width: 350px;
+}
+
+.watchlist-main-content.single-status
+  ul.watchlist.single-status:has(> :nth-child(3):last-child):has(
+    .anime-entry-card.card-view .anime-entry-card.card-view
+  ) {
+  width: 350px;
+  min-width: fit-content;
 }
 
 ul.watchlist.single-status:has(.anime-entry-card.card-view):has(
@@ -85,6 +114,7 @@ ul.watchlist.single-status:has(.anime-entry-card.card-view):has(
 ul.watchlist.three-statuses:has(.anime-entry-card.card-view) {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
 }
 
 ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
@@ -109,7 +139,7 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
 }
 
 .anime-entry-card.card-view .anime-entry-poster {
-  width: 100%; 
+  width: 100%;
   aspect-ratio: 4 / 4.6;
   overflow: hidden;
   border-radius: 0;
@@ -214,6 +244,10 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
   text-align: center;
 }
 
+.anime-entry-card.card-view span.anime-entry-title {
+  padding: 5px 0;
+}
+
 .anime-entry-genres {
   grid-area: genres;
 }
@@ -239,5 +273,3 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
 .anime-entry-progress {
   grid-area: progress;
 }
-
-
