@@ -14,7 +14,10 @@ export function useAnimeSearch({
   search,
   searchMode = "anilist",
 }: UseAnimeSearchOptions) {
+  
   function handleFilterSubmit() {
+    if (searchMode === "watchlist") return;
+
     const hasChanges =
       search.genreOptions.length !== search.submittedGenreOptions.length ||
       search.formatOptions.length !== search.submittedFormatOptions.length ||
@@ -29,8 +32,6 @@ export function useAnimeSearch({
 
     search.handleFilterSubmit();
 
-    if (searchMode === "watchlist") return;
-
     void getAnime({
       searchTerm: search.submittedQuery,
       requestSort: search.submittedSortOption,
@@ -40,9 +41,12 @@ export function useAnimeSearch({
   }
 
   function handleSearchSubmit(searchTerm: string) {
-    search.handleFormSubmit(searchTerm);
+    if (searchMode === "watchlist") {
+      search.handleWatchlistFormSubmit(searchTerm);
+      return;
+    }
 
-    if (searchMode === "watchlist") return;
+    search.handleFormSubmit(searchTerm);
 
     void getAnime({
       searchTerm,

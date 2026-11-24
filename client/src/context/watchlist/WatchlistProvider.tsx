@@ -33,9 +33,9 @@ export function WatchlistProvider({
 
   const { filteredAnime: watchlistAnimeToDisplay } = useWatchlistCatalog({
     anime: watchlistData.animeWatchlist,
-    query: searchMode === "watchlist" ? search.query : "",
-    formats: search.formatOptions,
-    genres: search.genreOptions,
+    query: search.watchlistSubmittedQuery,
+    formats: search.watchlistFormatOptions,
+    genres: search.watchlistGenreOptions,
   });
 
   const animeSearch = useAnimeSearch({
@@ -66,11 +66,7 @@ export function WatchlistProvider({
       return;
     }
 
-    // dont fetch a catalog while a search query is active.
 
-    if (search.submittedQuery) {
-      return;
-    }
 
     void fetchAnimeCatalog({
       requestSort: search.submittedSortOption,

@@ -2,6 +2,7 @@ import "../styles/emptyState.css";
 
 type EmptyStateProps = {
   emptyStateOwner: "watchlist" | "catalog";
+  searchMode?: "watchlist" | "anilist";
 
   animeData: {
     displayedQuery: string;
@@ -10,6 +11,9 @@ type EmptyStateProps = {
     handleFormClear: () => void;
     handleGenreClear?: () => void;
     handleFormatClear?: () => void;
+    handleWatchlistFormClear?: () => void;
+    handleWatchlistGenreClear?: () => void;
+    handleWatchlistFormatClear?: () => void;
   };
   filterType: "local" | "submitted";
   handleFilterSubmit?: () => void;
@@ -21,6 +25,7 @@ export function EmptyState({
   filterType,
   handleFilterSubmit,
   emptyStateOwner,
+  searchMode = "anilist",
 }: EmptyStateProps) {
   if (filterType === "submitted") {
     return (
@@ -42,6 +47,13 @@ export function EmptyState({
         <button
           className="reset-button"
           onClick={() => {
+            if (searchMode === "watchlist") {
+              search.handleWatchlistFormClear?.();
+              search.handleWatchlistGenreClear?.();
+              search.handleWatchlistFormatClear?.();
+              return;
+            }
+
             search.handleFormClear();
             search.handleGenreClear?.();
             search.handleFormatClear?.();
@@ -57,17 +69,20 @@ export function EmptyState({
       <div className="empty-state empty-local-filter-state">
         <h3>No titles found</h3>
         <p>Local filters returned no results.</p>
-        <p>Try submitting the selected filters.</p>
 
-        <button
-          className="reset-button"
-          onClick={() => {
-            handleFilterSubmit?.();
-          }}
-          type="button"
-        >
-          Submit filters
-        </button>
+        {searchMode === "anilist" && (
+          <>
+            <p>Try submitting the selected filters.</p>
+
+            <button
+              className="reset-button"
+              onClick={() => handleFilterSubmit?.()}
+              type="button"
+            >
+              Submit filters
+            </button>
+          </>
+        )}
       </div>
     );
   }

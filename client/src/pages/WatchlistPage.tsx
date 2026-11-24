@@ -110,7 +110,7 @@ export function WatchlistPage({
   }
 
   function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
-    setUpdateError(null); 
+    setUpdateError(null);
     openAnimeModal(anime, cardElement);
   }
 
@@ -177,9 +177,13 @@ export function WatchlistPage({
   );
 
   const hasSubmittedFilters =
-    search.submittedQuery.trim() !== "" ||
-    search.formatOptions.length > 0 ||
-    search.genreOptions.length > 0;
+    searchMode === "watchlist"
+      ? search.watchlistSubmittedQuery.trim() !== "" ||
+        search.watchlistFormatOptions.length > 0 ||
+        search.watchlistGenreOptions.length > 0
+      : search.submittedQuery.trim() !== "" ||
+        search.formatOptions.length > 0 ||
+        search.genreOptions.length > 0;
 
   const hasNoSearchResults = watchlistAnimeToDisplay.length === 0;
 
@@ -193,25 +197,71 @@ export function WatchlistPage({
       />
 
       <WatchlistController
-        submittedQuery={search.submittedQuery}
+        submittedQuery={
+          searchMode === "watchlist"
+            ? search.watchlistSubmittedQuery
+            : search.submittedQuery
+        }
         searchMode={searchMode}
-        submittedFormatOptions={search.submittedFormatOptions}
-        submittedGenreOptions={search.submittedGenreOptions}
+        submittedFormatOptions={
+          searchMode === "watchlist"
+            ? search.watchlistFormatOptions
+            : search.submittedFormatOptions
+        }
+        submittedGenreOptions={
+          searchMode === "watchlist"
+            ? search.watchlistGenreOptions
+            : search.submittedGenreOptions
+        }
         availableGenres={genres}
         setSearchMode={setSearchMode}
-        query={search.query}
+        query={
+          searchMode === "watchlist" ? search.watchlistQuery : search.query
+        }
         onFormSubmit={animeSearch.handleSearchSubmit}
-        onFormClear={search.handleFormClear}
-        onQueryChange={search.handleQueryChange}
+        onFormClear={
+          searchMode === "watchlist"
+            ? search.handleWatchlistFormClear
+            : search.handleFormClear
+        }
+        onQueryChange={
+          searchMode === "watchlist"
+            ? search.handleWatchlistQueryChange
+            : search.handleQueryChange
+        }
         isLoading={animeData.isLoading}
         sortOption={search.sortOption}
         onSortChange={search.handleSortChange}
-        formatOptions={search.formatOptions}
-        genreOptions={search.genreOptions}
-        onFormatChange={search.handleFormatOptionsChange}
-        onGenreChange={search.handleGenreOptionsChange}
-        onFormatClear={search.handleFormatClear}
-        onGenreClear={search.handleGenreClear}
+        formatOptions={
+          searchMode === "watchlist"
+            ? search.watchlistFormatOptions
+            : search.formatOptions
+        }
+        genreOptions={
+          searchMode === "watchlist"
+            ? search.watchlistGenreOptions
+            : search.genreOptions
+        }
+        onFormatChange={
+          searchMode === "watchlist"
+            ? search.handleWatchlistFormatOptionsChange
+            : search.handleFormatOptionsChange
+        }
+        onGenreChange={
+          searchMode === "watchlist"
+            ? search.handleWatchlistGenreOptionsChange
+            : search.handleGenreOptionsChange
+        }
+        onFormatClear={
+          searchMode === "watchlist"
+            ? search.handleWatchlistFormatClear
+            : search.handleFormatClear
+        }
+        onGenreClear={
+          searchMode === "watchlist"
+            ? search.handleWatchlistGenreClear
+            : search.handleGenreClear
+        }
         onFilterSubmit={animeSearch.handleFilterSubmit}
         animeCardViewMode={viewMode}
         setAnimeCardViewMode={setViewMode}
@@ -253,6 +303,7 @@ export function WatchlistPage({
               filterType="submitted"
               search={search}
               animeData={animeData}
+              searchMode="watchlist"
             />
           ) : (
             <>
@@ -370,6 +421,7 @@ export function WatchlistPage({
                     animeData={animeData}
                     search={search}
                     handleFilterSubmit={animeSearch.handleFilterSubmit}
+                    
                   />
                 )}
               </div>

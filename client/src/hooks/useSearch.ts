@@ -3,6 +3,7 @@ import type { BoximeSortOptions, BoximeFormatOptions } from "../types/anime";
 
 export function useSearch() {
   const [query, setQuery] = useState("");
+
   const [sortOption, setSortOption] = useState<BoximeSortOptions>("trending");
   const [formatOptions, setFormatOptions] = useState<BoximeFormatOptions[]>([]);
   const [genreOptions, setGenreOptions] = useState<string[]>([]);
@@ -13,6 +14,17 @@ export function useSearch() {
     BoximeFormatOptions[]
   >([]);
   const [submittedGenreOptions, setSubmittedGenreOptions] = useState<string[]>(
+    [],
+  );
+
+  // watchlist-specific state for filtering the watchlist catalog based on the search query and filters
+
+  const [watchlistQuery, setWatchlistQuery] = useState("");
+  const [watchlistSubmittedQuery, setWatchlistSubmittedQuery] = useState("");
+  const [watchlistFormatOptions, setWatchlistFormatOptions] = useState<
+    BoximeFormatOptions[]
+  >([]);
+  const [watchlistGenreOptions, setWatchlistGenreOptions] = useState<string[]>(
     [],
   );
 
@@ -32,6 +44,24 @@ export function useSearch() {
     setQuery(newQuery);
   }
 
+  function handleWatchlistQueryChange(newQuery: string) {
+    setWatchlistQuery(newQuery);
+  }
+
+  function handleWatchlistFormSubmit(searchTerm: string) {
+    setWatchlistSubmittedQuery(searchTerm);
+  }
+
+  function handleWatchlistFormatOptionsChange(
+    newFormatOptions: BoximeFormatOptions[],
+  ) {
+    setWatchlistFormatOptions(newFormatOptions);
+  }
+
+  function handleWatchlistGenreOptionsChange(newGenreOptions: string[]) {
+    setWatchlistGenreOptions(newGenreOptions);
+  }
+
   function handleSortChange(newSortOption: BoximeSortOptions) {
     setSortOption(newSortOption);
     setSubmittedSortOption(newSortOption);
@@ -44,6 +74,11 @@ export function useSearch() {
   function handleFormatClear() {
     setFormatOptions([]);
     setSubmittedFormatOptions([]);
+  }
+
+  function handleWatchlistFormClear() {
+    setWatchlistQuery("");
+    setWatchlistSubmittedQuery("");
   }
 
   function handleGenreClear() {
@@ -60,7 +95,16 @@ export function useSearch() {
     setSubmittedGenreOptions(genreOptions);
   }
 
+  function handleWatchlistFormatClear() {
+    setWatchlistFormatOptions([]);
+  }
+
+  function handleWatchlistGenreClear() {
+    setWatchlistGenreOptions([]);
+  }
+
   function resetSearch() {
+    // aniList mpde search state
     setQuery("");
     setSubmittedQuery("");
     setSortOption("trending");
@@ -68,6 +112,13 @@ export function useSearch() {
     setGenreOptions([]);
     setSubmittedFormatOptions([]);
     setSubmittedGenreOptions([]);
+    setSubmittedSortOption("trending");
+
+    // watchlist search state
+    setWatchlistQuery("");
+    setWatchlistSubmittedQuery("");
+    setWatchlistFormatOptions([]);
+    setWatchlistGenreOptions([]);
   }
 
   return {
@@ -89,5 +140,16 @@ export function useSearch() {
     handleFormatClear,
     handleGenreClear,
     resetSearch,
+    watchlistQuery,
+    watchlistSubmittedQuery,
+    watchlistFormatOptions,
+    watchlistGenreOptions,
+    handleWatchlistQueryChange,
+    handleWatchlistFormSubmit,
+    handleWatchlistFormatOptionsChange,
+    handleWatchlistGenreOptionsChange,
+    handleWatchlistFormClear,
+    handleWatchlistFormatClear,
+    handleWatchlistGenreClear,
   };
 }
