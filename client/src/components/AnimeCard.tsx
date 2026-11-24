@@ -86,7 +86,6 @@ export function AnimeCard({
   }
 
   function requestFavoriteRemoval() {
-
     setUpdateError(null);
     setFavoriteError("");
     console.log("requestWatchlistRemoval called, errors resetting");
@@ -387,7 +386,7 @@ export function AnimeCard({
               {" "}
               {(watchlistError || favoriteError) && (
                 <p className="anime-card-error" role="alert">
-                  Error: {watchlistError || favoriteError}
+                  {watchlistError || favoriteError}
                 </p>
               )}
             </div>
@@ -442,7 +441,7 @@ export function AnimeCard({
                 {" "}
                 {(watchlistError || favoriteError) && (
                   <p className="anime-card-error" role="alert">
-                    Error: {watchlistError || favoriteError}
+                    {watchlistError || favoriteError}
                   </p>
                 )}
               </div>
