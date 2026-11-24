@@ -379,11 +379,25 @@
   justify-items: end;
 }
 
-.anime-card-actions:has(.anime-card-watchlist-message) {
+.grid-view .anime-card-actions:has(.anime-card-error-container) {
   display: flex;
   justify-content: space-between;
   gap: 5px;
   flex-direction: row-reverse;
+}
+
+.grid-view .anime-card-error-container {
+  flex: 1;
+  text-align: center;
+  padding-bottom: 5px;
+  padding-left: 5px;
+}
+
+.list-view .anime-title-and-error-container {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+  justify-content: space-between;
 }
 
 .grid-view .anime-card-actions-buttons {

@@ -20,6 +20,7 @@ export function BoximeHeader({
 }: BoximeHeaderProps) {
   const logoutDialogRef = useRef<HTMLDialogElement>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   function openLogoutDialog() {
     logoutDialogRef.current?.showModal();
@@ -39,6 +40,9 @@ export function BoximeHeader({
       closeLogoutDialog();
     } catch (error) {
       console.error("Error logging out:", error);
+      setLogoutError(
+        error instanceof Error ? error.message : "Could not log out.",
+      );
     } finally {
       setIsLoggingOut(false);
     }
@@ -125,24 +129,34 @@ export function BoximeHeader({
 
         <p>Are you sure you want to log out of your Boxime account?</p>
 
-        <div className="dialog-actions">
-          <button
-            className="logout-dialog-cancel-button"
-            type="button"
-            onClick={closeLogoutDialog}
-            disabled={isLoggingOut}
-          >
-            Cancel
-          </button>
+        <div className="dialog-error-and-actions-container">
+          <div className="log-out-dialog-error-container">
+            {logoutError && (
+              <p className="error" role="alert">
+                Error: {logoutError}
+              </p>
+            )}
+          </div>
 
-          <button
-            className="logout-dialog-confirm-button"
-            type="button"
-            onClick={() => void handleLogout()}
-            disabled={isLoggingOut}
-          >
-            {isLoggingOut ? "Logging out..." : "Log out"}
-          </button>
+          <div className="dialog-actions">
+            <button
+              className="logout-dialog-cancel-button"
+              type="button"
+              onClick={closeLogoutDialog}
+              disabled={isLoggingOut}
+            >
+              Cancel
+            </button>
+
+            <button
+              className="logout-dialog-confirm-button"
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={isLoggingOut}
+            >
+              {isLoggingOut ? "Logging out..." : "Log out"}
+            </button>
+          </div>
         </div>
       </Dialog>
     </header>

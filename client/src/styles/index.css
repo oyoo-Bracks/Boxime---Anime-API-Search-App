@@ -44,10 +44,14 @@
   --accent: #c2eabd;
   --accent-strong: #f9dc5c;
   --accent-muted: #465362;
-  --danger: #ed254e;
+  --danger:   rgb(211, 157, 147);
 
   font-optical-sizing: auto;
   font-weight: 400;
+}
+
+[role="alert"] {
+  color: var(--danger);
 }
 
 * {

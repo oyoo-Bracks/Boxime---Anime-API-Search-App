@@ -5,6 +5,9 @@ type UseAnimeActionsProps = {
   isInWatchlist?: boolean;
   onAddToWatchlist?: (animeId: number) => Promise<void>;
   onRemoveFromWatchlist?: (animeId: number) => Promise<void>;
+  onAddToFavorites?: (animeId: number) => Promise<void>;
+  onRemoveFromFavorites?: (animeId: number) => Promise<void>;
+  isFavorited?: boolean;
 };
 
 export function useAnimeActions({
@@ -12,19 +15,25 @@ export function useAnimeActions({
   isInWatchlist = false,
   onAddToWatchlist,
   onRemoveFromWatchlist,
+  onAddToFavorites,
+  onRemoveFromFavorites,
+  isFavorited: initialIsFavorited = false,
 }: UseAnimeActionsProps) {
   const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
   const [watchlistMessage, setWatchlistMessage] = useState("");
 
-  const isUpdatingFavorite = false;
+  const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
+
+  const [favoriteError, setFavoriteError] = useState("");
 
   const [watchlistError, setWatchlistError] = useState("");
 
-  const [isFavorited, setIsFavorited] = useState(false);
+  const isFavorited = initialIsFavorited;
 
   async function handleWatchlistToggle(): Promise<boolean> {
     setIsUpdatingWatchlist(true);
     setWatchlistError("");
+    setFavoriteError("");
 
     try {
       if (isInWatchlist) {
@@ -49,8 +58,34 @@ export function useAnimeActions({
     }
   }
 
-  function handleFavoriteToggle() {
-    setIsFavorited((previous) => !previous);
+  async function handleFavoriteToggle(): Promise<boolean> {
+    setIsUpdatingFavorite(true);
+    setFavoriteError("");
+    setWatchlistError("");
+
+    try {
+      if (isFavorited) {
+        if (!onRemoveFromFavorites) return false;
+
+        await onRemoveFromFavorites(animeId);
+      } else {
+        if (!onAddToFavorites) return false;
+
+        await onAddToFavorites(animeId);
+      }
+
+      return true;
+    } catch (error) {
+      setFavoriteError(
+        error instanceof Error
+          ? error.message
+          : "Could not update your favorites.",
+      );
+
+      return false;
+    } finally {
+      setIsUpdatingFavorite(false);
+    }
   }
 
   return {
@@ -63,5 +98,7 @@ export function useAnimeActions({
     handleFavoriteToggle,
     watchlistMessage,
     setWatchlistMessage,
+    favoriteError,
+    setFavoriteError,
   };
 }

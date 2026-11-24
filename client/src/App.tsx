@@ -5,6 +5,7 @@ import { WatchlistPage } from "./pages/WatchlistPage.tsx";
 import { useEffect, useState } from "react";
 import { getCurrentUser, type User, logOut } from "./api/auth.ts";
 import { WatchlistProvider } from "./context/watchlist/WatchlistProvider";
+import { FavoritesProvider } from "./context/favorites/FavoritesProvider";
 
 function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -56,45 +57,48 @@ function App() {
       setCurrentUser(null);
     } catch (error) {
       console.error("Could not log out:", error);
+      throw error;
     }
   }
 
   return (
     <WatchlistProvider userId={currentUser?.id ?? null}>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <DiscoveryPage
-              currentUser={currentUser}
-              isCheckingSession={isCheckingSession}
-              onLogout={handleLogout}
-            />
-          }
-        />
-        <Route
-          path="/watchlist"
-          element={
-            <WatchlistPage
-              currentUser={currentUser}
-              isCheckingSession={isCheckingSession}
-              onLogout={handleLogout}
-            />
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            <AuthPage mode="login" onLoginSuccess={handleLoginSuccess} />
-          }
-        />
-        <Route
-          path="/signup"
-          element={
-            <AuthPage mode="signup" onSignupSuccess={handleSignupSuccess} />
-          }
-        />
-      </Routes>
+      <FavoritesProvider userId={currentUser?.id ?? null}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <DiscoveryPage
+                currentUser={currentUser}
+                isCheckingSession={isCheckingSession}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
+            path="/watchlist"
+            element={
+              <WatchlistPage
+                currentUser={currentUser}
+                isCheckingSession={isCheckingSession}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <AuthPage mode="login" onLoginSuccess={handleLoginSuccess} />
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <AuthPage mode="signup" onSignupSuccess={handleSignupSuccess} />
+            }
+          />
+        </Routes>
+      </FavoritesProvider>
     </WatchlistProvider>
   );
 }

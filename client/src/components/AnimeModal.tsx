@@ -16,7 +16,8 @@ import { useAnimeActions } from "../hooks/useAnimeActions";
 import { useDialog } from "../hooks/useDialog";
 import Dialog from "./Dialog";
 import { isSupportedAnime } from "../hooks/useRelatedAnime";
-import {dateDisplayFormat} from "../utils/dateDisplayFormat";
+import { dateDisplayFormat } from "../utils/dateDisplayFormat";
+import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
 type AnimeModalProps = {
   anime: AniListAnime;
@@ -63,6 +64,9 @@ export function AnimeModal({
   const isInWatchlist = !!watchlistEntry;
   const dialog = useDialog();
 
+  const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
+    useFavoritesContext();
+
   const {
     isUpdatingWatchlist,
     isUpdatingFavorite,
@@ -72,11 +76,16 @@ export function AnimeModal({
     handleFavoriteToggle,
     isFavorited,
     setWatchlistMessage,
+    favoriteError,
+    setFavoriteError,
   } = useAnimeActions({
     animeId: anime.id,
     isInWatchlist,
     onAddToWatchlist,
     onRemoveFromWatchlist,
+    isFavorited: favorites.some((favorite) => favorite.anime_id === anime.id),
+    onAddToFavorites: handleAddToFavorites,
+    onRemoveFromFavorites: handleRemoveFromFavorites,
   });
 
   const [selectedProgress, setSelectedProgress] = useState(
@@ -122,6 +131,7 @@ export function AnimeModal({
   function handleModalClose() {
     setWatchlistError("");
     setUpdateError?.(null);
+    setFavoriteError("");
     onClose();
   }
 
@@ -162,7 +172,9 @@ export function AnimeModal({
     }
 
     if (confirmationAction === "remove-favorite") {
-      handleFavoriteToggle();
+      const success = await handleFavoriteToggle();
+
+      if (!success) return;
     }
 
     dialog.close();
@@ -172,6 +184,7 @@ export function AnimeModal({
   function requestWatchlistRemoval() {
     setUpdateError(null);
     setWatchlistError("");
+    setFavoriteError("");
     setConfirmationAction("remove-watchlist");
     dialog.open();
   }
@@ -179,13 +192,16 @@ export function AnimeModal({
   function requestFavoriteRemoval() {
     setUpdateError(null);
     setWatchlistError("");
+    setFavoriteError("");
     setConfirmationAction("remove-favorite");
     dialog.open();
   }
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
-    const isConfirming = isUpdatingWatchlist;
+    const isConfirming = isRemovingWatchlist
+      ? isUpdatingWatchlist
+      : isUpdatingFavorite;
 
     return (
       <Dialog
@@ -213,10 +229,13 @@ export function AnimeModal({
         </p>
 
         <div className="dialog-error-and-actions-container">
-          {watchlistError && (
+          {(watchlistError || favoriteError) && (
             <div className="dialog-error-container">
               <p className="dialog-error-message" role="alert">
-                Error: {watchlistError}
+                Error:{" "}
+                {confirmationAction === "remove-watchlist"
+                  ? watchlistError
+                  : favoriteError}
               </p>
             </div>
           )}
@@ -450,10 +469,10 @@ export function AnimeModal({
           {!isInWatchlist &&
             (isSignedIn ? (
               <div className="non-entry-modal-error-and-actions-container">
-                {watchlistError && (
+                {(watchlistError || favoriteError) && (
                   <div className="non-entry-modal-error-container">
-                    <p className="dialog-error-message" role="alert">
-                      Error: {watchlistError}
+                    <p className="entry-card-error-message" role="alert">
+                      Error: {watchlistError || favoriteError}
                     </p>
                   </div>
                 )}
@@ -610,17 +629,26 @@ export function AnimeModal({
                       ? "Removing..."
                       : "Remove from watchlist"}
                   </button>
-                  {updateError && (
+
+                  <div className="modal-error-and-dates-container">
                     <div className="modal-error-container">
-                      <p className="error" role="alert">
-                        Error: {updateError}
+                      {" "}
+                      {(updateError || favoriteError) && (
+                        <p className="error" role="alert">
+                          Error: {updateError || favoriteError}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="entry-dates-container">
+                      <p>
+                        Added on: {dateDisplayFormat(watchlistEntry?.added_at)}
+                      </p>
+                      <p>
+                        Updated on:{" "}
+                        {dateDisplayFormat(watchlistEntry?.updated_at)}
                       </p>
                     </div>
-                  )}
-
-                  <div className="entry-dates-container">
-                    <p>Added on: {dateDisplayFormat(watchlistEntry?.added_at)}</p>
-                    <p>Updated on: {dateDisplayFormat(watchlistEntry?.updated_at)}</p>
                   </div>
                 </div>
               </div>

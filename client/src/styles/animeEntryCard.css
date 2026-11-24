@@ -220,7 +220,6 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
 }
 
 .anime-entry-organize-handle {
-  grid-column: 1 / span 3;
   justify-self: end;
   display: flex;
   gap: 10px;
@@ -272,4 +271,17 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
 }
 .anime-entry-progress {
   grid-area: progress;
+}
+
+.anime-entry-organize-actions-and-errors-container {
+  grid-column: 1 / span 3;
+  gap: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.entry-card-error-message {
+  flex: 1;
+  text-align: center;
 }

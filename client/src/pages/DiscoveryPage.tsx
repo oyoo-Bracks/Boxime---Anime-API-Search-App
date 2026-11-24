@@ -23,6 +23,8 @@ import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
 
+import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
+
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
 
@@ -56,6 +58,9 @@ export function DiscoveryPage({
     removeFromWatchlist,
     editWatchlistEntry: editWatchlistEntryFromContext,
   } = useWatchlistContext();
+
+  const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
+    useFavoritesContext();
 
   const { selectedAnime, modalRef, openAnimeModal, closeAnimeModal } =
     useAnimeModal();
@@ -135,6 +140,7 @@ export function DiscoveryPage({
   }, []);
 
   function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
+    setUpdateError(null);
     openAnimeModal(anime, cardElement);
   }
 
@@ -405,6 +411,11 @@ export function DiscoveryPage({
                 {animeToDisplay.length > 0 &&
                   animeToDisplay.map((item) => (
                     <AnimeCard
+                      isFavorited={favorites.some(
+                        (favorite) => favorite.anime_id === item.id,
+                      )}
+                      onAddToFavorites={handleAddToFavorites}
+                      onRemoveFromFavorites={handleRemoveFromFavorites}
                       updateError={updateError}
                       setUpdateError={setUpdateError}
                       viewMode={viewMode}

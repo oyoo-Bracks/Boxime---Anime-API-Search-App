@@ -25,6 +25,9 @@ type AnimeCardProps = {
   viewMode: "grid" | "list";
   updateError: string | null;
   setUpdateError: (error: string | null) => void;
+  isFavorited: boolean;
+  onAddToFavorites: (animeId: number) => Promise<void>;
+  onRemoveFromFavorites: (animeId: number) => Promise<void>;
 };
 
 export function AnimeCard({
@@ -39,8 +42,12 @@ export function AnimeCard({
   onSelect,
   watchlistEntry,
   setUpdateError,
+  isFavorited: initialIsFavorited,
+  onAddToFavorites,
+  onRemoveFromFavorites,
 }: AnimeCardProps) {
   const detailsRef = useRef<HTMLDivElement | null>(null);
+
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
 
   const dialog = useDialog();
@@ -57,23 +64,33 @@ export function AnimeCard({
     watchlistError,
     setWatchlistError,
     handleFavoriteToggle,
+    favoriteError,
+    setFavoriteError,
   } = useAnimeActions({
     animeId: anime.id,
     isInWatchlist,
     onAddToWatchlist,
     onRemoveFromWatchlist,
+    onAddToFavorites,
+    onRemoveFromFavorites,
+    isFavorited: initialIsFavorited,
   });
 
   function requestWatchlistRemoval() {
     setUpdateError(null);
     setWatchlistError("");
+    console.log("requestWatchlistRemoval called, errors resetting");
+
     setConfirmationAction("remove-watchlist");
     dialog.open();
   }
 
   function requestFavoriteRemoval() {
+
     setUpdateError(null);
-    setWatchlistError("");
+    setFavoriteError("");
+    console.log("requestWatchlistRemoval called, errors resetting");
+
     setConfirmationAction("remove-favorite");
     dialog.open();
   }
@@ -86,7 +103,9 @@ export function AnimeCard({
     }
 
     if (confirmationAction === "remove-favorite") {
-      handleFavoriteToggle();
+      const success = await handleFavoriteToggle();
+
+      if (!success) return;
     }
 
     dialog.close();
@@ -101,7 +120,10 @@ export function AnimeCard({
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
-    const isConfirming = isUpdatingWatchlist;
+
+    const isConfirming = isRemovingWatchlist
+      ? isUpdatingWatchlist
+      : isUpdatingFavorite;
 
     return (
       <Dialog
@@ -129,10 +151,10 @@ export function AnimeCard({
         </p>
 
         <div className="dialog-error-and-actions-container">
-          {watchlistError && (
+          {(isRemovingWatchlist ? watchlistError : favoriteError) && (
             <div className="dialog-error-container">
               <p className="dialog-error-message" role="alert">
-                Error: {watchlistError}
+                Error: {isRemovingWatchlist ? watchlistError : favoriteError}
               </p>
             </div>
           )}
@@ -350,16 +372,25 @@ export function AnimeCard({
                 </button>
               </div>
             ) : (
-              <Link onClick={(event) => { event.stopPropagation(); }} className="sign-in-prompt-button" to="/login">
+              <Link
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+                className="sign-in-prompt-button"
+                to="/login"
+              >
                 Sign in to add
               </Link>
             )}
 
-            {watchlistError && (
-              <p className="anime-card-watchlist-message" role="status">
-                Error: {watchlistError}
-              </p>
-            )}
+            <div className="anime-card-error-container">
+              {" "}
+              {(watchlistError || favoriteError) && (
+                <p className="anime-card-error" role="alert">
+                  Error: {watchlistError || favoriteError}
+                </p>
+              )}
+            </div>
           </div>
         </article>
         {renderConfirmationDialog()}
@@ -402,9 +433,20 @@ export function AnimeCard({
             role="button"
             aria-label={`View details for ${anime.title.english ?? anime.title.romaji}`}
           >
-            <h3 className="anime-title">
-              {anime.title.english ?? anime.title.romaji}
-            </h3>
+            <div className="anime-title-and-error-container">
+              {" "}
+              <h3 className="anime-title">
+                {anime.title.english ?? anime.title.romaji}
+              </h3>
+              <div className="anime-card-error-container">
+                {" "}
+                {(watchlistError || favoriteError) && (
+                  <p className="anime-card-error" role="alert">
+                    Error: {watchlistError || favoriteError}
+                  </p>
+                )}
+              </div>
+            </div>
 
             <div className="anime-info">
               <span className="anime-format">
@@ -444,10 +486,7 @@ export function AnimeCard({
             </div>
           </div>
 
-          <div
-            className="anime-card-actions"
-            
-          >
+          <div className="anime-card-actions">
             {isReadOnly ? (
               <button
                 className={
@@ -556,14 +595,7 @@ export function AnimeCard({
             ) : (
               <Link className="sign-in-prompt-button" to="/login">
                 <p>Sign in</p>
-                
               </Link>
-            )}
-
-            {watchlistError && (
-              <p className="anime-card-watchlist-message" role="status">
-                Error: {watchlistError}
-              </p>
             )}
           </div>
         </article>

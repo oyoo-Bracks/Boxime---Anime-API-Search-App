@@ -129,12 +129,24 @@ grid-column: 1 / -1;
   align-self: center;
 }
 
+.modal-error-and-dates-container {
+  display: flex;
+  gap:10px;
+}
+
+.modal-error-container {
+  flex: 1;
+  text-align: center;
+}
+
 .entry-dates-container {
   display: flex;
   gap: 10px;
   align-items: center;
   justify-content: end;
 }
+
+
 
 .entry-dates-container p {
   border: 1px solid var(--border);

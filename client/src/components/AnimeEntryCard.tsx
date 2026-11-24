@@ -13,6 +13,7 @@ import { useDialog } from "../hooks/useDialog";
 import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 import Dialog from "./Dialog";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
+import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
 type AnimeEntryCardProps = {
   anime: AniListAnime;
@@ -44,13 +45,16 @@ export function AnimeEntryCard({
 
   const dialog = useDialog();
 
+  const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
+    useFavoritesContext();
+
   const [confirmationAction, setConfirmationAction] = useState<
     "remove-watchlist" | "remove-favorite" | null
   >(null);
 
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
- const {entryCardViewMode} = useWatchlistContext();
+  const { entryCardViewMode } = useWatchlistContext();
 
   const {
     isFavorited,
@@ -60,14 +64,20 @@ export function AnimeEntryCard({
     handleWatchlistToggle,
     watchlistError,
     setWatchlistError,
+    favoriteError,
+    setFavoriteError,
   } = useAnimeActions({
     animeId: anime.id,
     isInWatchlist: true,
     onRemoveFromWatchlist: onDelete,
+    isFavorited: favorites.some((favorite) => favorite.anime_id === anime.id),
+    onAddToFavorites: handleAddToFavorites,
+    onRemoveFromFavorites: handleRemoveFromFavorites,
   });
 
   function requestWatchlistRemoval() {
     setWatchlistError("");
+    setFavoriteError("");
 
     if (skipWatchlistDeleteConfirmation) {
       void handleWatchlistToggle();
@@ -80,6 +90,9 @@ export function AnimeEntryCard({
   }
 
   function requestFavoriteRemoval() {
+    setFavoriteError("");
+    setWatchlistError("");
+
     if (skipFavoriteRemovalConfirmation) {
       handleFavoriteToggle();
       return;
@@ -100,9 +113,11 @@ export function AnimeEntryCard({
         setSkipWatchlistDeleteConfirmation(true);
       }
     }
-
+ 
     if (confirmationAction === "remove-favorite") {
-      handleFavoriteToggle();
+      const success = await handleFavoriteToggle();
+
+      if (!success) return;
 
       if (dontAskAgain) {
         setSkipFavoriteRemovalConfirmation(true);
@@ -119,11 +134,14 @@ export function AnimeEntryCard({
     setConfirmationAction(null);
     setDontAskAgain(false);
     setWatchlistError("");
+    setFavoriteError("");
   }
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
-    const isConfirming = isUpdatingWatchlist;
+    const isConfirming = isRemovingWatchlist
+      ? isUpdatingWatchlist
+      : isUpdatingFavorite;
 
     return (
       <Dialog
@@ -169,6 +187,14 @@ export function AnimeEntryCard({
             </div>
           )}
 
+          {!isRemovingWatchlist && favoriteError && (
+            <div className="dialog-error-container">
+              <p className="dialog-error-message" role="alert">
+                Error: {favoriteError}
+              </p>
+            </div>
+          )}
+
           <div className="anime-card-dialog-button-container">
             <button
               className="anime-card-dialog-cancel-button"
@@ -196,7 +222,10 @@ export function AnimeEntryCard({
   // ++++++++++++++++
 
   return (
-    <article className={`anime-entry-card ${entryCardViewMode === "card" ? "card-view" : "list-view"}`} onClick={onSelected}>
+    <article
+      className={`anime-entry-card ${entryCardViewMode === "card" ? "card-view" : "list-view"}`}
+      onClick={onSelected}
+    >
       <div className="anime-entry-poster">
         {entryPosterFailedToLoadState || !anime.coverImage.large ? (
           <div className="anime-entry-poster-fallback">No Image Available</div>
@@ -260,63 +289,83 @@ export function AnimeEntryCard({
         )}
 
         {operationMode === "organize" && (
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="anime-entry-organize-handle"
-          >
-            <button
-              className={
-                isFavorited
-                  ? "remove-from-favorites-button"
-                  : "add-to-favorites-button"
-              }
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                if (isFavorited) {
-                  requestFavoriteRemoval();
-                } else {
-                  handleFavoriteToggle();
-                }
-              }}
-              disabled={isUpdatingFavorite}
-              aria-busy={isUpdatingFavorite}
-              aria-pressed={isFavorited}
-              aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
-              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-            >
-              {isUpdatingFavorite ? (
-                <div className="anime-card-update-state"></div>
-              ) : (
-                <Icons
-                  name={
-                    isFavorited ? "remove-from-favorites" : "add-to-favorites"
-                  }
-                  className={
-                    isFavorited
-                      ? "remove-from-favorites-icon"
-                      : "add-to-favorites-icon"
-                  }
-                />
-              )}
-            </button>
+          <div className="anime-entry-organize-actions-and-errors-container">
+            {confirmationAction === null && (
+              <div className="entry-card-error-message" role="alert">
+                {favoriteError && (
+                  <p className="entry-card-error-message" role="alert">
+                    Error: {favoriteError}
+                  </p>
+                )}
 
-            <button
-              className="remove-from-watchlist-button"
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                requestWatchlistRemoval();
-              }}
-              aria-label={`Remove ${anime.title.english ?? anime.title.romaji} from watchlist`}
-              title="Remove from watchlist"
+                {watchlistError && (
+                  <p className="entry-card-error-message" role="alert">
+                    Error: {watchlistError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div
+              onClick={(event) => event.stopPropagation()}
+              className="anime-entry-organize-handle"
             >
-              {isUpdatingWatchlist ? (
-                <div className="anime-card-update-state"></div>
-              ) : (
-                <Trash2 size={20} />
-              )}
-            </button>
+              <button
+                className={
+                  isFavorited
+                    ? "remove-from-favorites-button"
+                    : "add-to-favorites-button"
+                }
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (isFavorited) {
+                    requestFavoriteRemoval();
+                  } else {
+                    handleFavoriteToggle();
+                  }
+                }}
+                disabled={isUpdatingFavorite}
+                aria-busy={isUpdatingFavorite}
+                aria-pressed={isFavorited}
+                aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
+                title={
+                  isFavorited ? "Remove from favorites" : "Add to favorites"
+                }
+              >
+                {isUpdatingFavorite ? (
+                  <div className="anime-card-update-state"></div>
+                ) : (
+                  <Icons
+                    name={
+                      isFavorited ? "remove-from-favorites" : "add-to-favorites"
+                    }
+                    className={
+                      isFavorited
+                        ? "remove-from-favorites-icon"
+                        : "add-to-favorites-icon"
+                    }
+                  />
+                )}
+              </button>
+
+              <button
+                className="remove-from-watchlist-button"
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  requestWatchlistRemoval();
+                }}
+                aria-label={`Remove ${anime.title.english ?? anime.title.romaji} from watchlist`}
+                title="Remove from watchlist"
+              >
+                {isUpdatingWatchlist ? (
+                  <div className="anime-card-update-state"></div>
+                ) : (
+                  <Trash2 size={20} />
+                )}
+              </button>
+            </div>
           </div>
         )}
       </div>

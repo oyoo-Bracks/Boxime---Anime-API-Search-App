@@ -16,6 +16,7 @@ import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts"
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
 import { useState } from "react";
 import { Link } from "react-router/internal/react-server-client";
+import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -63,6 +64,9 @@ export function WatchlistPage({
     watchlistAnimeToDisplay,
   } = useWatchlistContext();
 
+  const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
+    useFavoritesContext();
+
   const [skipWatchlistDeleteConfirmation, setSkipWatchlistDeleteConfirmation] =
     useState(false);
 
@@ -101,10 +105,12 @@ export function WatchlistPage({
       return;
     }
 
+    setUpdateError(null);
     openAnimeModal(anime, document.activeElement as HTMLElement);
   }
 
   function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
+    setUpdateError(null); 
     openAnimeModal(anime, cardElement);
   }
 
@@ -332,6 +338,11 @@ export function WatchlistPage({
                 {animeToDisplay.length > 0 ? (
                   animeToDisplay.map((item) => (
                     <AnimeCard
+                      isFavorited={favorites.some(
+                        (favorite) => favorite.anime_id === item.id,
+                      )}
+                      onAddToFavorites={handleAddToFavorites}
+                      onRemoveFromFavorites={handleRemoveFromFavorites}
                       setUpdateError={setUpdateError}
                       updateError={updateError}
                       viewMode={viewMode}
