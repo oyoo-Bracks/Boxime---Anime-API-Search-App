@@ -202,6 +202,11 @@ ul.watchlist.single-status:has(> li:only-child > .anime-entry-card.card-view) {
   width: 100%;
 }
 
+ul.watchlist.single-status:has(li.empty-list-state) {
+ display:flex;
+  align-items:center;
+}
+
 ul.watchlist.two-statuses {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
