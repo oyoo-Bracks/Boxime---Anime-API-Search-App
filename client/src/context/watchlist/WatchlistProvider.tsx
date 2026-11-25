@@ -21,7 +21,10 @@ export function WatchlistProvider({
   userId,
 }: WatchlistProviderProps) {
   const animeData = useAnimeContext();
-  const watchlistAnimeData = useAnime(animeData.catalogCache);
+  const watchlistAnimeData = useAnime(
+    animeData.catalogCache,
+    animeData.heroAnimeCache,
+  );
   const { genres } = animeData;
   const [watchlistSortOption, setWatchlistSortOption] =
     useState<WatchlistSortOptions>("recentlyAdded");
@@ -65,8 +68,6 @@ export function WatchlistProvider({
     if (searchMode === "watchlist" || search.submittedQuery) {
       return;
     }
-
-
 
     void fetchAnimeCatalog({
       requestSort: search.submittedSortOption,

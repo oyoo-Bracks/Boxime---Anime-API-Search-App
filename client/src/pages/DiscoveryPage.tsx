@@ -22,6 +22,7 @@ import { ResultCount } from "../components/ResultCount.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
+import { useHeroAnime } from "../hooks/useHeroAnime";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
@@ -58,6 +59,13 @@ export function DiscoveryPage({
     removeFromWatchlist,
     editWatchlistEntry: editWatchlistEntryFromContext,
   } = useWatchlistContext();
+
+  const { heroAnime: heroLeftAnime } = useHeroAnime(animeData.heroAnimeCache);
+
+  const { heroAnime: heroRightRandomAnime } = useHeroAnime(
+    animeData.heroAnimeCache,
+  );
+
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
     useFavoritesContext();
@@ -101,7 +109,7 @@ export function DiscoveryPage({
 
   console.log("animeToDisplay Structure: ", animeToDisplay[0]);
 
-  // Fetch the unfiltered catalog when the page first loads, the sort changes,
+  // fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
   useEffect(() => {
     if (search.submittedQuery) return;
@@ -126,7 +134,7 @@ export function DiscoveryPage({
     fetchAnimeCatalog,
   ]);
 
-  // For showing the back-to-top button when the user scrolls down.
+  // for showing the back-to-top button when the user scrolls down.
   useEffect(() => {
     function handleScroll() {
       setShowBackToTop(window.scrollY > 400);
@@ -181,8 +189,16 @@ export function DiscoveryPage({
     (entry) => entry.anime_id === selectedAnime?.id,
   );
 
-  const heroLeftAnime = animeToDisplay[4];
-  const heroRightEntry = sideWatchlist[0];
+  const isWatchlistPreviewLoading =
+    !USE_MOCK_DATA && Boolean(currentUser) && watchlistPreviewLoading;
+
+  const heroRightEntry = currentUser ? sideWatchlist[0] : undefined;
+
+  const heroRightAnime =
+    heroRightEntry?.anime ??
+    (isCheckingSession || isWatchlistPreviewLoading
+      ? null
+      : heroRightRandomAnime);
 
   const statEntries = USE_MOCK_DATA ? mockWatchlistEntries : watchlistEntries;
 
@@ -196,9 +212,6 @@ export function DiscoveryPage({
     label,
     count: statEntries.filter((entry) => entry.status === status).length,
   }));
-
-  const isWatchlistPreviewLoading =
-    !USE_MOCK_DATA && Boolean(currentUser) && watchlistPreviewLoading;
 
   console.log("InitialAnime: ", initialAnime);
 
@@ -488,9 +501,9 @@ export function DiscoveryPage({
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
 
-                if (heroRightEntry) {
+                if (heroRightAnime) {
                   handleAnimeSelect(
-                    heroRightEntry.anime,
+                    heroRightAnime,
                     event.currentTarget as HTMLElement,
                   );
                 }
@@ -498,20 +511,20 @@ export function DiscoveryPage({
             }}
             tabIndex={0}
             onClick={(event) => {
-              if (heroRightEntry) {
+              if (heroRightAnime) {
                 handleAnimeSelect(
-                  heroRightEntry.anime,
+                  heroRightAnime,
                   event.currentTarget as HTMLElement,
                 );
               }
             }}
           >
-            {heroRightEntry && currentUser ? (
+            {heroRightAnime ? (
               <>
                 <img
                   src={
-                    heroRightEntry.anime.coverImage.extraLarge ||
-                    heroRightEntry.anime.coverImage.large ||
+                    heroRightAnime.coverImage.extraLarge ||
+                    heroRightAnime.coverImage.large ||
                     undefined
                   }
                   alt=""
@@ -519,15 +532,17 @@ export function DiscoveryPage({
 
                 <figcaption>
                   <span className="anime-title-caption">
-                    {heroRightEntry.anime.title.english ??
-                      heroRightEntry.anime.title.romaji}
+                    {heroRightAnime.title.english ??
+                      heroRightAnime.title.romaji}
                   </span>
 
-                  <span
-                    className={`hero-art-status ${heroRightEntry.entry.status.toLowerCase()}`}
-                  >
-                    {heroRightEntry.entry.status}
-                  </span>
+                  {heroRightEntry && (
+                    <span
+                      className={`hero-art-status ${heroRightEntry.entry.status.toLowerCase()}`}
+                    >
+                      {heroRightEntry.entry.status}
+                    </span>
+                  )}
                 </figcaption>
               </>
             ) : (

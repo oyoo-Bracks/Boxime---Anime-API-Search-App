@@ -6,6 +6,7 @@ import type {
 } from "../types/anime";
 import { fetchAnimePage, fetchInitialData } from "../api/anilist";
 import { mockAnime } from "../data/mockAnime";
+import { useHeroAnimeCache, type HeroAnimeCache } from "./useHeroAnimeCache";
 
 export type GetAnimeOptions = {
   searchTerm: string;
@@ -42,7 +43,10 @@ type CatalogCacheEntry = {
   hasNextPage: boolean;
 };
 
-export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
+export function useAnime(
+  sharedCatalogCache?: Map<string, CatalogCacheEntry>,
+  sharedHeroAnimeCache?: HeroAnimeCache,
+) {
   const [anime, setAnime] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +59,13 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
   const [catalogCache] = useState(
     () => sharedCatalogCache ?? new Map<string, CatalogCacheEntry>(),
   );
+
+  const {
+    heroAnimeCache,
+    updateHeroAnimeCache,
+    manageHeroAnimeCache,
+  } = useHeroAnimeCache(sharedHeroAnimeCache);
+
   const genresCache = useRef<string[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
   const [initialAnime, setInitialAnime] = useState<AniListAnime[]>([]);
@@ -108,6 +119,7 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
         return;
       }
       const animeResults = resultPage.media;
+      manageHeroAnimeCache(animeResults);
 
       if (appendUnique) {
         setAnime((previousAnime) => {
@@ -179,6 +191,8 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
       // store the initial anime catalog.
       const initialAnime = result.page.media;
 
+      manageHeroAnimeCache(initialAnime);
+
       const initialCacheEntry: CatalogCacheEntry = {
         key: JSON.stringify({
           requestSort: "trending",
@@ -211,12 +225,14 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
         setLoadingMessage("");
       }
     }
-  }, [USE_MOCK_DATA, catalogCache]);
+  }, [USE_MOCK_DATA, catalogCache, manageHeroAnimeCache]);
 
   const initializeFromSharedInitialData = useCallback(
     ({ anime, genres, currentPage, hasNextPage }: SharedInitialAnimeData) => {
-      // Invalidate any previous requests in this hook instance.
+      // invalidate any previous requests
       lastRequestId.current++;
+
+      manageHeroAnimeCache(anime);
 
       setInitialAnime(anime);
 
@@ -245,7 +261,7 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
       initialCatalogCache.current = initialCacheEntry;
       catalogCache.set(initialCacheEntry.key, initialCacheEntry);
     },
-    [catalogCache],
+    [catalogCache, manageHeroAnimeCache],
   );
 
   //for initial catalog fetching on site load
@@ -262,6 +278,7 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
 
       if (cachedCatalog) {
         console.log("Restoring anime catalog from cache");
+        manageHeroAnimeCache(cachedCatalog.anime);
 
         setAnime(cachedCatalog.anime);
         setCurrentPage(cachedCatalog.currentPage);
@@ -301,6 +318,7 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
           console.log("ignoring stale response for initial anime fetch");
           return;
         }
+        manageHeroAnimeCache(resultPage.media);
 
         if (resultPage.media.length > 0) {
           const cacheEntry: CatalogCacheEntry = {
@@ -339,7 +357,7 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
         }
       }
     },
-    [USE_MOCK_DATA, catalogCache],
+    [USE_MOCK_DATA, catalogCache, manageHeroAnimeCache],
   );
 
   // getting the next page of anime result from Anilist
@@ -379,6 +397,8 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
         return;
       }
       const animeResults = resultPage.media;
+
+      updateHeroAnimeCache(animeResults);
 
       setAnime((previousAnime) => {
         const knownIds = new Set(previousAnime.map((item) => item.id));
@@ -428,5 +448,6 @@ export function useAnime(sharedCatalogCache?: Map<string, CatalogCacheEntry>) {
     initialCurrentPage,
     initialHasNextPage,
     catalogCache,
+    heroAnimeCache,
   };
 }
