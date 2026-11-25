@@ -9,7 +9,10 @@ import { SortControl } from "./SortControl.tsx";
 import { FilterIndicator } from "./FilterIndicator.tsx";
 import { FilterControls } from "./FilterControls.tsx";
 import "../styles/watchlistController.css";
-import { useWatchlistController } from "../hooks/useWatchlistController.ts";
+import {
+  useWatchlistController,
+  type WatchlistDisplayStatus,
+} from "../hooks/useWatchlistController.ts";
 import { ViewToggle } from "./ViewToggle.tsx";
 import { ResultCount } from "./ResultCount.tsx";
 
@@ -39,6 +42,8 @@ type WatchlistControllerProps = {
   onSortChange: (sort: BoximeSortOptions) => void;
   onWatchlistSortChange: (sort: WatchlistSortOptions) => void;
   submittedQuery: string;
+  matchingStatuses: Exclude<WatchlistDisplayStatus, "all">[];
+  isAllManuallySelected: boolean;
 } & Omit<
   Pick<
     ReturnType<typeof useWatchlistController>,
@@ -86,7 +91,13 @@ export function WatchlistController({
   animeToDisplay,
   watchlistSortOption,
   onWatchlistSortChange,
+  matchingStatuses,
 }: WatchlistControllerProps) {
+  const hasSubmittedFilters =
+    submittedQuery.trim() !== "" ||
+    submittedFormatOptions.length > 0 ||
+    submittedGenreOptions.length > 0;
+
   return (
     <div className="watchlist-controller">
       <div className={`search-section ${submittedQuery ? "submitted" : ""}`}>
@@ -215,7 +226,15 @@ export function WatchlistController({
               />
             </label>
 
-            <label>
+            <label
+              className={
+                hasSubmittedFilters &&
+                matchingStatuses.includes("watching") &&
+                !displayedStatus.includes("watching")
+                  ? "has-matching-results"
+                  : ""
+              }
+            >
               Watching
               <input
                 type="checkbox"
@@ -223,7 +242,15 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("watching")}
               />
             </label>
-            <label>
+            <label
+              className={
+                hasSubmittedFilters &&
+                matchingStatuses.includes("planning") &&
+                !displayedStatus.includes("planning")
+                  ? "has-matching-results"
+                  : ""
+              }
+            >
               Planning
               <input
                 type="checkbox"
@@ -231,7 +258,15 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("planning")}
               />
             </label>
-            <label>
+            <label
+              className={
+                hasSubmittedFilters &&
+                matchingStatuses.includes("paused") &&
+                !displayedStatus.includes("paused")
+                  ? "has-matching-results"
+                  : ""
+              }
+            >
               Paused
               <input
                 type="checkbox"
@@ -239,7 +274,15 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("paused")}
               />
             </label>
-            <label>
+            <label
+              className={
+                hasSubmittedFilters &&
+                matchingStatuses.includes("completed") &&
+                !displayedStatus.includes("completed")
+                  ? "has-matching-results"
+                  : ""
+              }
+            >
               Completed
               <input
                 type="checkbox"
@@ -247,7 +290,15 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("completed")}
               />
             </label>
-            <label>
+            <label
+              className={
+                hasSubmittedFilters &&
+                matchingStatuses.includes("dropped") &&
+                !displayedStatus.includes("dropped")
+                  ? "has-matching-results"
+                  : ""
+              }
+            >
               Dropped
               <input
                 type="checkbox"

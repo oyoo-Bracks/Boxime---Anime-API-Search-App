@@ -151,6 +151,7 @@ export function DiscoveryPage({
   async function handleAddToWatchlist(animeId: number) {
     const anime =
       animeData.anime.find((item) => item.id === animeId) ??
+      relatedAnimeCache.current.get(animeId) ??
       (selectedAnime?.id === animeId ? selectedAnime : null);
 
     if (!anime) {

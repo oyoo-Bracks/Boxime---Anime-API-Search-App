@@ -178,6 +178,53 @@ ul.watchlist {
   );
 }
 
+button.section-header-button {
+  background-color: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 5px 5px;
+  width: 100%;
+  letter-spacing: 2px;
+}
+
+button.section-header-button:hover {
+  transform: none;
+  transition:
+    filter 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.list-header {
+  text-align: center;
+  background-color: var(--surface);
+  width: auto;
+  border-radius: 5px;
+  letter-spacing: 2px;
+}
+
+.list-header:hover {
+  transform: translateY(-1px);
+  transition: transform 0.3s ease;
+}
+
+.list-header.watching {
+  border: 1px solid var(--watching);
+}
+
+.list-header.completed {
+  border: 1px solid var(--completed);
+}
+.list-header.planning {
+  border: 1px solid var(--planning);
+}
+.list-header.paused {
+  border: 1px solid var(--paused);
+}
+.list-header.dropped {
+  border: 1px solid var(--dropped);
+}
+
 ul.watchlist.single-status {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -203,8 +250,8 @@ ul.watchlist.single-status:has(> li:only-child > .anime-entry-card.card-view) {
 }
 
 ul.watchlist.single-status:has(li.empty-list-state) {
- display:flex;
-  align-items:center;
+  display: flex;
+  align-items: center;
 }
 
 ul.watchlist.two-statuses {

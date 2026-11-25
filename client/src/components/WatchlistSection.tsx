@@ -21,6 +21,10 @@ type WatchlistSectionProps = {
   setSkipWatchlistDeleteConfirmation: (value: boolean) => void;
   skipFavoriteRemovalConfirmation: boolean;
   setSkipFavoriteRemovalConfirmation: (value: boolean) => void;
+  status: Exclude<WatchlistDisplayStatus, "all">;
+  onSectionHeaderClick: (
+    status: Exclude<WatchlistDisplayStatus, "all">,
+  ) => void;
 };
 
 export function WatchlistSection({
@@ -39,6 +43,8 @@ export function WatchlistSection({
   setSkipWatchlistDeleteConfirmation,
   skipFavoriteRemovalConfirmation,
   setSkipFavoriteRemovalConfirmation,
+  status,
+  onSectionHeaderClick,
 }: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
 
@@ -55,8 +61,10 @@ export function WatchlistSection({
 
   return (
     <section className={`watchlist-list-section ${sectionClassName}`}>
-      <h3 tabIndex={0} className={`list-header ${sectionHeaderClassName}`}>
-        {sectionTitle}
+      <h3 className={`list-header ${sectionHeaderClassName}`}>
+        <button className="section-header-button" type="button" onClick={() => onSectionHeaderClick(status)}>
+          {sectionTitle}
+        </button>
       </h3>
 
       {isLoading ? (

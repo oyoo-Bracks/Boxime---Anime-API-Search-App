@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 export type WatchlistDisplayStatus =
   | "all"
@@ -28,11 +28,19 @@ export function useWatchlistController() {
     WatchlistDisplayStatus[]
   >(["all"]);
 
+  const [isDisplayedStatusAutomatic, setIsDisplayedStatusAutomatic] =
+    useState(false);
+
   const [searchMode, setSearchMode] = useState<"watchlist" | "anilist">(
     "watchlist",
   );
 
+  const [isAllManuallySelected, setIsAllManuallySelected] = useState(false);
+
   function handleDisplayedStatusChange(status: WatchlistDisplayStatus) {
+    setIsAllManuallySelected(status === "all");
+
+    setIsDisplayedStatusAutomatic(false);
     if (status === "all") {
       setDisplayedStatus(["all"]);
       return;
@@ -55,6 +63,25 @@ export function useWatchlistController() {
     );
   }
 
+  function handleSectionHeaderClick(
+    status: Exclude<WatchlistDisplayStatus, "all">,
+  ) {
+    const isAlreadySelected =
+      displayedStatus.length === 1 && displayedStatus[0] === status;
+
+    setDisplayedStatus(isAlreadySelected ? ["all"] : [status]);
+    setIsDisplayedStatusAutomatic(false);
+    setIsAllManuallySelected(isAlreadySelected);
+  }
+
+  const handleAutomaticDisplayedStatusChange = useCallback(
+    (statuses: Exclude<WatchlistDisplayStatus, "all">[]) => {
+      setDisplayedStatus(statuses.length > 0 ? statuses : ["all"]);
+      setIsDisplayedStatusAutomatic(statuses.length > 0);
+    },
+    [],
+  );
+
   return {
     operationMode,
     setOperationMode,
@@ -65,5 +92,10 @@ export function useWatchlistController() {
     handleDisplayedStatusChange,
     entryCardViewMode,
     setEntryCardViewMode,
+    isDisplayedStatusAutomatic,
+    handleAutomaticDisplayedStatusChange,
+    isAllManuallySelected,
+    setIsAllManuallySelected,
+    handleSectionHeaderClick,
   };
 }

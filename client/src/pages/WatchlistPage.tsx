@@ -14,7 +14,7 @@ import { EmptyState } from "../components/EmptyState.tsx";
 import { useRelatedAnime } from "../hooks/useRelatedAnime";
 import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router/internal/react-server-client";
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
@@ -62,6 +62,11 @@ export function WatchlistPage({
     watchlistSortOption,
     relatedAnimeCache,
     watchlistAnimeToDisplay,
+    isDisplayedStatusAutomatic,
+    handleAutomaticDisplayedStatusChange,
+    setIsAllManuallySelected,
+    isAllManuallySelected,
+    handleSectionHeaderClick,
   } = useWatchlistContext();
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
@@ -115,7 +120,9 @@ export function WatchlistPage({
   }
 
   async function handleAddToWatchlist(animeId: number) {
-    const anime = animeData.anime.find((item) => item.id === animeId);
+    const anime =
+      animeData.anime.find((item) => item.id === animeId) ??
+      relatedAnimeCache.current.get(animeId);
 
     if (!anime) {
       throw new Error("Could not find the selected anime.");
@@ -176,6 +183,37 @@ export function WatchlistPage({
     filteredAnimeIds.has(anime.id),
   );
 
+  const matchingStatuses = useMemo(() => {
+    const filteredIds = new Set(
+      watchlistAnimeToDisplay.map((anime) => anime.id),
+    );
+
+    return [
+      ...(watchingAnime.some((anime) => filteredIds.has(anime.id))
+        ? (["watching"] as const)
+        : []),
+      ...(planningAnime.some((anime) => filteredIds.has(anime.id))
+        ? (["planning"] as const)
+        : []),
+      ...(completedAnime.some((anime) => filteredIds.has(anime.id))
+        ? (["completed"] as const)
+        : []),
+      ...(pausedAnime.some((anime) => filteredIds.has(anime.id))
+        ? (["paused"] as const)
+        : []),
+      ...(droppedAnime.some((anime) => filteredIds.has(anime.id))
+        ? (["dropped"] as const)
+        : []),
+    ];
+  }, [
+    watchlistAnimeToDisplay,
+    watchingAnime,
+    planningAnime,
+    completedAnime,
+    pausedAnime,
+    droppedAnime,
+  ]);
+
   const hasSubmittedFilters =
     searchMode === "watchlist"
       ? search.watchlistSubmittedQuery.trim() !== "" ||
@@ -187,6 +225,47 @@ export function WatchlistPage({
 
   const hasNoSearchResults = watchlistAnimeToDisplay.length === 0;
 
+  useEffect(() => {
+    if (searchMode !== "watchlist") return;
+
+    if (!hasSubmittedFilters) {
+      if (isDisplayedStatusAutomatic) {
+        handleAutomaticDisplayedStatusChange([]);
+      }
+
+      setIsAllManuallySelected(false);
+      return;
+    }
+
+    if (isAllManuallySelected && displayedStatus.includes("all")) {
+      return;
+    }
+
+    // preserve manually selected statuses.
+    if (!displayedStatus.includes("all") && !isDisplayedStatusAutomatic) {
+      return;
+    }
+
+    if (matchingStatuses.length === 0) return;
+
+    const statusesAreEqual =
+      displayedStatus.length === matchingStatuses.length &&
+      matchingStatuses.every((status) => displayedStatus.includes(status));
+
+    if (!statusesAreEqual || !isDisplayedStatusAutomatic) {
+      handleAutomaticDisplayedStatusChange(matchingStatuses);
+    }
+  }, [
+    searchMode,
+    hasSubmittedFilters,
+    isDisplayedStatusAutomatic,
+    displayedStatus,
+    matchingStatuses,
+    handleAutomaticDisplayedStatusChange,
+    isAllManuallySelected,
+    setIsAllManuallySelected,
+  ]);
+
   return (
     <main className="watchlist-page">
       <BoximeHeader
@@ -197,6 +276,8 @@ export function WatchlistPage({
       />
 
       <WatchlistController
+        isAllManuallySelected={isAllManuallySelected}
+        matchingStatuses={matchingStatuses}
         submittedQuery={
           searchMode === "watchlist"
             ? search.watchlistSubmittedQuery
@@ -343,13 +424,22 @@ export function WatchlistPage({
               ]
                 .filter(
                   (section) =>
-                    displayedStatus.includes("all") ||
-                    displayedStatus.includes(
-                      section.status as WatchlistDisplayStatus,
-                    ),
+                    (displayedStatus.includes("all") ||
+                      displayedStatus.includes(
+                        section.status as WatchlistDisplayStatus,
+                      )) &&
+                    (!hasSubmittedFilters ||
+                      isAllManuallySelected ||
+                      (!isDisplayedStatusAutomatic &&
+                        !displayedStatus.includes("all")) ||
+                      section.anime.length > 0),
                 )
                 .map((section) => (
                   <WatchlistSection
+                    status={
+                      section.status as Exclude<WatchlistDisplayStatus, "all">
+                    }
+                    onSectionHeaderClick={handleSectionHeaderClick}
                     skipWatchlistDeleteConfirmation={
                       skipWatchlistDeleteConfirmation
                     }
@@ -421,7 +511,6 @@ export function WatchlistPage({
                     animeData={animeData}
                     search={search}
                     handleFilterSubmit={animeSearch.handleFilterSubmit}
-                    
                   />
                 )}
               </div>
