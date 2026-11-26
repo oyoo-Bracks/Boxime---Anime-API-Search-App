@@ -5,6 +5,7 @@ const session = require("express-session");
 const watchlistRouter = require("./routes/watchListRoutes");
 const authRouter = require("./routes/authRoutes");
 const favoritesRouter = require("./routes/favoritesRoutes");
+const notesRouter = require("./routes/notesRoutes");
 const app = express();
 const port = 3000;
 const cors = require("cors");
@@ -35,6 +36,7 @@ app.use(
 app.use("/api/watchlist", watchlistRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/favorites", favoritesRouter);
+app.use("/api/notes", notesRouter);
 app.get("/", (request, response) => {
     response.send("Boxime API is running");
 });

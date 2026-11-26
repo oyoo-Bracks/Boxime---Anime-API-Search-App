@@ -1,3 +1,6 @@
+
+import { readApiResponse } from "./readApiResponse";
+
 export type User = {
   id: number;
   username: string;
@@ -7,6 +10,11 @@ export type User = {
 
 type CurrentUserResponse = {
   user: User;
+  message?: string;
+};
+
+type AuthResponse = {
+  message?: string;
 };
 
 export async function getCurrentUser(): Promise<User | null> {
@@ -18,8 +26,7 @@ export async function getCurrentUser(): Promise<User | null> {
     return null;
   }
 
-  const result: CurrentUserResponse & { message?: string } =
-    await response.json();
+  const result = await readApiResponse<CurrentUserResponse>(response);
 
   if (!response.ok) {
     throw new Error(result.message ?? "Could not check the signed-in user.");
@@ -34,7 +41,7 @@ export async function logOut(): Promise<void> {
     credentials: "include",
   });
 
-  const result: { message?: string } = await response.json();
+  const result = await readApiResponse<AuthResponse>(response);
 
   if (!response.ok) {
     throw new Error(result.message ?? "Could not log out.");

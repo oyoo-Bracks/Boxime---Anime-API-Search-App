@@ -35,6 +35,9 @@
 
 .notes-panel {
   grid-area: notes;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .watchlist-preview-panel {
@@ -288,7 +291,6 @@
   height: 7px;
   background: var(--accent);
   border-radius: 50%;
-
 }
 
 .hero h1 {
@@ -488,12 +490,10 @@ input.search-input.matched-submitted {
   border-radius: 16px;
   background-color: #4653629e;
   cursor: pointer;
+  text-decoration: none;
 }
 
-.hero-stats-container:has(
-  .hero-stats.not-signed-in,
-  .hero-stats.loading
-) {
+.hero-stats-container:has(.hero-stats.not-signed-in, .hero-stats.loading) {
   align-content: start;
   padding-top: 40px;
 }
@@ -596,6 +596,42 @@ input.search-input.matched-submitted {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
+}
+
+.notes-header-and-button-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.add-note-button {
+  display: block;
+  background: transparent;
+  border: 2px solid rgb(213, 226, 177);
+  padding: 2px;
+  border-radius: 5px;
+  transition:
+    border-color 0.5s ease,
+    transform 0.5s ease,
+    color 0.5s ease,
+    border-style 0.5s ease;
+  margin-right: 10px;
+}
+
+.add-note-button svg {
+  color: rgb(213, 226, 177);
+  display: block;
+}
+
+.add-note-button:hover {
+  border: 2px solid rgb(213, 226, 177);
+  background: rgb(213, 226, 177);
+  transition: all 0.3s ease;
+}
+
+.add-note-button:hover svg {
+  color: var(--surface);
 }
 
 .side-panel h2 {

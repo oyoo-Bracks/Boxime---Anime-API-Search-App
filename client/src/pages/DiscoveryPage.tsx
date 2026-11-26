@@ -22,6 +22,7 @@ import { ResultCount } from "../components/ResultCount.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
+import { Plus } from "lucide-react";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
@@ -559,7 +560,19 @@ export function DiscoveryPage({
             className="side-panel notes-panel"
             aria-labelledby="notes-title"
           >
-            <h2 id="notes-title">My Notes</h2>
+            <div className="notes-header-and-button-container">
+              {" "}
+              <h2 id="notes-title">My Notes</h2>
+              <button
+                type="button"
+                className="add-note-button"
+                aria-label="Add note"
+                title="Add note"
+              >
+               
+                <Plus strokeWidth={4} size={15} />
+              </button>
+            </div>
 
             <ul className="side-notes-list">
               {mockNotes.map((note) => (

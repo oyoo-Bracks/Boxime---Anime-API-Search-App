@@ -3,8 +3,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import type { AniListAnime } from "../types/anime";
 import type { HeroAnimeCache } from "./useHeroAnimeCache";
 
-//const HERO_ROTATION_INTERVAL = 10 * 60 * 1000;
-const HERO_ROTATION_INTERVAL = 5 * 1000;
+const HERO_ROTATION_INTERVAL = 10 * 60 * 1000;
+//const HERO_ROTATION_INTERVAL = 5 * 1000;
 
 function shuffleAnime<T>(items: T[]): T[] {
   const shuffled = [...items];
