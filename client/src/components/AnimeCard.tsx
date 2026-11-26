@@ -291,85 +291,96 @@ export function AnimeCard({
                 Checking account…
               </button>
             ) : isSignedIn ? (
-              <div className="anime-card-actions-buttons">
-                <button
-                  className={
-                    isInWatchlist
-                      ? "remove-from-watchlist-button"
-                      : "add-to-watchlist-button"
-                  }
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    if (isInWatchlist) {
-                      requestWatchlistRemoval();
-                    } else {
-                      void handleWatchlistToggle();
+              <>
+                <div className="anime-card-actions-buttons">
+                  <button
+                    className={
+                      isInWatchlist
+                        ? "remove-from-watchlist-button"
+                        : "add-to-watchlist-button"
                     }
-                  }}
-                  disabled={isUpdatingWatchlist}
-                  aria-busy={isUpdatingWatchlist}
-                  aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
-                >
-                  {isUpdatingWatchlist ? (
-                    <div className="anime-card-update-state"></div>
-                  ) : (
-                    <Icons
-                      name={
-                        isInWatchlist
-                          ? "remove-from-watchlist"
-                          : "add-to-watchlist"
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (isInWatchlist) {
+                        requestWatchlistRemoval();
+                      } else {
+                        void handleWatchlistToggle();
                       }
-                      className={
-                        isInWatchlist
-                          ? "remove-from-watchlist-icon"
-                          : "add-to-watchlist-icon"
-                      }
-                    />
-                  )}
-                </button>
+                    }}
+                    disabled={isUpdatingWatchlist}
+                    aria-busy={isUpdatingWatchlist}
+                    aria-label={`${isInWatchlist ? "Remove from" : "Add to"} watchlist: ${anime.title.english ?? anime.title.romaji}`}
+                  >
+                    {isUpdatingWatchlist ? (
+                      <div className="anime-card-update-state"></div>
+                    ) : (
+                      <Icons
+                        name={
+                          isInWatchlist
+                            ? "remove-from-watchlist"
+                            : "add-to-watchlist"
+                        }
+                        className={
+                          isInWatchlist
+                            ? "remove-from-watchlist-icon"
+                            : "add-to-watchlist-icon"
+                        }
+                      />
+                    )}
+                  </button>
 
-                <button
-                  className={
-                    isFavorited
-                      ? "remove-from-favorites-button"
-                      : "add-to-favorites-button"
-                  }
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    if (isFavorited) {
-                      requestFavoriteRemoval();
-                    } else {
-                      handleFavoriteToggle();
+                  <button
+                    className={
+                      isFavorited
+                        ? "remove-from-favorites-button"
+                        : "add-to-favorites-button"
                     }
-                  }}
-                  disabled={isUpdatingFavorite}
-                  aria-busy={isUpdatingFavorite}
-                  aria-pressed={isFavorited}
-                  aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
-                  title={
-                    isFavorited ? "Remove from favorites" : "Add to favorites"
-                  }
-                >
-                  {isUpdatingFavorite ? (
-                    <div className="anime-card-update-state"></div>
-                  ) : (
-                    <Icons
-                      name={
-                        isFavorited
-                          ? "remove-from-favorites"
-                          : "add-to-favorites"
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (isFavorited) {
+                        requestFavoriteRemoval();
+                      } else {
+                        handleFavoriteToggle();
                       }
-                      className={
-                        isFavorited
-                          ? "remove-from-favorites-icon"
-                          : "add-to-favorites-icon"
-                      }
-                    />
+                    }}
+                    disabled={isUpdatingFavorite}
+                    aria-busy={isUpdatingFavorite}
+                    aria-pressed={isFavorited}
+                    aria-label={`${isFavorited ? "Remove" : "Add"} ${anime.title.english ?? anime.title.romaji} ${isFavorited ? "from" : "to"} favorites`}
+                    title={
+                      isFavorited ? "Remove from favorites" : "Add to favorites"
+                    }
+                  >
+                    {isUpdatingFavorite ? (
+                      <div className="anime-card-update-state"></div>
+                    ) : (
+                      <Icons
+                        name={
+                          isFavorited
+                            ? "remove-from-favorites"
+                            : "add-to-favorites"
+                        }
+                        className={
+                          isFavorited
+                            ? "remove-from-favorites-icon"
+                            : "add-to-favorites-icon"
+                        }
+                      />
+                    )}
+                  </button>
+                </div>
+
+                <div className="anime-card-error-container">
+                  {" "}
+                  {(watchlistError || favoriteError) && (
+                    <p className="anime-card-error" role="alert">
+                      {watchlistError || favoriteError}
+                    </p>
                   )}
-                </button>
-              </div>
+                </div>
+              </>
             ) : (
               <Link
                 onClick={(event) => {
@@ -381,15 +392,6 @@ export function AnimeCard({
                 Sign in to add
               </Link>
             )}
-
-            <div className="anime-card-error-container">
-              {" "}
-              {(watchlistError || favoriteError) && (
-                <p className="anime-card-error" role="alert">
-                  {watchlistError || favoriteError}
-                </p>
-              )}
-            </div>
           </div>
         </article>
         {renderConfirmationDialog()}
@@ -592,7 +594,13 @@ export function AnimeCard({
                 </button>
               </div>
             ) : (
-              <Link className="sign-in-prompt-button" to="/login">
+              <Link
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+                className="sign-in-prompt-button"
+                to="/login"
+              >
                 <p>Sign in</p>
               </Link>
             )}

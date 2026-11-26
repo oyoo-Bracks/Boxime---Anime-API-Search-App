@@ -1,3 +1,4 @@
+
 import { useCallback, useState } from "react";
 import type { AniListAnime } from "../types/anime";
 
@@ -12,13 +13,19 @@ function shuffleAnime<T>(items: T[]): T[] {
   for (let i = shuffled.length - 1; i > 0; i--) {
     const randomIndex = Math.floor(Math.random() * (i + 1));
 
-    [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+    [shuffled[i], shuffled[randomIndex]] = [
+      shuffled[randomIndex],
+      shuffled[i],
+    ];
   }
 
   return shuffled;
 }
 
-export function useHeroAnimeCache(sharedCache?: HeroAnimeCache) {
+export function useHeroAnimeCache(
+  sharedCache?: HeroAnimeCache,
+  onCacheChange?: () => void,
+) {
   const [heroAnimeCache] = useState<HeroAnimeCache>(
     () => sharedCache ?? new Map<number, AniListAnime>(),
   );
@@ -41,8 +48,11 @@ export function useHeroAnimeCache(sharedCache?: HeroAnimeCache) {
         HERO_CACHE_REPLACEMENT_COUNT,
       );
 
-      const existingIds = shuffleAnime([...heroAnimeCache.keys()]);
+      if (selectedAnime.length === 0) {
+        return;
+      }
 
+      const existingIds = shuffleAnime([...heroAnimeCache.keys()]);
       const removalCount = Math.min(selectedAnime.length, existingIds.length);
 
       existingIds.slice(0, removalCount).forEach((id) => {
@@ -52,8 +62,10 @@ export function useHeroAnimeCache(sharedCache?: HeroAnimeCache) {
       selectedAnime.forEach((item) => {
         heroAnimeCache.set(item.id, item);
       });
+
+      onCacheChange?.();
     },
-    [heroAnimeCache],
+    [heroAnimeCache, onCacheChange],
   );
 
   const initializeHeroAnimeCache = useCallback(
@@ -66,13 +78,20 @@ export function useHeroAnimeCache(sharedCache?: HeroAnimeCache) {
         ...new Map(anime.map((item) => [item.id, item])).values(),
       ];
 
-      shuffleAnime(uniqueAnime)
-        .slice(0, HERO_CACHE_LIMIT)
-        .forEach((item) => {
-          heroAnimeCache.set(item.id, item);
-        });
+      const selectedAnime = shuffleAnime(uniqueAnime).slice(
+        0,
+        HERO_CACHE_LIMIT,
+      );
+
+      selectedAnime.forEach((item) => {
+        heroAnimeCache.set(item.id, item);
+      });
+
+      if (selectedAnime.length > 0) {
+        onCacheChange?.();
+      }
     },
-    [heroAnimeCache],
+    [heroAnimeCache, onCacheChange],
   );
 
   const manageHeroAnimeCache = useCallback(

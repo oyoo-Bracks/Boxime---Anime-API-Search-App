@@ -182,7 +182,7 @@
   align-items: center;
   justify-self: center;
   padding: 3px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background-color: var(--accent);
   color: var(--background);
   font-family: var(--button-font);
@@ -201,6 +201,7 @@
 .sign-in-prompt-button:hover {
   background-color: var(--accent-strong);
   color: var(--background);
+  transform: none;
 }
 
 .anime-card-update-state {

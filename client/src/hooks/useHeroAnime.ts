@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import type { AniListAnime } from "../types/anime";
 import type { HeroAnimeCache } from "./useHeroAnimeCache";
 
-const HERO_ROTATION_INTERVAL = 10 * 60 * 1000;
+//const HERO_ROTATION_INTERVAL = 10 * 60 * 1000;
+const HERO_ROTATION_INTERVAL = 5 * 1000;
 
 function shuffleAnime<T>(items: T[]): T[] {
   const shuffled = [...items];
@@ -20,7 +21,10 @@ function shuffleAnime<T>(items: T[]): T[] {
   return shuffled;
 }
 
-export function useHeroAnime(heroAnimeCache: HeroAnimeCache) {
+export function useHeroAnime(
+  heroAnimeCache: HeroAnimeCache,
+  cacheVersion: number,
+) {
   const [heroAnime, setHeroAnime] = useState<AniListAnime | null>(null);
 
   const animeQueue = useRef<number[]>([]);
@@ -86,6 +90,25 @@ export function useHeroAnime(heroAnimeCache: HeroAnimeCache) {
     currentAnimeRef.current = nextAnime;
     setHeroAnime(nextAnime);
   }, [heroAnimeCache]);
+
+  useEffect(() => {
+    if (heroAnime || heroAnimeCache.size === 0) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      const initialAnime = shuffleAnime([
+        ...heroAnimeCache.values(),
+      ])[0];
+
+      if (initialAnime) {
+        currentAnimeRef.current = initialAnime;
+        setHeroAnime(initialAnime);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [cacheVersion, heroAnime, heroAnimeCache]);
 
   useEffect(() => {
     if (!heroAnime) {

@@ -46,6 +46,7 @@ type CatalogCacheEntry = {
 export function useAnime(
   sharedCatalogCache?: Map<string, CatalogCacheEntry>,
   sharedHeroAnimeCache?: HeroAnimeCache,
+  onHeroAnimeCacheChange?: () => void,
 ) {
   const [anime, setAnime] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,11 +61,8 @@ export function useAnime(
     () => sharedCatalogCache ?? new Map<string, CatalogCacheEntry>(),
   );
 
-  const {
-    heroAnimeCache,
-    updateHeroAnimeCache,
-    manageHeroAnimeCache,
-  } = useHeroAnimeCache(sharedHeroAnimeCache);
+  const { heroAnimeCache, updateHeroAnimeCache, manageHeroAnimeCache } =
+    useHeroAnimeCache(sharedHeroAnimeCache, onHeroAnimeCacheChange);
 
   const genresCache = useRef<string[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
@@ -449,5 +447,6 @@ export function useAnime(
     initialHasNextPage,
     catalogCache,
     heroAnimeCache,
+
   };
 }

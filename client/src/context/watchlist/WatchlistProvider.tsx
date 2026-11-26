@@ -24,6 +24,7 @@ export function WatchlistProvider({
   const watchlistAnimeData = useAnime(
     animeData.catalogCache,
     animeData.heroAnimeCache,
+    animeData.handleHeroAnimeCacheChange
   );
   const { genres } = animeData;
   const [watchlistSortOption, setWatchlistSortOption] =

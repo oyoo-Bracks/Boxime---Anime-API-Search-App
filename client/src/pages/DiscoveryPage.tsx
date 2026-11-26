@@ -22,7 +22,6 @@ import { ResultCount } from "../components/ResultCount.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
-import { useHeroAnime } from "../hooks/useHeroAnime";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
@@ -60,12 +59,7 @@ export function DiscoveryPage({
     editWatchlistEntry: editWatchlistEntryFromContext,
   } = useWatchlistContext();
 
-  const { heroAnime: heroLeftAnime } = useHeroAnime(animeData.heroAnimeCache);
-
-  const { heroAnime: heroRightRandomAnime } = useHeroAnime(
-    animeData.heroAnimeCache,
-  );
-
+  const { heroLeftAnime, heroRightRandomAnime } = animeData;
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
     useFavoritesContext();
@@ -93,6 +87,12 @@ export function DiscoveryPage({
     sortOption: search.sortOption,
     displayedQuery: search.submittedQuery,
   });
+
+  useEffect(() => {
+    if (animeData.heroAnimeCacheVersion > 0) {
+      console.log("HeroAnimeCache populated ", animeData.heroAnimeCache);
+    }
+  }, [animeData.heroAnimeCacheVersion, animeData.heroAnimeCache]);
 
   // loads the watchlist entries
   const previewEntries = USE_MOCK_DATA
