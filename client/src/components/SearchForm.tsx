@@ -48,7 +48,7 @@ export function SearchForm({
         ref={inputRef}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="Search anime by title..."
+        placeholder={`${submittedQuery ? "active: " + submittedQuery : "Search anime by title..."}`}
         aria-label="Search anime by title"
       />
      

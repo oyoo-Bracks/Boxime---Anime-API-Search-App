@@ -10,7 +10,8 @@ export async function readApiResponse<T>(
     const contentType = response.headers.get("content-type") ?? "unknown";
 
     throw new Error(
-      `Expected JSON from the API, but received ${contentType} (HTTP ${response.status}).`,
+      `Expected JSON from the API, but received ${contentType} (HTTP ${response.status}). `,
+    
     );
   }
 }

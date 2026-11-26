@@ -9,7 +9,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <AnimeProvider>
-        <App />
+     
+          <App />
+    
       </AnimeProvider>
     </BrowserRouter>
   </StrictMode>,

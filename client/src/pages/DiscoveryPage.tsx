@@ -13,7 +13,6 @@ import "../styles/discoveryPage.css";
 import { Link } from "react-router";
 import type { User } from "../api/auth.ts";
 import { mockAnime, mockWatchlistEntries } from "../data/mockAnime.ts";
-import { mockNotes } from "../data/mockNotes.ts";
 import { FilterControls } from "../components/FilterControls.tsx";
 import { ViewToggle } from "../components/ViewToggle.tsx";
 import { FilterIndicator } from "../components/FilterIndicator.tsx";
@@ -23,6 +22,9 @@ import { EmptyState } from "../components/EmptyState.tsx";
 import type { WatchlistEntry } from "../api/watchlist.ts";
 import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
 import { Plus } from "lucide-react";
+import { useNotesContext } from "../context/notes/useNotesContext";
+import { AddNotesModal } from "../components/notes/AddNotesModal";
+import { addNote } from "../api/notes";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
@@ -72,6 +74,7 @@ export function DiscoveryPage({
     openAnimeModal,
     relatedAnimeCache,
   );
+  const [isAddNoteModalOpen, setIsAddNoteModalOpen] = useState(false);
 
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -88,6 +91,8 @@ export function DiscoveryPage({
     sortOption: search.sortOption,
     displayedQuery: search.submittedQuery,
   });
+
+  const { notes, isLoading: isNotesLoading, error, fetchNotes } = useNotesContext();
 
   useEffect(() => {
     if (animeData.heroAnimeCacheVersion > 0) {
@@ -216,9 +221,22 @@ export function DiscoveryPage({
 
   console.log("InitialAnime: ", initialAnime);
 
+   // Lock background scrolling while the modal is open.
+  useEffect(() => {
+    if (!isAddNoteModalOpen) {
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isAddNoteModalOpen]);
+
   return (
     <>
-      <div className="app" inert={!!selectedAnime}>
+      <div className="app" inert={!!selectedAnime || !!isAddNoteModalOpen}>
         <BoximeHeader
           onPage="home"
           currentUser={currentUser}
@@ -568,25 +586,52 @@ export function DiscoveryPage({
                 className="add-note-button"
                 aria-label="Add note"
                 title="Add note"
+                onClick={() => setIsAddNoteModalOpen(true)}
               >
-               
                 <Plus strokeWidth={4} size={15} />
               </button>
             </div>
 
             <ul className="side-notes-list">
-              {mockNotes.map((note) => (
-                <li key={note.id}>
-                  <p>{note.text}</p>
-
-                  <div className="side-notes-meta">
-                    <span className="side-notes-anime-title">
-                      {note.animeTitle}
-                    </span>
-                    <span className="side-notes-date">{note.date}</span>
-                  </div>
+              {isCheckingSession ? (
+                <li>
+                  <p>Checking your account...</p>
                 </li>
-              ))}
+              ) : !currentUser ? (
+                <li>
+                  <p>Sign in to view your notes.</p>
+                </li>
+              ) : isNotesLoading ? (
+                <li>
+                  <p>Loading your notes...</p>
+                </li>
+              ) : error ? (
+                <li>
+                  <p className="error-message">{error}</p>
+                </li>
+              ) : notes.length > 0 ? (
+                notes.map((note) => (
+                  <li key={note.id}>
+                    <p>{note.content}</p>
+
+                    <div className="side-notes-meta">
+                      <span className="side-notes-anime-title">
+                        {note.anime_id !== null
+                          ? `Anime ID: ${note.anime_id}`
+                          : "General note"}
+                      </span>
+
+                      <span className="side-notes-date">
+                        {new Date(note.updated_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <p>You haven't written any notes yet.</p>
+                </li>
+              )}
             </ul>
           </aside>
         </div>
@@ -764,6 +809,17 @@ export function DiscoveryPage({
           onEditWatchlistEntry={handleEditWatchlistEntry}
           updateError={updateError}
           setUpdateError={setUpdateError}
+        />
+      )}
+
+      {isAddNoteModalOpen && (
+        <AddNotesModal
+          onClose={() => setIsAddNoteModalOpen(false)}
+          onSubmit={async (content, animeId) => {
+            await addNote(animeId, content);
+            await fetchNotes();
+            setIsAddNoteModalOpen(false);
+          }}
         />
       )}
     </>

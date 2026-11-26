@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { getCurrentUser, type User, logOut } from "./api/auth.ts";
 import { WatchlistProvider } from "./context/watchlist/WatchlistProvider";
 import { FavoritesProvider } from "./context/favorites/FavoritesProvider";
+import { NotesProvider } from "./context/notes/NotesProvider";
 
 function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -64,6 +65,7 @@ function App() {
   return (
     <WatchlistProvider userId={currentUser?.id ?? null}>
       <FavoritesProvider userId={currentUser?.id ?? null}>
+        <NotesProvider userId={currentUser?.id ?? null}>
         <Routes>
           <Route
             path="/"
@@ -98,6 +100,7 @@ function App() {
             }
           />
         </Routes>
+        </NotesProvider>
       </FavoritesProvider>
     </WatchlistProvider>
   );
