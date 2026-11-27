@@ -36,7 +36,9 @@ export async function getNotes(): Promise<NotesResponse> {
 
   if (!response.ok) {
     const errorResult = result as ApiMessageResponse;
-    throw new Error(errorResult.error ?? errorResult.message ?? "Could not fetch notes.");
+    throw new Error(
+      errorResult.error ?? errorResult.message ?? "Could not fetch notes.",
+    );
   }
 
   return result as NotesResponse;
@@ -59,7 +61,9 @@ export async function addNote(
 
   if (!response.ok) {
     const errorResult = result as ApiMessageResponse;
-    throw new Error(errorResult.error ?? errorResult.message ?? "Could not add note.");
+    throw new Error(
+      errorResult.error ?? errorResult.message ?? "Could not add note.",
+    );
   }
 
   return result as Note;
@@ -68,6 +72,7 @@ export async function addNote(
 export async function updateNote(
   noteId: number,
   content: string,
+  animeId: number | null,
 ): Promise<Note> {
   const response = await fetch(`${NOTES_API_URL}/${noteId}`, {
     method: "PATCH",
@@ -75,14 +80,16 @@ export async function updateNote(
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ content, animeId }),
   });
 
   const result = await readApiResponse<Note | ApiMessageResponse>(response);
 
   if (!response.ok) {
     const errorResult = result as ApiMessageResponse;
-    throw new Error(errorResult.error ?? errorResult.message ?? "Could not update note.");
+    throw new Error(
+      errorResult.error ?? errorResult.message ?? "Could not update note.",
+    );
   }
 
   return result as Note;
@@ -102,7 +109,9 @@ export async function deleteNote(
 
   if (!response.ok) {
     const errorResult = result as ApiMessageResponse;
-    throw new Error(errorResult.error ?? errorResult.message ?? "Could not delete note.");
+    throw new Error(
+      errorResult.error ?? errorResult.message ?? "Could not delete note.",
+    );
   }
 
   return result as DeleteNoteResponse;

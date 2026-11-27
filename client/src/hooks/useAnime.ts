@@ -428,6 +428,19 @@ export function useAnime(
     }
   }
 
+  function clearAnimeResults() {
+  // Invalidate any pending search request
+  lastRequestId.current++;
+
+  setAnime([]);
+  setCurrentPage(1);
+  setHasNextPage(false);
+  setDisplayedQuery("");
+  setError(null);
+  setIsLoading(false);
+  setLoadingMessage("");
+}
+
   return {
     anime,
     isLoading,
@@ -447,6 +460,7 @@ export function useAnime(
     initialHasNextPage,
     catalogCache,
     heroAnimeCache,
+    clearAnimeResults,
 
   };
 }

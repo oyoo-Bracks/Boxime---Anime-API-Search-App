@@ -40,10 +40,15 @@
   gap: 5px;
 }
 
+
+
 .watchlist-preview-panel {
   grid-area: watchlist-preview;
   max-height: 100%;
   height: auto;
+    display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .app.site-header {
@@ -641,8 +646,7 @@ input.search-input.matched-submitted {
 
 .side-panel-note {
   color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.55;
+  font-size: 1rem;
 }
 
 .side-watchlist-list,
@@ -651,12 +655,11 @@ input.search-input.matched-submitted {
   max-height: 70vh;
   height: auto;
   gap: 8px;
-  padding: 20px 0;
+  padding: 10px 0;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #8f9eaf var(--accent-muted);
+  
 
   mask-image: linear-gradient(
     to bottom,
@@ -666,6 +669,38 @@ input.search-input.matched-submitted {
     transparent 100%
   );
 }
+
+
+
+/* Chrome, Edge, Opera, Safari */
+.side-watchlist-list::-webkit-scrollbar,
+.side-notes-list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.side-watchlist-list::-webkit-scrollbar-track,
+.side-notes-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.side-watchlist-list::-webkit-scrollbar-thumb,
+.side-notes-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+.side-watchlist-list::-webkit-scrollbar-thumb:hover,
+.side-notes-list::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+
+
+
 
 .side-watchlist-list li,
 .side-notes-list li {

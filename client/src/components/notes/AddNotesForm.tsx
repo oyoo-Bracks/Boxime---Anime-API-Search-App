@@ -2,10 +2,18 @@ import { useState } from "react";
 
 type AddNoteFormProps = {
   onSubmit: (content: string) => Promise<void>;
+  initialContent?: string;
+  submitLabel?: string;
+  error: string | null;
 };
 
-export function AddNotesForm({ onSubmit }: AddNoteFormProps) {
-  const [content, setContent] = useState("");
+export function AddNotesForm({
+  onSubmit,
+  initialContent = "",
+  submitLabel = "Save Note",
+  error,
+}: AddNoteFormProps) {
+  const [content, setContent] = useState(initialContent);
 
   return (
     <form
@@ -22,13 +30,27 @@ export function AddNotesForm({ onSubmit }: AddNoteFormProps) {
       }}
     >
       <textarea
+        id="note-content"
+        name="content"
         value={content}
         onChange={(event) => setContent(event.target.value)}
         placeholder="Write your note..."
         aria-label="Note content"
       />
 
-      <button type="submit">Save Note</button>
+      <div className="error-message-and-submit-button-container">
+        <div className="view-note-error-container">
+          {error && (
+            <p className="view-note-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <button disabled={!content.trim()} type="submit">
+          {submitLabel}
+        </button>
+      </div>
     </form>
   );
 }

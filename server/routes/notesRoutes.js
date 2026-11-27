@@ -56,11 +56,12 @@ router.post("/", async (request, response) => {
 });
 
 
+
 router.patch("/:id", async (request, response) => {
     try {
         const userId = request.session.userId;
         const { id } = request.params;
-        const { content } = request.body;
+        const { content, animeId } = request.body;
 
         if (!content || typeof content !== "string" || !content.trim()) {
             return response.status(400).json({
@@ -68,12 +69,24 @@ router.patch("/:id", async (request, response) => {
             });
         }
 
+        if (
+            animeId !== null &&
+            animeId !== undefined &&
+            (!Number.isInteger(animeId) || animeId <= 0)
+        ) {
+            return response.status(400).json({
+                error: "Invalid anime ID",
+            });
+        }
+
         const updatedNote = await pool.query(
             `UPDATE user_notes
-             SET content = $1, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2 AND user_id = $3
+             SET content = $1,
+                 anime_id = $2,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $3 AND user_id = $4
              RETURNING *`,
-            [content.trim(), id, userId]
+            [content.trim(), animeId ?? null, id, userId]
         );
 
         if (updatedNote.rows.length === 0) {
@@ -91,6 +104,7 @@ router.patch("/:id", async (request, response) => {
         });
     }
 });
+
 
 router.delete("/:id", async (request, response) => {
     try {

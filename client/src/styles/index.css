@@ -44,7 +44,9 @@
   --accent: #c2eabd;
   --accent-strong: #f9dc5c;
   --accent-muted: #465362;
-  --danger:   rgb(211, 157, 147);
+  --danger: rgb(211, 157, 147);
+
+  --darker-background: #2d3948;
 
   font-optical-sizing: auto;
   font-weight: 400;
@@ -67,7 +69,8 @@ details:hover {
   filter: brightness(1.08);
 }
 
-label:has(input[type="checkbox"]):hover, label:has(input[type="radio"]):hover {
+label:has(input[type="checkbox"]):hover,
+label:has(input[type="radio"]):hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
 }

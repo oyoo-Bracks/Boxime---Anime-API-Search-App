@@ -370,7 +370,6 @@
 .grid-view .anime-watchlist-status {
   grid-area: watchlistStatus;
   justify-self: end;
-  width: 100%;
   text-align: end;
 }
 

@@ -24,10 +24,11 @@ import { useRelatedAnime } from "../hooks/useRelatedAnime.ts";
 import { Plus } from "lucide-react";
 import { useNotesContext } from "../context/notes/useNotesContext";
 import { AddNotesModal } from "../components/notes/AddNotesModal";
-import { addNote } from "../api/notes";
 import { dateDisplayFormat } from "../utils/dateDisplayFormat";
+import { ViewNoteModal } from "../components/notes/ViewNotesModal";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
+import { useNotesModal } from "../hooks/useNotesModal.tsx";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -97,7 +98,9 @@ export function DiscoveryPage({
     notes,
     isLoading: isNotesLoading,
     error,
-    fetchNotes,
+    createNote,
+    editNote,
+    removeNote,
   } = useNotesContext();
 
   useEffect(() => {
@@ -197,6 +200,13 @@ export function DiscoveryPage({
     }
   }
 
+  const {
+    selectedNote,
+    openNotesModal,
+    closeNotesModal,
+    modalRef: notesModalRef,
+  } = useNotesModal();
+
   const selectedWatchlistEntry = watchlistEntries.find(
     (entry) => entry.anime_id === selectedAnime?.id,
   );
@@ -242,7 +252,10 @@ export function DiscoveryPage({
 
   return (
     <>
-      <div className="app" inert={!!selectedAnime || !!isAddNoteModalOpen}>
+      <div
+        className="app"
+        inert={!!selectedAnime || !!isAddNoteModalOpen || !!selectedNote}
+      >
         <BoximeHeader
           onPage="home"
           currentUser={currentUser}
@@ -441,7 +454,11 @@ export function DiscoveryPage({
           </div>
 
           {initialAnime.length === 0 ? (
-            <div className="intial-load">Loading...</div>
+            animeData.error ? (
+              <p className="error-message">Error loading anime data</p>
+            ) : (
+              <div className="initial-load">Loading...</div>
+            )
           ) : fetchedAnime.length > 0 ? (
             <>
               <div
@@ -584,9 +601,11 @@ export function DiscoveryPage({
             className="side-panel notes-panel"
             aria-labelledby="notes-title"
           >
-            <div className="notes-header-and-button-container">
-              {" "}
-              <h2 id="notes-title">My Notes</h2>
+            <div className="side-panel-heading">
+              <div>
+                <h2 id="notes-title">My Notes</h2>
+              </div>
+
               <button
                 type="button"
                 className="add-note-button"
@@ -598,30 +617,46 @@ export function DiscoveryPage({
               </button>
             </div>
 
-            <ul className="side-notes-list">
-              {isCheckingSession ? (
-                <li>
-                  <p>Checking your account...</p>
-                </li>
-              ) : !currentUser ? (
-                <li>
-                  <p>Sign in to view your notes.</p>
-                </li>
-              ) : error && notes.length === 0 ? (
-                <li>
-                  <p className="error-message">{error}</p>
-                </li>
-              ) : notes.length > 0 ? (
-                notes.map((note) => (
-                  <li className="side-notes-item" key={note.id}>
+            {isCheckingSession ? (
+              <p className="side-panel-note">Checking your account...</p>
+            ) : !currentUser ? (
+              <p className="side-panel-note">
+                <Link to="/login">Sign in</Link> to view your notes here.
+              </p>
+            ) : error && notes.length === 0 ? (
+              <p className="error-message">{error}</p>
+            ) : isNotesLoading ? (
+              <p className="side-panel-note">Loading your notes...</p>
+            ) : notes.length > 0 ? (
+              <ul
+                className="side-notes-list"
+                tabIndex={0}
+                aria-label="Your notes, ordered by most recently updated"
+              >
+                {notes.map((note) => (
+                  <li
+                    className="side-notes-item"
+                    key={note.id}
+                    onClick={(event) =>
+                      openNotesModal(note, event.currentTarget)
+                    }
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openNotesModal(note, event.currentTarget);
+                      }
+                    }}
+                  >
                     <p className="side-notes-content">{note.content}</p>
 
                     <div className="side-notes-meta">
-                      {note.anime ? (
+                      {note.anime && (
                         <span className="side-notes-anime-title">
                           {note.anime.title.english ?? note.anime.title.romaji}
                         </span>
-                      ) : null}
+                      )}
 
                       <span className="side-notes-date">
                         {dateDisplayFormat(
@@ -630,17 +665,13 @@ export function DiscoveryPage({
                       </span>
                     </div>
                   </li>
-                ))
-              ) : isNotesLoading ? (
-                <li>
-                  <p>Loading your notes...</p>
-                </li>
-              ) : (
-                <li>
-                  <p>You haven't written any notes yet.</p>
-                </li>
-              )}
-            </ul>
+                ))}
+              </ul>
+            ) : (
+              <p className="side-panel-note">
+                You haven't written any notes yet.
+              </p>
+            )}
           </aside>
         </div>
 
@@ -736,7 +767,8 @@ export function DiscoveryPage({
               </ul>
             ) : (
               <p className="side-panel-note">
-                Your list is empty. Add anime from Discovery to start tracking.
+                Your watchlist is empty. Add anime to your list to see them
+                here.
               </p>
             )}
           </aside>
@@ -822,11 +854,32 @@ export function DiscoveryPage({
 
       {isAddNoteModalOpen && (
         <AddNotesModal
+          onInspectAnime={(anime, cardElement) => {
+            openAnimeModal(anime, cardElement);
+          }}
           onClose={() => setIsAddNoteModalOpen(false)}
           onSubmit={async (content, animeId) => {
-            await addNote(animeId, content);
-            await fetchNotes();
+            await createNote(content, animeId);
             setIsAddNoteModalOpen(false);
+          }}
+        />
+      )}
+
+      {selectedNote && (
+        <ViewNoteModal
+          onInspectAnime={(anime, cardElement) =>
+            openAnimeModal(anime, cardElement)
+          }
+          note={selectedNote}
+          modalRef={notesModalRef}
+          onClose={closeNotesModal}
+          onUpdate={async (content, animeId) => {
+            await editNote(selectedNote.id, content, animeId);
+            closeNotesModal();
+          }}
+          onDelete={async () => {
+            await removeNote(selectedNote.id);
+            closeNotesModal();
           }}
         />
       )}

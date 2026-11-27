@@ -469,7 +469,7 @@ export function AnimeCard({
               </span>
 
               <span className="anime-airing-status">
-                Status:
+                Status:{" "}
                 {anime.status
                   ? BoximeAiringStatusLabel[anime.status]
                   : "Status unknown"}
