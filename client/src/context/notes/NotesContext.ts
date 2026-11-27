@@ -1,8 +1,8 @@
 import { createContext } from "react";
-import type { Note } from "../../api/notes";
+import type { NoteWithAnime } from "../../hooks/useNotes";
 
 type NotesContextType = {
-  notes: Note[];
+  notes: NoteWithAnime[];
   isLoading: boolean;
   error: string | null;
   fetchNotes: () => Promise<void>;

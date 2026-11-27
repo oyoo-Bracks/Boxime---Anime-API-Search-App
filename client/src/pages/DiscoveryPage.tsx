@@ -25,6 +25,7 @@ import { Plus } from "lucide-react";
 import { useNotesContext } from "../context/notes/useNotesContext";
 import { AddNotesModal } from "../components/notes/AddNotesModal";
 import { addNote } from "../api/notes";
+import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 
@@ -92,7 +93,12 @@ export function DiscoveryPage({
     displayedQuery: search.submittedQuery,
   });
 
-  const { notes, isLoading: isNotesLoading, error, fetchNotes } = useNotesContext();
+  const {
+    notes,
+    isLoading: isNotesLoading,
+    error,
+    fetchNotes,
+  } = useNotesContext();
 
   useEffect(() => {
     if (animeData.heroAnimeCacheVersion > 0) {
@@ -221,7 +227,7 @@ export function DiscoveryPage({
 
   console.log("InitialAnime: ", initialAnime);
 
-   // Lock background scrolling while the modal is open.
+  // Lock background scrolling while the modal is open.
   useEffect(() => {
     if (!isAddNoteModalOpen) {
       return;
@@ -601,32 +607,34 @@ export function DiscoveryPage({
                 <li>
                   <p>Sign in to view your notes.</p>
                 </li>
-              ) : isNotesLoading ? (
-                <li>
-                  <p>Loading your notes...</p>
-                </li>
-              ) : error ? (
+              ) : error && notes.length === 0 ? (
                 <li>
                   <p className="error-message">{error}</p>
                 </li>
               ) : notes.length > 0 ? (
                 notes.map((note) => (
-                  <li key={note.id}>
-                    <p>{note.content}</p>
+                  <li className="side-notes-item" key={note.id}>
+                    <p className="side-notes-content">{note.content}</p>
 
                     <div className="side-notes-meta">
-                      <span className="side-notes-anime-title">
-                        {note.anime_id !== null
-                          ? `Anime ID: ${note.anime_id}`
-                          : "General note"}
-                      </span>
+                      {note.anime ? (
+                        <span className="side-notes-anime-title">
+                          {note.anime.title.english ?? note.anime.title.romaji}
+                        </span>
+                      ) : null}
 
                       <span className="side-notes-date">
-                        {new Date(note.updated_at).toLocaleDateString()}
+                        {dateDisplayFormat(
+                          new Date(note.updated_at).toLocaleDateString(),
+                        )}
                       </span>
                     </div>
                   </li>
                 ))
+              ) : isNotesLoading ? (
+                <li>
+                  <p>Loading your notes...</p>
+                </li>
               ) : (
                 <li>
                   <p>You haven't written any notes yet.</p>

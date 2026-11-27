@@ -748,6 +748,15 @@ input.search-input.matched-submitted {
   color: var(--muted);
 }
 
+.side-notes-meta {
+  width: 100%;
+}
+
+li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
+  grid-column: 1 / -1; 
+ text-align: end;
+}
+
 .side-panel-heading {
   display: flex;
   align-items: center;
