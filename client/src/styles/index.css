@@ -118,6 +118,19 @@ body {
   min-height: 100vh;
 }
 
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]),
+button,
+a,
+[role="button"],
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+
+
 body,
 input {
   font-family: var(--main-font);

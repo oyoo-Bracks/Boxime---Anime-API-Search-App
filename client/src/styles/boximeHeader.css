@@ -99,7 +99,7 @@ summary {
   position: absolute;
   top: calc(100% + 12px);
   right: 0;
-  z-index: 20;
+  z-index: 1000;
   display: grid;
   min-width: 180px;
   gap: 10px;

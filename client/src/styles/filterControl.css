@@ -184,9 +184,11 @@ input[type="radio"]::before {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  z-index:0;
   background-color: var(--accent-strong);
   transform: scale(0);
   transition: transform 150ms ease;
+
 }
 
 input[type="radio"]:checked::before {
