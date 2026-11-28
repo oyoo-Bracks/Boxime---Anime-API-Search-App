@@ -29,6 +29,7 @@ import { ViewNoteModal } from "../components/notes/ViewNotesModal";
 
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 import { useNotesModal } from "../hooks/useNotesModal.tsx";
+import { useNotificationContext } from "../context/notification/useNotificationContext.ts";
 
 // Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
@@ -65,6 +66,8 @@ export function DiscoveryPage({
   } = useWatchlistContext();
 
   const { heroLeftAnime, heroRightRandomAnime } = animeData;
+
+  const { showNotification } = useNotificationContext();
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
     useFavoritesContext();
@@ -262,6 +265,15 @@ export function DiscoveryPage({
           isCheckingSession={isCheckingSession}
           onLogout={onLogout}
         />
+{/* TEST NOTIFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFf */}
+        <button
+          type="button"
+          onClick={() =>
+            showNotification("Anime added to your watchlist!", "info")
+          }
+        >
+          Test Notification
+        </button>
 
         <figure className="hero-art hero-art-left">
           <div

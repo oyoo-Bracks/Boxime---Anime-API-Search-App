@@ -183,6 +183,7 @@ export function useNotes(userId: number | null) {
     isLoading,
     isMutating,
     error,
+    setError,
     fetchNotes,
     createNote,
     editNote,

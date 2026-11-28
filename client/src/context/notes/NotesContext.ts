@@ -7,6 +7,7 @@ type NotesContextType = {
   error: string | null;
   fetchNotes: () => Promise<void>;
   isMutating: boolean;
+  setError: (error: string | null) => void;
 
   createNote: (content: string, animeId: number | null) => Promise<void>;
   editNote: (

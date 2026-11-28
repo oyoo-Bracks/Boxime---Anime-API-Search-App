@@ -11,6 +11,7 @@ import { useAnimeSearch } from "../../hooks/useAnimeSearch";
 import { AddNotesSearchCard } from "./AddNotesSearchCard";
 import { useWatchlistContext } from "../../context/watchlist/useWatchlistContext";
 import { useNotesContext } from "../../context/notes/useNotesContext";
+import { dateDisplayFormat } from "../../utils/dateDisplayFormat";
 
 type ViewNoteModalProps = {
   note: NoteWithAnime;
@@ -31,7 +32,7 @@ export function ViewNoteModal({
 }: ViewNoteModalProps) {
   const [mode, setMode] = useState<"view" | "edit">("view");
 
-  const { error, isLoading, isMutating } = useNotesContext();
+  const { error, isLoading, isMutating, setError } = useNotesContext();
 
   const [selectedAnime, setSelectedAnime] = useState<AniListAnime | null>(
     note.anime,
@@ -48,7 +49,6 @@ export function ViewNoteModal({
     getAnime: animeData.getAnime,
     search: searchState,
   });
-
 
   function handleAnimeSelect(anime: AniListAnime) {
     setSelectedAnime(anime);
@@ -104,7 +104,9 @@ export function ViewNoteModal({
             <div className="view-note-date">
               <span>Last updated:</span>
               <time dateTime={note.updated_at}>
-                {new Date(note.updated_at).toLocaleDateString()}
+                {dateDisplayFormat(
+                  new Date(note.updated_at).toLocaleDateString(),
+                )}
               </time>
             </div>
 
@@ -116,7 +118,7 @@ export function ViewNoteModal({
               <button
                 className="view-note-edit-button"
                 type="button"
-                onClick={() => setMode("edit")}
+                onClick={() => {setError(null); setMode("edit");}}
               >
                 Edit
               </button>
@@ -238,6 +240,7 @@ export function ViewNoteModal({
               type="button"
               onClick={() => {
                 setMode("view");
+                setError(null);
                 setShowAnimeSearch(false);
                 setSelectedAnime(note.anime);
                 searchState.handleFormClear();

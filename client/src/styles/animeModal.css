@@ -46,12 +46,11 @@
   width: 100%;
 }
 
-
 p.modal-sign-in-prompt {
   color: var(--accent);
   font-size: 1rem;
   text-align: center;
-grid-column: 1 / -1;
+  grid-column: 1 / -1;
 }
 
 .modal-poster-fallback {
@@ -131,7 +130,7 @@ grid-column: 1 / -1;
 
 .modal-error-and-dates-container {
   display: flex;
-  gap:10px;
+  gap: 10px;
 }
 
 .modal-error-container {
@@ -145,8 +144,6 @@ grid-column: 1 / -1;
   align-items: center;
   justify-content: end;
 }
-
-
 
 .entry-dates-container p {
   border: 1px solid var(--border);
@@ -261,9 +258,7 @@ span.sequel-format {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background-color 300ms ease,
-    transform 300ms ease;
+  transition: background-color 0.2s ease;
   width: fit-content;
   justify-self: end;
   align-self: start;

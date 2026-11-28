@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import type { NoteWithAnime } from "./useNotes";
+import { useNotesContext } from "../context/notes/useNotesContext";
 
 export function useNotesModal() {
   const [selectedNote, setSelectedNote] = useState<NoteWithAnime | null>(null);
@@ -7,14 +8,19 @@ export function useNotesModal() {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedElement = useRef<HTMLElement | null>(null);
 
+  const { setError } = useNotesContext();
+
   function openNotesModal(note: NoteWithAnime, element: HTMLElement) {
     lastFocusedElement.current = element;
     setSelectedNote(note);
   }
 
-  function closeNotesModal() {
+  const closeNotesModal = useCallback(() => {
     setSelectedNote(null);
-  }
+    setError(null);
+  }, [setError]);
+
+
 
   useEffect(() => {
     if (selectedNote === null) {
@@ -34,7 +40,7 @@ export function useNotesModal() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedNote]);
+  }, [selectedNote, closeNotesModal]);
 
   useEffect(() => {
     if (!selectedNote) return;
