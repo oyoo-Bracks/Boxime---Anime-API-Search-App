@@ -6,8 +6,15 @@ export type Notification = {
   id: number;
   message: string;
   type: NotificationType;
-    isDismissing?: boolean;
+  isDismissing?: boolean;
+
+  expiresAt?: number;
+  progressStartedAt?: number;
+  progressDuration?: number;
+  progressDelay?: number;
 };
+
+export const NOTIFICATION_DURATION = 3000;
 
 type NotificationContextType = {
   notifications: Notification[];
