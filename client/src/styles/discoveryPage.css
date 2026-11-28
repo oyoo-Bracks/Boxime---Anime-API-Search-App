@@ -22,6 +22,15 @@
   height: auto;
 }
 
+.side-notes-content {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 .hero-art-left {
   grid-area: left-image;
 }
@@ -40,13 +49,11 @@
   gap: 5px;
 }
 
-
-
 .watchlist-preview-panel {
   grid-area: watchlist-preview;
   max-height: 100%;
   height: auto;
-    display: flex;
+  display: flex;
   flex-direction: column;
   gap: 5px;
 }
@@ -659,7 +666,6 @@ input.search-input.matched-submitted {
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-  
 
   mask-image: linear-gradient(
     to bottom,
@@ -669,8 +675,6 @@ input.search-input.matched-submitted {
     transparent 100%
   );
 }
-
-
 
 /* Chrome, Edge, Opera, Safari */
 .side-watchlist-list::-webkit-scrollbar,
@@ -698,10 +702,6 @@ input.search-input.matched-submitted {
   background-clip: content-box;
 }
 
-
-
-
-
 .side-watchlist-list li,
 .side-notes-list li {
   display: grid;
@@ -722,7 +722,7 @@ input.search-input.matched-submitted {
 .side-watchlist-list li:hover,
 .side-notes-list li:hover {
   border: 1.5px dashed var(--text);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   transition:
     border-color 0.2s ease,
     transform 0.2s ease;
@@ -788,8 +788,8 @@ input.search-input.matched-submitted {
 }
 
 li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
-  grid-column: 1 / -1; 
- text-align: end;
+  grid-column: 1 / -1;
+  text-align: end;
 }
 
 .side-panel-heading {

@@ -29,14 +29,16 @@ export function AddNotesForm({
         setContent("");
       }}
     >
-      <textarea
-        id="note-content"
-        name="content"
-        value={content}
-        onChange={(event) => setContent(event.target.value)}
-        placeholder="Write your note..."
-        aria-label="Note content"
-      />
+      <div className="textarea-container">
+        <textarea
+          id="note-content"
+          name="content"
+          value={content}
+          onChange={(event) => setContent(event.target.value)}
+          placeholder="Write your note..."
+          aria-label="Note content"
+        />
+      </div>
 
       <div className="error-message-and-submit-button-container">
         <div className="view-note-error-container">

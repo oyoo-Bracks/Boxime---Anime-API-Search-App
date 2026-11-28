@@ -82,12 +82,12 @@ export function ViewNoteModal({
 
         {mode === "view" ? (
           <div className="view-note-content">
-            <p className="view-note-text">{note.content}</p>
+            <div className="view-note-text-container">
+              <p className="view-note-text">{note.content}</p>
+            </div>
 
             {note.anime && (
               <div className="view-note-anime">
-                <span className="view-note-anime-label">Attached anime:</span>
-
                 <button
                   type="button"
                   className="note-attached-anime"
@@ -144,8 +144,6 @@ export function ViewNoteModal({
             <div className="attach-anime-section">
               {selectedAnime ? (
                 <div className="edit-note-attached-anime">
-                  <span className="edit-note-anime-label">Attached:</span>
-
                   <button
                     type="button"
                     className="note-attached-anime"
@@ -161,7 +159,7 @@ export function ViewNoteModal({
                     type="button"
                     onClick={() => setSelectedAnime(null)}
                   >
-                    Remove anime
+                    Remove
                   </button>
                 </div>
               ) : (
