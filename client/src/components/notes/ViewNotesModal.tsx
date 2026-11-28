@@ -31,7 +31,7 @@ export function ViewNoteModal({
 }: ViewNoteModalProps) {
   const [mode, setMode] = useState<"view" | "edit">("view");
 
-  const { error } = useNotesContext();
+  const { error, isLoading, isMutating } = useNotesContext();
 
   const [selectedAnime, setSelectedAnime] = useState<AniListAnime | null>(
     note.anime,
@@ -48,6 +48,7 @@ export function ViewNoteModal({
     getAnime: animeData.getAnime,
     search: searchState,
   });
+
 
   function handleAnimeSelect(anime: AniListAnime) {
     setSelectedAnime(anime);
@@ -124,8 +125,9 @@ export function ViewNoteModal({
                 className="view-note-delete-button"
                 type="button"
                 onClick={onDelete}
+                disabled={isMutating || isLoading}
               >
-                Delete
+                {isMutating ? "Deleting..." : "Delete"}
               </button>
             </div>
           </div>

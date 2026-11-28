@@ -31,6 +31,7 @@ export function AddNotesModal({
   const animeData = useAnime();
   const searchState = useSearch();
 
+
   const animeSearch = useAnimeSearch({
     getAnime: animeData.getAnime,
     search: searchState,
@@ -76,7 +77,6 @@ export function AddNotesModal({
         <div className="attach-anime-section add-note-attach-section">
           {selectedAnime ? (
             <div className="add-note-attached-anime">
-              <span className="add-note-anime-label">Attached:</span>
 
               <button
                 type="button"

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNotesContext } from "../../context/notes/useNotesContext";
 
 type AddNoteFormProps = {
   onSubmit: (content: string) => Promise<void>;
@@ -14,6 +15,8 @@ export function AddNotesForm({
   error,
 }: AddNoteFormProps) {
   const [content, setContent] = useState(initialContent);
+  const {  isMutating, isLoading } = useNotesContext();
+  const hasUnsavedChanges = content.trim() !== initialContent.trim();
 
   return (
     <form
@@ -49,8 +52,8 @@ export function AddNotesForm({
           )}
         </div>
 
-        <button disabled={!content.trim()} type="submit">
-          {submitLabel}
+        <button disabled={!content.trim() || isMutating || isLoading || !hasUnsavedChanges} type="submit">
+          {isMutating ? "Saving..." : submitLabel}
         </button>
       </div>
     </form>

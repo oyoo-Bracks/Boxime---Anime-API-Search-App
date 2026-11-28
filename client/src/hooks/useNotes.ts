@@ -17,9 +17,9 @@ export type NoteWithAnime = Note & {
 export function useNotes(userId: number | null) {
   const [notes, setNotes] = useState<NoteWithAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Anime cache for notes with anime data, to avoid fetching the same anime multiple times.
   const animeCache = useRef(new Map<number, AniListAnime>());
 
   const getNotesWithAnime = useCallback(async () => {
@@ -78,10 +78,10 @@ export function useNotes(userId: number | null) {
     }
   }, [userId, refreshNotes]);
 
-  // Create a note
   const createNote = useCallback(
     async (content: string, animeId: number | null) => {
       setError(null);
+      setIsMutating(true);
 
       try {
         await addNote(animeId, content);
@@ -91,15 +91,17 @@ export function useNotes(userId: number | null) {
           error instanceof Error ? error.message : "Failed to add note.",
         );
         throw error;
+      } finally {
+        setIsMutating(false);
       }
     },
     [refreshNotes],
   );
 
-  // Update a note
   const editNote = useCallback(
     async (noteId: number, content: string, animeId: number | null) => {
       setError(null);
+      setIsMutating(true);
 
       try {
         await updateNote(noteId, content, animeId);
@@ -109,15 +111,17 @@ export function useNotes(userId: number | null) {
           error instanceof Error ? error.message : "Failed to update note.",
         );
         throw error;
+      } finally {
+        setIsMutating(false);
       }
     },
     [refreshNotes],
   );
 
-  // Delete a note
   const removeNote = useCallback(
     async (noteId: number) => {
       setError(null);
+      setIsMutating(true);
 
       try {
         await deleteNote(noteId);
@@ -127,6 +131,8 @@ export function useNotes(userId: number | null) {
           error instanceof Error ? error.message : "Failed to delete note.",
         );
         throw error;
+      } finally {
+        setIsMutating(false);
       }
     },
     [refreshNotes],
@@ -175,6 +181,7 @@ export function useNotes(userId: number | null) {
   return {
     notes,
     isLoading,
+    isMutating,
     error,
     fetchNotes,
     createNote,

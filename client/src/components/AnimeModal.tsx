@@ -548,7 +548,7 @@ export function AnimeModal({
                     className="watchlist-save-button"
                     type="button"
                     onClick={handleSaveChanges}
-                    disabled={!hasUnsavedChanges}
+                    disabled={!hasUnsavedChanges || isSaving}
                   >
                     {isSaving ? "Saving..." : "Save changes"}
                   </button>
