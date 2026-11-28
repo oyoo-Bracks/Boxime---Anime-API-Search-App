@@ -2,7 +2,7 @@ import type { User } from "../api/auth.ts";
 import { Link } from "react-router";
 import boximeIcon from "../assets/boxime-icon.svg";
 import "../styles/boximeHeader.css";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Dialog from "./Dialog";
 
 type BoximeHeaderProps = {
@@ -22,6 +22,8 @@ export function BoximeHeader({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
+  const accountMenuRef = useRef<HTMLDetailsElement>(null);
+
   function openLogoutDialog() {
     logoutDialogRef.current?.showModal();
   }
@@ -29,6 +31,23 @@ export function BoximeHeader({
   function closeLogoutDialog() {
     logoutDialogRef.current?.close();
   }
+
+  useEffect(() => {
+    //closes the account-menu-panel when clicking outside of it
+    function handleOutsideClick(event: MouseEvent) {
+      const accountMenu = accountMenuRef.current;
+
+      if (accountMenu && !accountMenu.contains(event.target as Node)) {
+        accountMenu.open = false;
+      }
+    }
+
+    document.addEventListener("click", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("click", handleOutsideClick);
+    };
+  }, []);
 
   async function handleLogout() {
     if (!onLogout || isLoggingOut) return;
@@ -73,7 +92,7 @@ export function BoximeHeader({
             </Link>
           )}
 
-          <details className="account-menu">
+          <details ref={accountMenuRef} className="account-menu">
             <summary>My Account</summary>
             <div className="account-menu-panel">
               {isCheckingSession ? (

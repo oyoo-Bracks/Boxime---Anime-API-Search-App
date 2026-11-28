@@ -98,7 +98,8 @@ summary {
 .account-menu-panel {
   position: absolute;
   top: calc(100% + 12px);
-  right: 0;
+  right: 50%;
+  transform: translateX(50%);
   z-index: 1000;
   display: grid;
   min-width: 180px;
@@ -110,6 +111,9 @@ summary {
   box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
   color: var(--text);
   font-size: 12px;
+  transition:
+    border-color 0.2s ease,
+    filter 0.2s ease;
 }
 
 .account-menu-panel a {
@@ -121,6 +125,11 @@ summary {
   color: var(--text);
 }
 
+.account-menu-panel:hover {
+border-color: var(--muted);
+
+  filter: brightness(1.08);
+}
 
 .sign-in {
   white-space: nowrap;
@@ -145,12 +154,10 @@ summary {
     color 0.2s ease,
     border 0.2s ease,
     opacity 0.2s ease;
-    
 }
 
-
 .log-out-button:hover {
- border: 1px solid rgb(152, 158, 160);
+  border: 1px solid rgb(152, 158, 160);
 }
 
 .sign-in-button {
