@@ -100,6 +100,7 @@ export function useNotes(userId: number | null) {
         setError(
           error instanceof Error ? error.message : "Failed to add note.",
         );
+        showNotification("Failed to add note.", "error");
         throw error;
       } finally {
         setIsMutating(false);
@@ -121,6 +122,7 @@ export function useNotes(userId: number | null) {
         setError(
           error instanceof Error ? error.message : "Failed to update note.",
         );
+        showNotification("Failed to update note.", "error");
         throw error;
       } finally {
         setIsMutating(false);
