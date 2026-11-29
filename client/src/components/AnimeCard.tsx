@@ -11,6 +11,7 @@ import "../styles/animeCard.css";
 import { useDialog } from "../hooks/useDialog.ts";
 import Dialog from "./Dialog.tsx";
 import { useAnimeActions } from "../hooks/useAnimeActions";
+import { useNotificationContext } from "../context/notification/useNotificationContext";
 
 type AnimeCardProps = {
   anime: AniListAnime;
@@ -56,6 +57,8 @@ export function AnimeCard({
     "remove-watchlist" | "remove-favorite" | null
   >(null);
 
+  const { showNotification } = useNotificationContext();
+
   const {
     isUpdatingWatchlist,
     isUpdatingFavorite,
@@ -88,7 +91,6 @@ export function AnimeCard({
   function requestFavoriteRemoval() {
     setUpdateError(null);
     setFavoriteError("");
-    console.log("requestWatchlistRemoval called, errors resetting");
 
     setConfirmationAction("remove-favorite");
     dialog.open();
@@ -98,16 +100,27 @@ export function AnimeCard({
     if (confirmationAction === "remove-watchlist") {
       const success = await handleWatchlistToggle();
 
-      if (!success) return;
+      if (!success) {
+        showNotification("Could not remove anime from watchlist.", "error");
+        return;
+      }
     }
 
     if (confirmationAction === "remove-favorite") {
       const success = await handleFavoriteToggle();
 
-      if (!success) return;
+      if (!success) {
+        showNotification("Could not remove anime from favorites.", "error");
+        return;}
     }
 
     dialog.close();
+    showNotification(
+      confirmationAction === "remove-watchlist"
+        ? "Anime removed from watchlist."
+        : "Anime removed from favorites.",
+      "success",
+    );
     setConfirmationAction(null);
   }
 

@@ -18,6 +18,7 @@ import Dialog from "./Dialog";
 import { isSupportedAnime } from "../hooks/useRelatedAnime";
 import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
+import { useNotificationContext } from "../context/notification/useNotificationContext";
 
 type AnimeModalProps = {
   anime: AniListAnime;
@@ -66,6 +67,8 @@ export function AnimeModal({
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
     useFavoritesContext();
+
+  const { showNotification } = useNotificationContext();
 
   const {
     isUpdatingWatchlist,
@@ -157,8 +160,10 @@ export function AnimeModal({
 
     try {
       await onEditWatchlistEntry(anime.id, selectedStatus, selectedProgress);
+      showNotification("Saved successfully.", "success");
     } catch (error) {
       console.error("Error saving watchlist changes:", error);
+      showNotification("Failed to update watchlist entry.", "error");
     } finally {
       setIsSaving(false);
     }
@@ -167,12 +172,15 @@ export function AnimeModal({
   async function handleConfirmation() {
     if (confirmationAction === "remove-watchlist") {
       const success = await handleWatchlistToggle();
+      showNotification("Anime removed from watchlist.", "success");
+
 
       if (!success) return;
     }
 
     if (confirmationAction === "remove-favorite") {
       const success = await handleFavoriteToggle();
+      showNotification("Anime removed from favorites.", "success");
 
       if (!success) return;
     }

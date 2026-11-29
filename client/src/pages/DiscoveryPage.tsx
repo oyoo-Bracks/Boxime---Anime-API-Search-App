@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAnimeCatalog } from "../hooks/useAnimeCatalog";
 import { useAnimeContext } from "../context/anime/useAnimeContext.ts";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
@@ -26,11 +26,10 @@ import { useNotesContext } from "../context/notes/useNotesContext";
 import { AddNotesModal } from "../components/notes/AddNotesModal";
 import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 import { ViewNoteModal } from "../components/notes/ViewNotesModal";
-
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 import { useNotesModal } from "../hooks/useNotesModal.tsx";
+import { useNotificationContext } from "../context/notification/useNotificationContext.ts";
 
-// Keep this aligned with the mock-data setting in useAnime.
 const USE_MOCK_DATA = false;
 
 type DiscoveryPageProps = {
@@ -64,8 +63,9 @@ export function DiscoveryPage({
     editWatchlistEntry: editWatchlistEntryFromContext,
   } = useWatchlistContext();
 
-  const { heroLeftAnime, heroRightRandomAnime } = animeData;
+  const { showNotification } = useNotificationContext();
 
+  const { heroLeftAnime, heroRightRandomAnime } = animeData;
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
     useFavoritesContext();
@@ -99,6 +99,7 @@ export function DiscoveryPage({
     notes,
     isLoading: isNotesLoading,
     error,
+    setError,
     createNote,
     editNote,
     removeNote,
@@ -162,6 +163,24 @@ export function DiscoveryPage({
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+  const lastNotifiedError = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!animeData.error || animeData.isLoading) {
+      lastNotifiedError.current = null;
+      return;
+    }
+
+    if (lastNotifiedError.current === animeData.error) return;
+
+    lastNotifiedError.current = animeData.error;
+
+    showNotification(
+      "AniList is currently unavailable. Please try again later.",
+      "error",
+    );
+  }, [animeData.error, animeData.isLoading, showNotification]);
 
   function handleAnimeSelect(anime: AniListAnime, cardElement: HTMLElement) {
     setUpdateError(null);
@@ -263,7 +282,6 @@ export function DiscoveryPage({
           isCheckingSession={isCheckingSession}
           onLogout={onLogout}
         />
-
 
         <figure className="hero-art hero-art-left">
           <div
@@ -613,7 +631,10 @@ export function DiscoveryPage({
                 className="add-note-button"
                 aria-label="Add note"
                 title="Add note"
-                onClick={() => setIsAddNoteModalOpen(true)}
+                onClick={() => {
+                  setError(null);
+                  setIsAddNoteModalOpen(true);
+                }}
               >
                 <Plus strokeWidth={4} size={15} />
               </button>

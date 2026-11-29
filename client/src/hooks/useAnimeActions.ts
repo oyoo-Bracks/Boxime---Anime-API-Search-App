@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNotificationContext } from "../context/notification/useNotificationContext";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext";
 
 type UseAnimeActionsProps = {
   animeId: number;
@@ -30,10 +32,16 @@ export function useAnimeActions({
 
   const isFavorited = initialIsFavorited;
 
+  const {setError: setWatchlistErrorNative } =
+    useWatchlistContext();
+
+  const { showNotification } = useNotificationContext();
+
   async function handleWatchlistToggle(): Promise<boolean> {
     setIsUpdatingWatchlist(true);
     setWatchlistError("");
     setFavoriteError("");
+    setWatchlistErrorNative(null);
 
     try {
       if (isInWatchlist) {
@@ -42,6 +50,7 @@ export function useAnimeActions({
       } else {
         if (!onAddToWatchlist) return false;
         await onAddToWatchlist(animeId);
+        showNotification("Anime added to watchlist.", "success");
       }
 
       return true;
@@ -51,6 +60,10 @@ export function useAnimeActions({
           ? error.message
           : "Could not update your watchlist.",
       );
+
+      if (!isInWatchlist) {
+        showNotification("Could not add anime to watchlist.", "error");
+      }
 
       return false;
     } finally {
@@ -62,6 +75,7 @@ export function useAnimeActions({
     setIsUpdatingFavorite(true);
     setFavoriteError("");
     setWatchlistError("");
+    setWatchlistErrorNative(null);
 
     try {
       if (isFavorited) {
@@ -72,6 +86,7 @@ export function useAnimeActions({
         if (!onAddToFavorites) return false;
 
         await onAddToFavorites(animeId);
+        showNotification("Anime added to favorites.", "success");
       }
 
       return true;
@@ -81,6 +96,9 @@ export function useAnimeActions({
           ? error.message
           : "Could not update your favorites.",
       );
+      if (!isFavorited) {
+        showNotification("Could not add anime to favorites.", "error");
+      }
 
       return false;
     } finally {

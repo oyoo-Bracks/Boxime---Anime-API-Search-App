@@ -1,4 +1,3 @@
-
 import {
   getNotes,
   addNote,
@@ -9,12 +8,14 @@ import {
 import { fetchAnimeByIds } from "../api/anilist";
 import type { AniListAnime } from "../types/anime";
 import { useState, useCallback, useEffect, useRef } from "react";
+import { useNotificationContext } from "../context/notification/useNotificationContext";
 
 export type NoteWithAnime = Note & {
   anime: AniListAnime | null;
 };
 
 export function useNotes(userId: number | null) {
+  const { showNotification } = useNotificationContext();
   const [notes, setNotes] = useState<NoteWithAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
@@ -55,9 +56,16 @@ export function useNotes(userId: number | null) {
   }, []);
 
   const refreshNotes = useCallback(async () => {
-    const result = await getNotesWithAnime();
-    setNotes(result);
-  }, [getNotesWithAnime]);
+    try {
+      const result = await getNotesWithAnime();
+      setNotes(result);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Failed to refresh notes.",
+      );
+      showNotification("Failed to refresh notes.", "error");
+    }
+  }, [getNotesWithAnime, showNotification]);
 
   const fetchNotes = useCallback(async () => {
     if (userId === null) {
@@ -73,10 +81,11 @@ export function useNotes(userId: number | null) {
       setError(
         error instanceof Error ? error.message : "Failed to fetch notes.",
       );
+      showNotification("Failed to fetch notes.", "error");
     } finally {
       setIsLoading(false);
     }
-  }, [userId, refreshNotes]);
+  }, [userId, refreshNotes, showNotification]);
 
   const createNote = useCallback(
     async (content: string, animeId: number | null) => {
@@ -85,6 +94,7 @@ export function useNotes(userId: number | null) {
 
       try {
         await addNote(animeId, content);
+        showNotification("Note added successfully.", "success");
         await refreshNotes();
       } catch (error) {
         setError(
@@ -95,7 +105,7 @@ export function useNotes(userId: number | null) {
         setIsMutating(false);
       }
     },
-    [refreshNotes],
+    [refreshNotes, showNotification],
   );
 
   const editNote = useCallback(
@@ -105,6 +115,7 @@ export function useNotes(userId: number | null) {
 
       try {
         await updateNote(noteId, content, animeId);
+        showNotification("Note updated successfully.", "success");
         await refreshNotes();
       } catch (error) {
         setError(
@@ -115,7 +126,7 @@ export function useNotes(userId: number | null) {
         setIsMutating(false);
       }
     },
-    [refreshNotes],
+    [refreshNotes, showNotification],
   );
 
   const removeNote = useCallback(
@@ -125,17 +136,20 @@ export function useNotes(userId: number | null) {
 
       try {
         await deleteNote(noteId);
+        showNotification("Note deleted successfully.", "success");
+
         await refreshNotes();
       } catch (error) {
         setError(
           error instanceof Error ? error.message : "Failed to delete note.",
         );
+        showNotification("Failed to delete note.", "error");
         throw error;
       } finally {
         setIsMutating(false);
       }
     },
-    [refreshNotes],
+    [refreshNotes, showNotification],
   );
 
   useEffect(() => {
@@ -163,6 +177,8 @@ export function useNotes(userId: number | null) {
           setError(
             error instanceof Error ? error.message : "Failed to fetch notes.",
           );
+
+          showNotification("Could not load your notes.", "error");
         }
       } finally {
         if (isActive) {
@@ -176,7 +192,7 @@ export function useNotes(userId: number | null) {
     return () => {
       isActive = false;
     };
-  }, [userId, getNotesWithAnime]);
+  }, [userId, getNotesWithAnime, showNotification]);
 
   return {
     notes,

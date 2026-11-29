@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import type { AniListAnime, WatchlistSortOptions } from "../types/anime";
 import { sortWatchlistAnime } from "../utils/sortAnime";
+import { useNotificationContext } from "../context/notification/useNotificationContext";
 
 import { fetchAnimeByIds } from "../api/anilist";
 import {
@@ -20,6 +21,7 @@ export function useWatchlist(
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const { showNotification } = useNotificationContext();
 
   async function addToWatchlist(anime: AniListAnime) {
     try {
@@ -136,6 +138,8 @@ export function useWatchlist(
               ? error.message
               : "Could not load your watchlist.",
           );
+
+          showNotification("Could not load your watchlist.", "error");
         }
       } finally {
         if (isActive) {
@@ -149,7 +153,7 @@ export function useWatchlist(
     return () => {
       isActive = false;
     };
-  }, [userId]);
+  }, [userId, showNotification]);
 
   const statusByAnimeId = useMemo(
     () => new Map(entries.map((entry) => [entry.anime_id, entry.status])),
@@ -223,6 +227,7 @@ export function useWatchlist(
     animeWatchlist,
     isLoading,
     error,
+    setError,
     updateError,
     setUpdateError,
     addToWatchlist,

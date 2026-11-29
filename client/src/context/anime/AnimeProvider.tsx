@@ -30,7 +30,8 @@ export function AnimeProvider({ children }: AnimeProviderProps) {
   const relatedAnimeCache = useRelatedAnimeCache();
 
   useEffect(() => {
-    void initializeAnimeData();
+     void initializeAnimeData()
+  
   }, [initializeAnimeData]);
 
   return (
