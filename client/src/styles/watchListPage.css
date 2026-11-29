@@ -406,9 +406,5 @@ ul.watchlist.single-status:has(> :nth-child(3):last-child) {
   font-weight: 700;
 }
 
-@media (max-width: 600px) {
-  .watchlist-page {
-    width: min(100% - 32px, 420px);
-    padding-top: 32px;
-  }
-}
+
+

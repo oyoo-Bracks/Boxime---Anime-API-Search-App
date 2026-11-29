@@ -95,14 +95,7 @@
   outline-offset: 4px;
 }
 
-@media (max-width: 600px) {
-  .back-to-top {
-    right: 16px;
-    bottom: 16px;
-    width: 44px;
-    height: 44px;
-  }
-}
+
 
 .app button {
   font-family: var(--button-font);
@@ -917,123 +910,9 @@ li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
   font-family: var(--title-font);
 }
 
-@media (max-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "header header"
-      "hero hero"
-      "catalog catalog"
-      "notes watchlist-preview"
-      "footer footer";
-  }
 
-  .hero-art {
-    display: none;
-  }
 
-  .anime-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
-@media (max-width: 600px) {
-  .app {
-    width: 100%;
-    padding-inline: 14px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "header"
-      "hero"
-      "catalog"
-      "notes"
-      "watchlist-preview"
-      "footer";
-  }
-
-  .site-header {
-    min-height: 72px;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 10px;
-  }
-
-  .header-greeting {
-    display: none;
-  }
-
-  .main-nav {
-    gap: 14px;
-  }
-
-  .main-nav a {
-    font-size: 11px;
-  }
-
-  .main-nav .account-menu summary {
-    font-size: 11px;
-  }
-
-  .sign-in {
-    display: none;
-  }
-
-  .hero {
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas:
-      "message"
-      "search"
-      "stats";
-    gap: 25px;
-    padding: 40px 0;
-  }
-
-  .hero-message,
-  .hero-search {
-    max-width: 100%;
-  }
-
-  .hero h1 {
-    font-size: clamp(39px, 10vw, 54px);
-    letter-spacing: -2.5px;
-  }
-
-  .search-form {
-    gap: 8px;
-  }
-
-  .search-button {
-    padding: 5px;
-    border: none;
-    border-radius: 8px;
-    color: var(--background);
-    font-size: 12px;
-  }
-
-  .catalog-section {
-    padding-top: 35px;
-  }
-
-  .catalog-controls {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .anime-grid {
-    gap: 12px;
-  }
-
-  .site-footer {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .modal-description {
-    max-height: 220px;
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1044,26 +923,4 @@ li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
   }
 }
 
-@media (max-width: 600px) {
-  .anime-modal {
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    padding: 24px;
-  }
 
-  .anime-modal-poster {
-    flex-basis: auto;
-    width: min(100%, 200px);
-    height: 280px;
-  }
-
-  .modal-details {
-    width: 100%;
-    padding-top: 0;
-  }
-
-  .modal-details h2 {
-    font-size: 1.4rem;
-  }
-}

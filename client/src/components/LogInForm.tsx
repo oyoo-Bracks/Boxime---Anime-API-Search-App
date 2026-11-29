@@ -31,7 +31,7 @@ export function LogInForm({
 
     try {
       setIsSubmitting(true);
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      const response = await fetch("http://192.168.1.9:3000/api/auth/login", {
         method: "POST",
         credentials: "include",
         headers: {

@@ -63,7 +63,8 @@
 }
 
 button:hover,
-a:hover, summary:hover {
+a:hover,
+summary:hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
 }

@@ -23,7 +23,7 @@ type ApiMessageResponse = {
   message?: string;
 };
 
-const WATCHLIST_API_URL = "http://localhost:3000/api/watchlist";
+const WATCHLIST_API_URL = "http://192.168.1.9:3000/api/watchlist";
 
 export async function addAnimeToWatchlist(
   animeId: number,

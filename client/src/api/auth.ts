@@ -17,8 +17,10 @@ type AuthResponse = {
   message?: string;
 };
 
+const AUTH_API_URL = "http://192.168.1.9:3000";
+
 export async function getCurrentUser(): Promise<User | null> {
-  const response = await fetch("http://localhost:3000/api/auth/me", {
+  const response = await fetch(`${AUTH_API_URL}/api/auth/me`, {
     credentials: "include",
   });
 
@@ -36,7 +38,7 @@ export async function getCurrentUser(): Promise<User | null> {
 }
 
 export async function logOut(): Promise<void> {
-  const response = await fetch("http://localhost:3000/api/auth/logout", {
+  const response = await fetch(`${AUTH_API_URL}/api/auth/logout`, {
     method: "POST",
     credentials: "include",
   });
