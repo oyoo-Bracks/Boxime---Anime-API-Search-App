@@ -493,10 +493,27 @@
     gap: 10px;
   }
 
+  .watchlist-controller .status-selections label {
+    display: none;
+  }
+
+  .watchlist-controller .status-selections label.mobile-status-label {
+    display: flex;
+  }
+
+  .watchlist-list-section.watching-section,
+  .watchlist-list-section.completed-section,
+  .watchlist-list-section.paused-section,
+  .watchlist-list-section.dropped-section,
+  .watchlist-list-section.planning-section {
+    display: none;
+  }
+
   section.watchlist-list-section.watchlist-all-section
     ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
     gap: 10px;
     overscroll-behavior: auto;
   }
@@ -504,6 +521,8 @@
   ul.watchlist.all-statuses {
     overscroll-behavior: auto;
   }
+
+  
 
   .anime-entry-card.card-view .anime-entry-data {
     display: grid;
@@ -572,6 +591,29 @@
     width: auto;
     border-radius: 5px;
     letter-spacing: 2px;
+    border: 1px solid var(--all-color);
+    color: var(--all-color);
+    --all-color: rgb(185, 173, 165);
+  }
+
+  h3.list-header.all.watching {
+    color: var(--watching);
+  }
+
+  h3.list-header.all.completed {
+    color: var(--completed);
+  }
+
+  h3.list-header.all.planning {
+    color: var(--planning);
+  }
+
+  h3.list-header.all.paused {
+    color: var(--paused);
+  }
+
+  h3.list-header.all.dropped {
+    color: var(--dropped);
   }
 
   ul.watchlist {

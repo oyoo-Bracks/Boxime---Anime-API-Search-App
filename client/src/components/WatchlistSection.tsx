@@ -25,6 +25,7 @@ type WatchlistSectionProps = {
   onSectionHeaderClick: (
     status: Exclude<WatchlistDisplayStatus, "all">,
   ) => void;
+  mobileSectionTitle?: string;
 };
 
 export function WatchlistSection({
@@ -45,12 +46,15 @@ export function WatchlistSection({
   setSkipFavoriteRemovalConfirmation,
   status,
   onSectionHeaderClick,
+  mobileSectionTitle,
 }: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
 
   console.log("WatchlistSection rendered with animeList:", animeList);
 
   const { search } = useWatchlistContext();
+
+
 
   const hasSubmittedFilters =
     search.submittedQuery.trim() !== "" ||
@@ -61,9 +65,9 @@ export function WatchlistSection({
 
   return (
     <section className={`watchlist-list-section ${sectionClassName}`}>
-      <h3 className={`list-header ${sectionHeaderClassName}`}>
+      <h3 className={`list-header ${sectionHeaderClassName} ${mobileSectionTitle ? mobileSectionTitle.toLowerCase() : ""} `}>
         {status === "all" ? (
-          "All"
+          (mobileSectionTitle ?? "All")
         ) : (
           <button
             className="section-header-button"

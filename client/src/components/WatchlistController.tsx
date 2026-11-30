@@ -44,6 +44,7 @@ type WatchlistControllerProps = {
   submittedQuery: string;
   matchingStatuses: Exclude<WatchlistDisplayStatus, "all">[];
   isAllManuallySelected: boolean;
+  handleMobileDisplayedStatusChange: (status: WatchlistDisplayStatus) => void;
 } & Omit<
   Pick<
     ReturnType<typeof useWatchlistController>,
@@ -92,6 +93,7 @@ export function WatchlistController({
   watchlistSortOption,
   onWatchlistSortChange,
   matchingStatuses,
+  handleMobileDisplayedStatusChange,
 }: WatchlistControllerProps) {
   const hasSubmittedFilters =
     submittedQuery.trim() !== "" ||
@@ -217,10 +219,7 @@ export function WatchlistController({
             </div>
           </div>
           <div className="status-selections">
-
-            
-
-
+            {/* Desktop checkboxes */}
             <label>
               All
               <input
@@ -246,6 +245,7 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("watching")}
               />
             </label>
+
             <label
               className={
                 hasSubmittedFilters &&
@@ -262,6 +262,7 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("planning")}
               />
             </label>
+
             <label
               className={
                 hasSubmittedFilters &&
@@ -278,6 +279,7 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("paused")}
               />
             </label>
+
             <label
               className={
                 hasSubmittedFilters &&
@@ -294,6 +296,7 @@ export function WatchlistController({
                 onChange={() => handleDisplayedStatusChange("completed")}
               />
             </label>
+
             <label
               className={
                 hasSubmittedFilters &&
@@ -308,6 +311,67 @@ export function WatchlistController({
                 type="checkbox"
                 checked={displayedStatus.includes("dropped")}
                 onChange={() => handleDisplayedStatusChange("dropped")}
+              />
+            </label>
+
+            {/* Mobile radio buttons */}
+            <label className="mobile-status-label">
+              All
+              <input
+                type="radio"
+                name="mobile-status"
+                checked={displayedStatus.includes("all")}
+                onChange={() => handleMobileDisplayedStatusChange("all")}
+              />
+            </label>
+
+            <label className="mobile-status-label">
+              Watching
+              <input
+                type="radio"
+                name="mobile-status"
+                checked={displayedStatus.includes("watching")}
+                onChange={() => handleMobileDisplayedStatusChange("watching")}
+              />
+            </label>
+
+            <label className="mobile-status-label">
+              Planning
+              <input
+                type="radio"
+                name="mobile-status"
+                checked={displayedStatus.includes("planning")}
+                onChange={() => handleMobileDisplayedStatusChange("planning")}
+              />
+            </label>
+
+            <label className="mobile-status-label">
+              Paused
+              <input
+                type="radio"
+                name="mobile-status"
+                checked={displayedStatus.includes("paused")}
+                onChange={() => handleMobileDisplayedStatusChange("paused")}
+              />
+            </label>
+
+            <label className="mobile-status-label">
+              Completed
+              <input
+                type="radio"
+                name="mobile-status"
+                checked={displayedStatus.includes("completed")}
+                onChange={() => handleMobileDisplayedStatusChange("completed")}
+              />
+            </label>
+
+            <label className="mobile-status-label">
+              Dropped
+              <input
+                type="radio"
+                name="mobile-status"
+                checked={displayedStatus.includes("dropped")}
+                onChange={() => handleMobileDisplayedStatusChange("dropped")}
               />
             </label>
           </div>

@@ -37,21 +37,21 @@
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(3):last-child)
+  ul.watchlist.single-status:not(.all-statuses):has(> :nth-child(3):last-child)
   li:has(.anime-entry-card.card-view) {
   max-width: 350px;
   width: 100%;
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(4):last-child)
+  ul.watchlist.single-status:not(.all-statuses):has(> :nth-child(4):last-child)
   li:has(.anime-entry-card.card-view) {
   max-width: 350px;
   width: 100%;
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(4):last-child):has(
+  ul.watchlist.single-status:not(.all-statuses):has(> :nth-child(4):last-child):has(
     .anime-entry-card.card-view
   ) {
   display: grid;
@@ -61,7 +61,7 @@
 }
 
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(4):last-child)
+  ul.watchlist.single-status:not(.all-statuses):has(> :nth-child(4):last-child)
   .anime-entry-poster {
   height: 100%;
   max-height: 400px;
@@ -82,7 +82,7 @@ ul.watchlist.three-statuses:has(.anime-entry-card.card-view)
 .watchlist-main-content.single-status
   ul.watchlist.single-status:has(> :nth-child(3):last-child):has(
     .anime-entry-card.card-view
-  ) {
+  ):not(.all-statuses) {
   display: grid;
   grid-template-columns: auto auto auto;
   justify-content: center;
@@ -91,14 +91,18 @@ ul.watchlist.three-statuses:has(.anime-entry-card.card-view)
 .watchlist-main-content.single-status
   ul.watchlist.single-status:has(> :nth-child(3):last-child):has(
     .anime-entry-card.card-view
-  )
+  ):not(.all-statuses)
   li:has(.anime-entry-card.card-view) {
   width: 350px;
 }
 
+
+
 .watchlist-main-content.single-status
-  ul.watchlist.single-status:has(> :nth-child(3):last-child):has(
-    .anime-entry-card.card-view .anime-entry-card.card-view
+  ul.watchlist.single-status:not(.all-statuses):has(
+    > :nth-child(3):last-child
+  ):has(.anime-entry-card.card-view .anime-entry-card.card-view):not(
+    .all-statuses
   ) {
   width: 350px;
   min-width: fit-content;

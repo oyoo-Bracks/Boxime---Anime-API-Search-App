@@ -67,6 +67,7 @@ export function WatchlistPage({
     setIsAllManuallySelected,
     isAllManuallySelected,
     handleSectionHeaderClick,
+    handleMobileDisplayedStatusChange,
   } = useWatchlistContext();
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
@@ -238,6 +239,10 @@ export function WatchlistPage({
 
   const hasNoSearchResults = watchlistAnimeToDisplay.length === 0;
 
+  const mobileAllSectionTitle = displayedStatus
+    .map((status) => status.charAt(0).toUpperCase() + status.slice(1))
+    .join(", ");
+
   useEffect(() => {
     if (searchMode !== "watchlist") return;
 
@@ -363,6 +368,7 @@ export function WatchlistPage({
         setOperationMode={handleOperationModeChange}
         displayedStatus={displayedStatus}
         handleDisplayedStatusChange={handleDisplayedStatusChange}
+        handleMobileDisplayedStatusChange={handleMobileDisplayedStatusChange}
         entryCardViewMode={entryCardViewMode}
         setEntryCardViewMode={setEntryCardViewMode}
         animeToDisplay={animeToDisplay}
@@ -403,6 +409,7 @@ export function WatchlistPage({
             <>
               <WatchlistSection
                 status="all"
+                mobileSectionTitle={mobileAllSectionTitle}
                 sectionTitle="All"
                 sectionClassName="watchlist-all-section"
                 animeList={filteredAllAnime}

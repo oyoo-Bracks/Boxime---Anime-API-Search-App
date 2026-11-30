@@ -153,6 +153,11 @@ button.genre-filter-button.submitted .genre-tag-icon {
   color: var(--accent-strong);
 }
 
+label.mobile-status-label:has(input[type="radio"]:checked) {
+  color: var(--accent-strong);
+  
+}
+
 .format-checkbox,
 input[type="checkbox"] {
   appearance: none;

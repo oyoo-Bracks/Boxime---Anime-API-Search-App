@@ -63,6 +63,12 @@ export function useWatchlistController() {
     );
   }
 
+  function handleMobileDisplayedStatusChange(status: WatchlistDisplayStatus) {
+    setDisplayedStatus([status]);
+    setIsDisplayedStatusAutomatic(false);
+    setIsAllManuallySelected(status === "all");
+  }
+
   function handleSectionHeaderClick(
     status: Exclude<WatchlistDisplayStatus, "all">,
   ) {
@@ -97,5 +103,6 @@ export function useWatchlistController() {
     isAllManuallySelected,
     setIsAllManuallySelected,
     handleSectionHeaderClick,
+    handleMobileDisplayedStatusChange,
   };
 }

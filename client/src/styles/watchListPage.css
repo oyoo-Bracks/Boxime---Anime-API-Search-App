@@ -258,6 +258,10 @@ ul.watchlist.two-statuses span.anime-entry-title {
   align-items: center;
 }
 
+.watchlist-controller label.mobile-status-label {
+  display: none;
+}
+
 ul.watchlist.single-status:has(> li:only-child > .anime-entry-card.card-view) {
   display: grid;
   grid-template-columns: 1fr;
@@ -336,7 +340,7 @@ ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:last-child {
 /*for single status , and two entries endline*/
 
 /*for single status , and three entries*/
-ul.watchlist.single-status:has(> :nth-child(3):last-child) {
+ul.watchlist.single-status:has(> :nth-child(3):last-child):not(.all-statuses) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
