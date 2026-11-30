@@ -16,9 +16,12 @@
   justify-content: center;
   background: none;
   border: none;
-  cursor: pointer;
   padding: 0;
   color: var(--text);
+}
+
+.selected-container span {
+  cursor: default;
 }
 
 button.clear-genre-button {

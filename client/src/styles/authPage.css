@@ -140,7 +140,10 @@ button.form-cancel-button {
 }
 
 .auth-card form input:autofill,
-.auth-card form input:-webkit-autofill {
+.auth-card form input:-webkit-autofill,
+.auth-card form input:-webkit-autofill:hover,
+.auth-card form input:-webkit-autofill:focus,
+.auth-card form input:-webkit-autofill:active {
   -webkit-text-fill-color: var(--text) !important;
   -webkit-box-shadow: 0 0 0 1000px var(--border) inset;
   box-shadow: 0 0 0 1000px var(--border) inset;

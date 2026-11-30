@@ -21,7 +21,7 @@ type WatchlistSectionProps = {
   setSkipWatchlistDeleteConfirmation: (value: boolean) => void;
   skipFavoriteRemovalConfirmation: boolean;
   setSkipFavoriteRemovalConfirmation: (value: boolean) => void;
-  status: Exclude<WatchlistDisplayStatus, "all">;
+  status: WatchlistDisplayStatus;
   onSectionHeaderClick: (
     status: Exclude<WatchlistDisplayStatus, "all">,
   ) => void;
@@ -62,9 +62,17 @@ export function WatchlistSection({
   return (
     <section className={`watchlist-list-section ${sectionClassName}`}>
       <h3 className={`list-header ${sectionHeaderClassName}`}>
-        <button className="section-header-button" type="button" onClick={() => onSectionHeaderClick(status)}>
-          {sectionTitle}
-        </button>
+        {status === "all" ? (
+          "All"
+        ) : (
+          <button
+            className="section-header-button"
+            type="button"
+            onClick={() => onSectionHeaderClick(status)}
+          >
+            {sectionTitle}
+          </button>
+        )}
       </h3>
 
       {isLoading ? (
@@ -75,7 +83,9 @@ export function WatchlistSection({
         </p>
       ) : (
         <ul
-          className={`watchlist ${getStatusLayoutClassName(displayedStatus)}`}
+          className={`watchlist ${getStatusLayoutClassName(displayedStatus)} ${
+            status === "all" ? "all-statuses" : ""
+          }`}
         >
           {hasNoSearchResults ? (
             <li className="empty-list-state" tabIndex={0}>

@@ -95,8 +95,6 @@
   outline-offset: 4px;
 }
 
-
-
 .app button {
   font-family: var(--button-font);
 }
@@ -910,9 +908,16 @@ li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
   font-family: var(--title-font);
 }
 
-
-
-
+.search-input:autofill,
+.search-input:-webkit-autofill,
+.search-input:-webkit-autofill:hover,
+.search-input:-webkit-autofill:focus,
+.search-input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--text) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset !important;
+  caret-color: var(--text) !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -922,5 +927,3 @@ li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
     transition-duration: 0.01ms !important;
   }
 }
-
-

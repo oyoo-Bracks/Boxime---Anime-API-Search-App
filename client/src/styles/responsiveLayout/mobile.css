@@ -8,6 +8,9 @@
 
   .hero-search form.search-form {
     width: 100%;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 4px;
   }
 
   #discover-hero {
@@ -49,14 +52,19 @@
 
     justify-self: center;
     border-top: 1px solid var(--border);
+    padding-top: 10px;
     gap: 10px;
   }
 
-  .anime-grid.grid-view .anime-card .anime-card-actions {
+  .anime-grid.grid-view .anime-card .anime-card-actions,
+  .watchlist-anime-grid.grid-view .anime-card .anime-card-actions,
+  .anime-grid.list-view .anime-card .anime-card-actions,
+  .watchlist-anime-grid.list-view .anime-card .anime-card-actions {
     display: none;
   }
 
-  .anime-grid.grid-view .anime-card .anime-details {
+  .anime-grid.grid-view .anime-card .anime-details,
+  .watchlist-anime-grid.grid-view .anime-card .anime-details {
     gap: 5px;
     grid-template-columns: 1fr auto;
     grid-template-areas:
@@ -67,16 +75,19 @@
     padding: 5px;
   }
 
-  .anime-grid.grid-view .anime-card {
+  .anime-grid.grid-view .anime-card,
+  .watchlist-anime-grid.grid-view .anime-card {
     border-radius: 5px;
     gap: 0;
   }
 
-  .anime-grid.grid-view .anime-card span.anime-airing-status {
+  .anime-grid.grid-view .anime-card span.anime-airing-status,
+  .watchlist-anime-grid.grid-view .anime-card span.anime-airing-status {
     display: none;
   }
 
-  .anime-grid.grid-view .anime-card span.anime-watchlist-status {
+  .anime-grid.grid-view .anime-card span.anime-watchlist-status,
+  .watchlist-anime-grid.grid-view .anime-card span.anime-watchlist-status {
     width: 100%;
   }
 
@@ -216,6 +227,10 @@
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   }
 
+  .watchlist-controller .filter-controls.watchlist-filters {
+    flex-direction: column;
+  }
+
   button.clear-format-filters {
     grid-area: clear-format-filters;
     align-self: center;
@@ -231,11 +246,77 @@
 
   .search-mode-container {
     padding: 0;
-    align-self: start;
+    align-self: center;
+  }
+
+  .anime-grid.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .anime-grid.list-view .anime-card .anime-info,
+  .watchlist-anime-grid.list-view .anime-card .anime-info {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "ratingMobile   genreMobile"
+      "formatMobile genreMobile"
+      "yearMobile watchlistStatusMobile";
+    gap: 5px;
+  }
+
+  .list-view .anime-card,
+  .watchlist-anime-grid.list-view .anime-card {
+    display: grid;
+    grid-template-columns: 2fr 7fr auto;
+    grid-template-rows: 1fr;
+    gap: 0;
+    background-color: transparent;
+    height: max-content;
+    width: 100%;
+  }
+
+  .list-view .anime-card .anime-details,
+  .watchlist-anime-grid.list-view .anime-card .anime-details {
+    margin-left: 10px;
+  }
+
+  .anime-grid.list-view .anime-info .anime-rating,
+  .watchlist-anime-grid.list-view .anime-info .anime-rating {
+    grid-area: ratingMobile;
+  }
+
+  .anime-grid.list-view .anime-info .anime-format,
+  .watchlist-anime-grid.list-view .anime-info .anime-format {
+    grid-area: formatMobile;
+  }
+
+  .anime-grid.list-view .anime-info .anime-year,
+  .watchlist-anime-grid.list-view .anime-info .anime-year {
+    grid-area: yearMobile;
+  }
+
+  .anime-grid.list-view .anime-info .anime-genres,
+  .watchlist-anime-grid.list-view .anime-info .anime-genres {
+    grid-area: genreMobile;
+  }
+
+  .anime-grid.list-view .anime-info .anime-airing-status,
+  .watchlist-anime-grid.list-view .anime-info .anime-airing-status {
+    display: none;
+  }
+
+  .anime-grid.list-view .anime-info .anime-watchlist-status,
+  .watchlist-anime-grid.list-view .anime-info .anime-watchlist-status {
+    grid-area: watchlistStatusMobile;
   }
 
   .watchlist-search-form {
-    border-right: 0;
+    border: 1px solid var(--border);
     width: 100%;
     flex-wrap: nowrap;
     border-radius: 4px;
@@ -263,8 +344,41 @@
     width: auto;
     min-width: 67px;
     align-content: center;
-
     justify-items: center;
+  }
+
+  .hero-search .search-form .search-button {
+    width: auto;
+    align-content: center;
+    justify-items: center;
+    min-width: 67px;
+    height: fit-content;
+
+    border: none;
+    border-radius: 8px;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    background: var(--accent);
+    color: var(--background);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .watchlist-controller .watchlist-result-count-and-view-toggle-container {
+    grid-area: watchlistSelectionsMobile;
+    flex-direction: column;
+  }
+
+  .watchlist-controller:has(.watchlist-result-count-and-view-toggle-container) {
+    grid-template-areas:
+      "watchlist-searchSectionMobile watchlist-searchSectionMobile"
+      " watchlist-filterControlsMobile watchlist-filterControlsMobile"
+      "watchlist-indicatorMobile watchlist-indicatorMobile"
+      "watchlist-sortMobile watchlistSelectionsMobile"
+      "watchlist-sortMobile watchlistSelectionsMobile";
   }
 
   .watchlist-selections {
@@ -274,7 +388,34 @@
   .watchlist-controller .search-section {
     grid-area: watchlist-searchSectionMobile;
     border: 0;
-    gap: 5px;
+    gap: 10px;
+  }
+
+  .watchlist-controller .search-section:focus .watchlist-search-form {
+    border: 1px solid var(--accent);
+  }
+
+  form.watchlist-search-form.submitted {
+    border: 1px solid var(--accent-strong);
+  }
+
+  form.watchlist-search-form:focus-within {
+    border: 1px solid var(--accent);
+  }
+  .watchlist-anime-grid.list-view {
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: auto;
+  }
+
+  .watchlist-catalog-content .watchlist-anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .watchlist-catalog-content {
+    overscroll-behavior: auto;
   }
 
   .watchlist-controller .filter-controls {
@@ -291,9 +432,9 @@
   }
 
   .watchlist-main-content {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 20px;
   }
 
   .watchlist-search-form .search-input {
@@ -301,62 +442,142 @@
     width: 100%;
   }
 
-  .watchlist-selections {
-    border: 0;
-    display: flex;
-    width: auto;
-    justify-content: center;
-  }
   .status-selections {
-    display: none;
-  }
-
-  .mode-view-selections {
-    display: flex;
-    gap: 5px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    width: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    justify-items: end;
+    justify-content: center;
+    padding: 5px;
+    justify-items: center;
   }
 
   .view-selection {
     display: flex;
     flex-direction: column;
     padding: 5px;
-    align-items: end;
+    align-items: center;
+    width: 100%;
   }
 
   .mode-selection {
     display: flex;
     flex-direction: column;
     border-left: 1px dashed var(--border);
-    align-items: end;
+    align-items: center;
+    width: 100%;
+  }
+
+  .mode-view-selections {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+    padding: 0;
   }
 
   .watchlist-list-section {
     gap: 10px;
   }
 
+  div.watchlist-main-content-single-status
+    section.watchlist-list-section.watchlist-all-section,
+  .watchlist-main-content .watchlist-all-section {
+    display: flex;
+    gap: 10px;
+  }
+
+  div.watchlist-main-content.single-status
+    section.watchlist-list-section.watchlist-all-section,
+  .watchlist-main-content .watchlist-all-section {
+    display: flex;
+    gap: 10px;
+  }
+
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    overscroll-behavior: auto;
+  }
+
+  ul.watchlist.all-statuses {
+    overscroll-behavior: auto;
+  }
+
+  .anime-entry-card.card-view .anime-entry-data {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr auto auto auto auto auto;
+    grid-template-areas:
+      "title title "
+      "genres genres "
+      "format year"
+      "airingStatus airingStatus"
+      "watchlistStatus watchlistStatus "
+      "progress progress"
+      "crudDate crudDate";
+  }
+
+  .anime-entry-card.card-view .anime-entry-format::after {
+    content: none;
+  }
+
+  .anime-entry-card.card-view .anime-entry-airing-status {
+    justify-self: start;
+  }
+
+  .anime-entry-card.card-view .anime-entry-format,
+  .anime-entry-card.card-view .anime-entry-year {
+    justify-self: center;
+  }
+
+  .anime-entry-card.card-view .anime-entry-title {
+    height: 100%;
+    align-content: center;
+  }
+
+  .anime-entry-card.card-view {
+    height: 100%;
+  }
+
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses
+    .anime-entry-card.card-view
+    .anime-entry-poster {
+    width: 100%;
+    /*HEYYYYYY HEYYYYYY HEYYYYYYYYY aspcect ratio, the onekeeping the poster sizing issue*/
+
+    max-height: 300px;
+    overflow: hidden;
+    border-radius: 0;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .watchlist-main-content.single-status section.watchlist-list-section,
+  .watchlist-main-content.two-statuses section.watchlist-list-section,
+  .watchlist-main-content.three-statuses section.watchlist-list-section,
+  .watchlist-main-content.four-statuses section.watchlist-list-section {
+    display: none;
+  }
+
+  h3.list-header.all {
+    background-color: transparent;
+    padding: 5px 5px;
+    width: 100%;
+    letter-spacing: 2px;
+    text-align: center;
+    background-color: var(--surface);
+    width: auto;
+    border-radius: 5px;
+    letter-spacing: 2px;
+  }
+
   ul.watchlist {
     display: flex;
-    flex-direction: row;
-    overflow-x: auto;
     padding: 0;
     mask-image: none;
     /* Hide scrollbar */
-  
-  }
-
-  ul.watchlist li {
-    flex: 0 0 100%;
-    height: max-content;
-  }
-
-  .watchlist-list-section {
-    height: max-content;
-    border: 1px solid var(--border);
-    padding: 10px;
-    border-radius: 5px;
   }
 }

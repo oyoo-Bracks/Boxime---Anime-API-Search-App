@@ -140,6 +140,8 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
 
 .anime-entry-card.card-view .anime-entry-poster {
   width: 100%;
+  /*HEYYYYYY HEYYYYYY HEYYYYYYYYY aspcect ratio, the onekeeping the poster sizing issue*/
+
   aspect-ratio: 4 / 4.6;
   overflow: hidden;
   border-radius: 0;

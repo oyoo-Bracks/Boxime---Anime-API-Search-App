@@ -183,6 +183,19 @@ export function WatchlistPage({
     filteredAnimeIds.has(anime.id),
   );
 
+  const filteredAllAnime = watchlistAnimeToDisplay.filter((anime) => {
+    const entry = entries.find((entry) => entry.anime_id === anime.id);
+
+    if (!entry) return false;
+
+    return (
+      displayedStatus.includes("all") ||
+      displayedStatus.includes(
+        entry.status.toLowerCase() as WatchlistDisplayStatus,
+      )
+    );
+  });
+
   const matchingStatuses = useMemo(() => {
     const filteredIds = new Set(
       watchlistAnimeToDisplay.map((anime) => anime.id),
@@ -388,6 +401,34 @@ export function WatchlistPage({
             />
           ) : (
             <>
+              <WatchlistSection
+                status="all"
+                sectionTitle="All"
+                sectionClassName="watchlist-all-section"
+                animeList={filteredAllAnime}
+                operationMode={operationMode}
+                isLoading={isLoading}
+                entries={entries}
+                onAnimeSelected={handleAnimeSelected}
+                error={error}
+                watchlistSortOptions={watchlistSortOption}
+                displayedStatus={displayedStatus}
+                onDelete={handleRemoveFromWatchlist}
+                skipWatchlistDeleteConfirmation={
+                  skipWatchlistDeleteConfirmation
+                }
+                setSkipWatchlistDeleteConfirmation={
+                  setSkipWatchlistDeleteConfirmation
+                }
+                skipFavoriteRemovalConfirmation={
+                  skipFavoriteRemovalConfirmation
+                }
+                setSkipFavoriteRemovalConfirmation={
+                  setSkipFavoriteRemovalConfirmation
+                }
+                onSectionHeaderClick={handleSectionHeaderClick}
+              />
+
               {[
                 {
                   status: "watching",

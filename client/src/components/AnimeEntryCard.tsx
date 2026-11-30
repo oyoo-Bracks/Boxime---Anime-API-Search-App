@@ -255,7 +255,8 @@ export function AnimeEntryCard({
         </span>
         <span className="anime-entry-airing-status">
           {anime.status
-            ? BoximeAiringStatusLabel[anime.status]
+
+            ? "Status: " + BoximeAiringStatusLabel[anime.status]
             : "No status available"}
         </span>
         <span
@@ -275,7 +276,7 @@ export function AnimeEntryCard({
         {watchlistSortOptions === "recentlyAdded" && (
           <span className="entry-crud-date anime-entry-date-added">
             {entry.added_at
-              ? `Added on: ${dateDisplayFormat(entry.added_at)}`
+              ? `Added: ${dateDisplayFormat(entry.added_at)}`
               : "No date added available"}
           </span>
         )}
@@ -283,7 +284,7 @@ export function AnimeEntryCard({
         {watchlistSortOptions === "recentlyUpdated" && (
           <span className="entry-crud-date anime-entry-date-updated">
             {entry.updated_at
-              ? `Last Update: ${dateDisplayFormat(entry.updated_at)}`
+              ? `Updated: ${dateDisplayFormat(entry.updated_at)}`
               : "No date added available"}
           </span>
         )}
