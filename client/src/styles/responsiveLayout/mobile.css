@@ -140,7 +140,7 @@
     grid-template-rows: auto auto;
     grid-template-areas:
       "genre-format-filters genre-format-filters"
-      "clear-format-filters filter-submit ";
+      "filter-submit filter-submit ";
     padding: 0;
     margin: 0;
     width: 100%;
@@ -201,15 +201,14 @@
 
   button.filter-action-button {
     grid-area: filter-submit;
-    width: 100%;
   }
 
   div.format-filters {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
 
     width: 100%;
-    justify-content: center;
+    justify-items: end;
   }
 
   .genre-popup {
@@ -220,6 +219,7 @@
   button.clear-format-filters {
     grid-area: clear-format-filters;
     align-self: center;
+    display: none;
   }
 
   .search-section {
@@ -250,12 +250,13 @@
   .watchlist-controller {
     display: grid;
     grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
     grid-template-areas:
       "watchlist-searchSectionMobile watchlist-searchSectionMobile"
       " watchlist-filterControlsMobile watchlist-filterControlsMobile"
-      "watchlist-sortMobile watchlistSelectionsMobile"
-      "watchlist-indicatorMobile watchlist-indicatorMobile";
+      "watchlist-indicatorMobile watchlist-indicatorMobile"
+      "watchlistSelectionsMobile watchlistSelectionsMobile"
+      "watchlist-sortMobile watchlist-sortMobile";
   }
 
   .watchlist-search-form .search-button {
@@ -278,6 +279,7 @@
 
   .watchlist-controller .filter-controls {
     grid-area: watchlist-filterControlsMobile;
+    flex-direction: column-reverse;
   }
 
   .watchlist-controller .sort-control {
@@ -289,9 +291,9 @@
   }
 
   .watchlist-main-content {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(5, 1fr);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
   }
 
   .watchlist-search-form .search-input {
@@ -302,7 +304,8 @@
   .watchlist-selections {
     border: 0;
     display: flex;
-    width: 100%;
+    width: auto;
+    justify-content: center;
   }
   .status-selections {
     display: none;
@@ -310,22 +313,25 @@
 
   .mode-view-selections {
     display: flex;
-    flex-direction: row;
     gap: 5px;
-    padding: 0 5px;
-    width: 100%;
+    padding: 0;
     border: 1px solid var(--border);
     border-radius: 5px;
+    width: auto;
   }
 
   .view-selection {
     display: flex;
     flex-direction: column;
+    padding: 5px;
+    align-items: end;
   }
 
   .mode-selection {
     display: flex;
     flex-direction: column;
+    border-left: 1px dashed var(--border);
+    align-items: end;
   }
 
   .watchlist-list-section {
@@ -339,7 +345,18 @@
     padding: 0;
     mask-image: none;
     /* Hide scrollbar */
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* Older Edge / IE */
+  
+  }
+
+  ul.watchlist li {
+    flex: 0 0 100%;
+    height: max-content;
+  }
+
+  .watchlist-list-section {
+    height: max-content;
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 5px;
   }
 }
