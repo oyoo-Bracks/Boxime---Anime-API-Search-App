@@ -295,9 +295,9 @@ span.sequel-format {
   color: var(--text);
   font-size: 16px;
   gap: 10px;
+
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   overflow-y: auto;
   mask-image: linear-gradient(
     to bottom,
@@ -306,6 +306,29 @@ span.sequel-format {
     black calc(100% - 10px),
     transparent 100%
   );
+}
+
+.modal-anime-genres::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+.modal-poster-container-in-description {
+  display: none;
+}
+
+.modal-poster-image-mobile {
+  display: none;
+}
+
+.mobile-episode-selection-container {
+  display: none;
 }
 
 .modal-error-container {
@@ -361,7 +384,12 @@ select#select-status option {
 }
 
 select#select-status option:checked {
+  color: var(--accent);
+}
+
+select#select-status option.current{
   color: var(--accent-strong);
+
 }
 
 select#select-status option:not(:checked):hover {
@@ -646,6 +674,7 @@ select#select-status option:hover {
   grid-area: genres;
   min-width: 0;
   overflow-wrap: anywhere;
+  position: relative;
 }
 
 .modal-action-buttons-container {
@@ -656,7 +685,7 @@ select#select-status option:hover {
 }
 
 .watchlist-save-button {
-  padding: 3px;
+  padding: 3px 5px;
   min-width: auto;
   width: 99px;
   max-width: 100%;
@@ -669,6 +698,12 @@ select#select-status option:hover {
     background-color 0.2s ease,
     color 0.2s ease,
     transform 0.2s ease;
+    word-break: break-word;
+    white-space: nowrap;
+}
+
+button.watchlist-save-button.mobile {
+  display: none;
 }
 
 .modal-remove-from-watchlist-button {

@@ -1,4 +1,4 @@
-@media (max-width: 1500px) {
+@media (max-width: 1200px) {
   .app {
     display: flex;
     flex-direction: column;
@@ -522,8 +522,6 @@
     overscroll-behavior: auto;
   }
 
-  
-
   .anime-entry-card.card-view .anime-entry-data {
     display: grid;
     grid-template-columns: auto auto;
@@ -621,5 +619,321 @@
     padding: 0;
     mask-image: none;
     /* Hide scrollbar */
+  }
+
+  .anime-modal.non-entry-modal {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "modal-poster"
+      "modal-details"
+      "modal-actions";
+    gap: 5px;
+  }
+
+  .anime-modal {
+    padding: 10px;
+    max-width: calc(100vw - 30px);
+    width: 100%;
+    height: auto;
+    max-height: 90dvh;
+    align-self: start;
+    margin-top: 20px;
+  }
+
+  .modal-poster-container-in-description {
+    height: clamp(20dvh, 44.5dvh, 44dvh);
+    width: fit-content;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+  }
+
+  .in-description-poster-label {
+    text-align: center;
+  }
+
+  .in-description-label-and-poster-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .in-description-label-and-poster-container.in-watchlist
+    .modal-poster-container-in-description {
+    height: clamp(20dvh, 31dvh, 400px);
+  }
+
+  .in-description-poster-label {
+    width: fit-content;
+    background-color: var(--border);
+    padding: 2px 3px;
+    border-radius: 4px;
+  }
+
+  .modal-poster-image-in-description {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 5px;
+  }
+
+  .modal-poster-image {
+    display: none;
+  }
+
+  .modal-poster-image-mobile {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .entry-modal .modal-poster-container {
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 19/4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  button.episode-button-mobile {
+    width: auto;
+    padding: 3px 5px;
+    justify-self: center;
+    border: 1px dashed var(--muted);
+    background-color: var(--darker-background);
+    color: var(--text);
+    font-family: var(--main-font);
+    border-radius: 4px;
+  }
+
+  .mobile-episode-selection-container {
+    display: grid;
+    grid-template-columns: auto auto;
+    position: relative;
+    gap: 5px;
+  }
+
+  fieldset.watchlist-modal-progress {
+    display: none;
+  }
+
+  div.watchlist-modal-progress-mobile {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 100%;
+
+    border: 1px solid rgb(159, 171, 199);
+    border-radius: 5px;
+    padding: 10px;
+
+    gap: 5px;
+    background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1000;
+  }
+
+  .non-entry-modal-error-and-actions-container {
+    display: flex;
+    gap: 10px;
+    grid-area: modal-actions;
+  }
+
+  .anime-modal h2#modal-anime-title {
+    font-size: 1.2rem;
+    padding: 5px;
+    border: 1px dashed var(--text);
+    border-radius: 5px;
+  }
+
+  .anime-modal.entry-modal {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "entry-modal-poster"
+      "entry-modal-details"
+      "entry-modal-actions";
+
+    width: 100%;
+  }
+
+  .entry-modal .modal-poster-container {
+    grid-area: entry-modal-poster;
+  }
+
+  .entry-modal .modal-details {
+    grid-area: entry-modal-details;
+    width: 100%;
+  }
+
+  .entry-modal .modal-watchlist-actions {
+    grid-area: entry-modal-actions;
+  }
+
+  .entry-dates-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .entry-dates-container p {
+    text-align: center;
+  }
+
+  .entry-modal .modal-action-buttons-container {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "entryDatesMobile entryDatesMobile"
+      "delete-buttomMobile save-buttonMobile";
+    row-gap:10px;
+    column-gap: 5px;
+  }
+
+  button.modal-remove-from-watchlist-button {
+    grid-area: delete-buttomMobile;
+  }
+
+  .entry-modal .modal-error-and-dates-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    grid-area: entryDatesMobile;
+  }
+
+  .modal-error-container {
+    margin-bottom: 5px;
+  }
+
+  .entry-modal .status-select-save-fav-button-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "status-selectMobile fav-buttonMobile";
+    gap: 5px;
+    position: relative;
+  }
+
+  .entry-modal .status-select-save-fav-button-container::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .entry-modal .status-select-container {
+    grid-area: status-selectMobile;
+    height: 30px;
+    justify-content: center;
+  }
+
+  #select-status {
+    height: 100%;
+  }
+
+  .entry-modal .entry-modal-fav-mark-button-container {
+    grid-area: fav-buttonMobile;
+    justify-content: center;
+  }
+
+  .episode-list-overlay {
+    align-self: center;
+    justify-self: center;
+  }
+
+  .non-entry-modal .watchlist-mark-as-favorite-button {
+    display: none;
+  }
+
+  .entry-modal button.watchlist-save-button {
+    display: none;
+  }
+
+  .entry-modal button.watchlist-save-button.mobile {
+    display: block;
+    grid-area: save-buttonMobile;
+    justify-self: end;
+    flex-wrap: nowrap;
+    word-wrap: normal;
+    white-space: nowrap;
+  }
+
+  .anime-modal.entry-modal label.watchlist-modal-status {
+    display: none;
+  }
+
+  .anime-modal span,
+  .modal-anime-genres,
+  p,
+  button.watchlist-add-button {
+    font-size: 15px;
+  }
+
+  .non-entry-modal .modal-poster-container {
+    height: 100%;
+    grid-area: modal-poster;
+    aspect-ratio: 19/4;
+  }
+
+  .non-entry-modal .modal-details {
+    max-height: 100%;
+    height: auto;
+    grid-area: modal-details;
+    grid-template-rows: auto auto auto auto auto;
+  }
+
+  .non-entry-modal .modal-anime-description {
+    height: auto;
+    max-height: 100%;
+  }
+
+  .hero-search {
+    width: 100%;
+  }
+
+  .non-entry-modal-actions-container {
+    align-self: center;
+  }
+
+  button.watchlist-mark-as-favorite-button {
+    border-radius: 4px;
+    padding: 3px 5px;
+  }
+
+  button.watchlist-add-button {
+    border: 1px solid var(--accent);
+  }
+
+  .non-entry-modal-actions-container button {
+    padding: 10px 10px !important;
+  }
+
+  button.modal-close {
+    background: var(--accent-strong);
+    border: 2px solid var(--surface-raised);
+    right: 6px;
+    top: 6px;
+  }
+
+  button.modal-close svg {
+    width: 20px;
+    height: 20px;
   }
 }

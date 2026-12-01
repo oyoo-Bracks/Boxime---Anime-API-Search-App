@@ -7,7 +7,7 @@ import {
   BoximeFormatLabel,
   type AniListAnimeRelation,
 } from "../types/anime";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import "../styles/animeModal.css";
 import type { WatchlistEntry } from "../api/watchlist";
@@ -95,6 +95,8 @@ export function AnimeModal({
     watchlistEntry?.progress ?? 0,
   );
 
+  const [isEpisodeListOpen, setIsEpisodeListOpen] = useState(false);
+
   const [confirmationAction, setConfirmationAction] = useState<
     "remove-watchlist" | "remove-favorite" | null
   >(null);
@@ -174,7 +176,6 @@ export function AnimeModal({
       const success = await handleWatchlistToggle();
       showNotification("Anime removed from watchlist.", "success");
 
-
       if (!success) return;
     }
 
@@ -204,6 +205,27 @@ export function AnimeModal({
     setConfirmationAction("remove-favorite");
     dialog.open();
   }
+
+  const episodeListRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isEpisodeListOpen) return;
+
+    function handleClickOutside(event: PointerEvent) {
+      if (
+        episodeListRef.current &&
+        !episodeListRef.current.contains(event.target as Node)
+      ) {
+        setIsEpisodeListOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleClickOutside);
+    };
+  }, [isEpisodeListOpen]);
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
@@ -304,27 +326,49 @@ export function AnimeModal({
                 <span>No poster available</span>
               </div>
             ) : (
-              <img
-                className="modal-poster-image"
-                src={
-                  anime.coverImage.extraLarge
-                    ? anime.coverImage.extraLarge
-                    : anime.coverImage.large || undefined
-                }
-                alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-                onLoad={(event) => {
-                  console.log("Loaded image URL:", event.currentTarget.src);
-                  console.log("Image dimensions:", {
-                    width: event.currentTarget.naturalWidth,
-                    height: event.currentTarget.naturalHeight,
-                  });
-                  console.log("large: ", anime.coverImage.large);
-                  console.log("extraLarge: ", anime.coverImage.extraLarge);
-                }}
-                onError={() => {
-                  setModalPosterFailedToLoad(true);
-                }}
-              />
+              <>
+                <img
+                  className="modal-poster-image"
+                  src={
+                    anime.coverImage.extraLarge
+                      ? anime.coverImage.extraLarge
+                      : anime.coverImage.large || undefined
+                  }
+                  alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                  onLoad={(event) => {
+                    console.log("Loaded image URL:", event.currentTarget.src);
+                    console.log("Image dimensions:", {
+                      width: event.currentTarget.naturalWidth,
+                      height: event.currentTarget.naturalHeight,
+                    });
+                  }}
+                  onError={() => {
+                    setModalPosterFailedToLoad(true);
+                  }}
+                />
+
+                <img
+                  className="modal-poster-image-mobile"
+                  src={
+                    anime.bannerImage
+                      ? anime.bannerImage
+                      : anime.coverImage.extraLarge ||
+                        anime.coverImage.large ||
+                        undefined
+                  }
+                  alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                  onLoad={(event) => {
+                    console.log("Loaded image URL:", event.currentTarget.src);
+                    console.log("Image dimensions:", {
+                      width: event.currentTarget.naturalWidth,
+                      height: event.currentTarget.naturalHeight,
+                    });
+                  }}
+                  onError={() => {
+                    setModalPosterFailedToLoad(true);
+                  }}
+                />
+              </>
             )}
           </div>
 
@@ -471,6 +515,47 @@ export function AnimeModal({
                   )}
                 </div>
               )}
+
+              {(!isInWatchlist || isInWatchlist) && (
+                <div
+                  className={`in-description-label-and-poster-container ${isInWatchlist ? "in-watchlist" : ""}`}
+                >
+                  <p className="in-description-poster-label">Cover Image: </p>
+                  <div className="modal-poster-container-in-description">
+                    {modalPosterFailedToLoad ||
+                    (!anime.coverImage.extraLarge &&
+                      !anime.coverImage.large) ? (
+                      <div className="modal-poster-fallback" aria-hidden="true">
+                        <span>BOXIME</span>
+                        <span>No poster available</span>
+                      </div>
+                    ) : (
+                      <img
+                        className="modal-poster-image-in-description"
+                        src={
+                          anime.coverImage.extraLarge
+                            ? anime.coverImage.extraLarge
+                            : anime.coverImage.large || undefined
+                        }
+                        alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                        onLoad={(event) => {
+                          console.log(
+                            "Loaded image URL:",
+                            event.currentTarget.src,
+                          );
+                          console.log("Image dimensions:", {
+                            width: event.currentTarget.naturalWidth,
+                            height: event.currentTarget.naturalHeight,
+                          });
+                        }}
+                        onError={() => {
+                          setModalPosterFailedToLoad(true);
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -543,7 +628,7 @@ export function AnimeModal({
                         )
                       }
                     >
-                      <option className="current" value="PLANNING">
+                      <option className={``} value="PLANNING">
                         Planning
                       </option>
                       <option value="WATCHING">Watching</option>
@@ -626,6 +711,73 @@ export function AnimeModal({
                     </div>
                   )}
                 </fieldset>
+
+                <div
+                  ref={episodeListRef}
+                  className="mobile-episode-selection-container"
+                >
+                  <div className="episode-list-overlay">
+                    <p>
+                      {" "}
+                      Watched ({selectedProgress}
+                      {anime.episodes !== null ? ` / ${anime.episodes}` : ""})
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setIsEpisodeListOpen((prev) => !prev)}
+                    className="episode-button-mobile"
+                  >
+                    Episode List
+                  </button>
+                  {isEpisodeListOpen && (
+                    <div className="watchlist-modal-progress-mobile">
+                      <legend>
+                        Episodes watched ({selectedProgress}
+                        {anime.episodes !== null ? ` / ${anime.episodes}` : ""})
+                      </legend>
+
+                      {anime.episodes === null ? (
+                        <p>Episode count unavailable.</p>
+                      ) : (
+                        <div className="watchlist-episode-list">
+                          {Array.from(
+                            { length: anime.episodes },
+                            (_, index) => index + 1,
+                          ).map((episode) => {
+                            const isSaved = episode <= watchlistEntry!.progress;
+                            const isSelected = episode <= selectedProgress;
+                            const isNewSelection = isSelected && !isSaved;
+                            const isNextEpisode =
+                              episode === selectedProgress + 1;
+
+                            return (
+                              <label
+                                className={`episode-label ${
+                                  isSaved ? "watched" : ""
+                                } ${isNewSelection || isSelected ? "selected" : ""}`}
+                                key={episode}
+                              >
+                                <input
+                                  className={`episode-checkbox ${
+                                    isSaved ? "watched" : ""
+                                  } ${isNewSelection || isSelected ? "selected" : ""}`}
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  disabled={!isSelected && !isNextEpisode}
+                                  onChange={() =>
+                                    handleEpisodeSelection(episode)
+                                  }
+                                />
+                                Episode {episode}
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <div className="modal-action-buttons-container">
                   <button
                     type="button"
@@ -636,6 +788,15 @@ export function AnimeModal({
                     {isUpdatingWatchlist
                       ? "Removing..."
                       : "Remove from watchlist"}
+                  </button>
+
+                  <button
+                    className="watchlist-save-button mobile"
+                    type="button"
+                    onClick={handleSaveChanges}
+                    disabled={!hasUnsavedChanges || isSaving}
+                  >
+                    {isSaving ? "Saving..." : "Save changes"}
                   </button>
 
                   <div className="modal-error-and-dates-container">
@@ -650,11 +811,10 @@ export function AnimeModal({
 
                     <div className="entry-dates-container">
                       <p>
-                        Added on: {dateDisplayFormat(watchlistEntry?.added_at)}
+                        Added: {dateDisplayFormat(watchlistEntry?.added_at)}
                       </p>
                       <p>
-                        Updated on:{" "}
-                        {dateDisplayFormat(watchlistEntry?.updated_at)}
+                        Updated: {dateDisplayFormat(watchlistEntry?.updated_at)}
                       </p>
                     </div>
                   </div>
