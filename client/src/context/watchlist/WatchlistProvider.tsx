@@ -10,6 +10,7 @@ import { useAnime } from "../../hooks/useAnime";
 import { type ReactNode, useEffect, useState } from "react";
 import type { WatchlistSortOptions } from "../../types/anime";
 import { useWatchlistCatalog } from "../../hooks/useWatchlistCatalog";
+import {useScreenSize} from "../../hooks/useScreenSize";
 
 type WatchlistProviderProps = {
   children: ReactNode;
@@ -26,6 +27,8 @@ export function WatchlistProvider({
     animeData.heroAnimeCache,
     animeData.handleHeroAnimeCacheChange
   );
+const { isMobile } = useScreenSize();
+
   const { genres } = animeData;
   const [watchlistSortOption, setWatchlistSortOption] =
     useState<WatchlistSortOptions>("recentlyAdded");
@@ -119,6 +122,7 @@ export function WatchlistProvider({
         setWatchlistSortOption,
         relatedAnimeCache: animeData.relatedAnimeCache,
         watchlistAnimeToDisplay,
+        isMobile,
       }}
     >
       {children}

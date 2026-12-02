@@ -69,6 +69,7 @@ export function WatchlistPage({
     isAllManuallySelected,
     handleSectionHeaderClick,
     handleMobileDisplayedStatusChange,
+    isMobile,
   } = useWatchlistContext();
 
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
@@ -88,10 +89,6 @@ export function WatchlistPage({
   const { handleOpenRelatedAnime, prefetchRelatedAnime } = useRelatedAnime(
     openAnimeModal,
     relatedAnimeCache,
-  );
-
-  const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia("(max-width: 1200px)").matches,
   );
 
   const fetchedAnime = animeData.anime;
@@ -190,6 +187,8 @@ export function WatchlistPage({
   );
 
   const filteredAllAnime = allAnime.filter((anime) => {
+    if (!filteredAnimeIds.has(anime.id)) return false;
+
     const entry = entries.find((entry) => entry.anime_id === anime.id);
 
     if (!entry) return false;
@@ -291,20 +290,6 @@ export function WatchlistPage({
     setIsAllManuallySelected,
     isMobile,
   ]);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 1200px)");
-
-    function handleMediaChange(event: MediaQueryListEvent) {
-      setIsMobile(event.matches);
-    }
-
-    mediaQuery.addEventListener("change", handleMediaChange);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleMediaChange);
-    };
-  }, []);
 
   return (
     <main className="watchlist-page">

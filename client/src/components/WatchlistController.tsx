@@ -15,6 +15,7 @@ import {
 } from "../hooks/useWatchlistController.ts";
 import { ViewToggle } from "./ViewToggle.tsx";
 import { ResultCount } from "./ResultCount.tsx";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 
 type WatchlistControllerProps = {
   formatOptions: BoximeFormatOptions[];
@@ -100,6 +101,8 @@ export function WatchlistController({
     submittedFormatOptions.length > 0 ||
     submittedGenreOptions.length > 0;
 
+  const { isMobile } = useWatchlistContext();
+
   return (
     <div className="watchlist-controller">
       <div className={`search-section ${submittedQuery ? "submitted" : ""}`}>
@@ -164,271 +167,295 @@ export function WatchlistController({
         onWatchlistSortChange={onWatchlistSortChange}
       />
 
-      <FilterIndicator
-        onGenreClear={onGenreClear}
-        className="watchlist-indicators"
-        genreOptions={genreOptions}
-      />
+      {!isMobile && (
+        <FilterIndicator
+          onGenreClear={onGenreClear}
+          className="watchlist-indicators"
+          genreOptions={genreOptions}
+        />
+      )}
 
       {searchMode === "watchlist" ? (
-        <div className="watchlist-selections">
-          <div className="mode-view-selections">
-            <div className="view-selection">
-              <label>
-                Compact
-                <input
-                  type="radio"
-                  name="view"
-                  value="compact"
-                  checked={entryCardViewMode === "compact"}
-                  onChange={() => setEntryCardViewMode("compact")}
-                />
-              </label>
-              <label>
-                Card
-                <input
-                  type="radio"
-                  name="view"
-                  value="card"
-                  checked={entryCardViewMode === "card"}
-                  onChange={() => setEntryCardViewMode("card")}
-                />
-              </label>
+        <>
+          <div className="watchlist-selections">
+            <div className="mode-view-selections">
+              <div className="view-selection">
+                <label>
+                  Compact
+                  <input
+                    type="radio"
+                    name="view"
+                    value="compact"
+                    checked={entryCardViewMode === "compact"}
+                    onChange={() => setEntryCardViewMode("compact")}
+                  />
+                </label>
+                <label>
+                  Card
+                  <input
+                    type="radio"
+                    name="view"
+                    value="card"
+                    checked={entryCardViewMode === "card"}
+                    onChange={() => setEntryCardViewMode("card")}
+                  />
+                </label>
+              </div>
+              <div className="mode-selection">
+                <label>
+                  Normal Mode
+                  <input
+                    type="radio"
+                    name="mode"
+                    value="normal"
+                    checked={operationMode === "normal"}
+                    onChange={() => setOperationMode("normal")}
+                  />
+                </label>
+                <label>
+                  Organize Mode
+                  <input
+                    type="radio"
+                    name="mode"
+                    value="organize"
+                    checked={operationMode === "organize"}
+                    onChange={() => setOperationMode("organize")}
+                  />
+                </label>
+              </div>
             </div>
-            <div className="mode-selection">
+            <div className="status-selections">
+              {/* Desktop checkboxes */}
               <label>
-                Normal Mode
+                All
                 <input
-                  type="radio"
-                  name="mode"
-                  value="normal"
-                  checked={operationMode === "normal"}
-                  onChange={() => setOperationMode("normal")}
+                  type="checkbox"
+                  checked={displayedStatus.includes("all")}
+                  onChange={() => handleDisplayedStatusChange("all")}
                 />
               </label>
-              <label>
-                Organize Mode
+
+              <label
+                className={
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("watching") &&
+                  !displayedStatus.includes("watching")
+                    ? "has-matching-results"
+                    : ""
+                }
+              >
+                Watching
+                <input
+                  type="checkbox"
+                  checked={displayedStatus.includes("watching")}
+                  onChange={() => handleDisplayedStatusChange("watching")}
+                />
+              </label>
+
+              <label
+                className={
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("planning") &&
+                  !displayedStatus.includes("planning")
+                    ? "has-matching-results"
+                    : ""
+                }
+              >
+                Planning
+                <input
+                  type="checkbox"
+                  checked={displayedStatus.includes("planning")}
+                  onChange={() => handleDisplayedStatusChange("planning")}
+                />
+              </label>
+
+              <label
+                className={
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("paused") &&
+                  !displayedStatus.includes("paused")
+                    ? "has-matching-results"
+                    : ""
+                }
+              >
+                Paused
+                <input
+                  type="checkbox"
+                  checked={displayedStatus.includes("paused")}
+                  onChange={() => handleDisplayedStatusChange("paused")}
+                />
+              </label>
+
+              <label
+                className={
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("completed") &&
+                  !displayedStatus.includes("completed")
+                    ? "has-matching-results"
+                    : ""
+                }
+              >
+                Completed
+                <input
+                  type="checkbox"
+                  checked={displayedStatus.includes("completed")}
+                  onChange={() => handleDisplayedStatusChange("completed")}
+                />
+              </label>
+
+              <label
+                className={
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("dropped") &&
+                  !displayedStatus.includes("dropped")
+                    ? "has-matching-results"
+                    : ""
+                }
+              >
+                Dropped
+                <input
+                  type="checkbox"
+                  checked={displayedStatus.includes("dropped")}
+                  onChange={() => handleDisplayedStatusChange("dropped")}
+                />
+              </label>
+
+              {/* Mobile radio buttons */}
+              <label className="mobile-status-label">
+                All
                 <input
                   type="radio"
-                  name="mode"
-                  value="organize"
-                  checked={operationMode === "organize"}
-                  onChange={() => setOperationMode("organize")}
+                  name="mobile-status"
+                  checked={displayedStatus.includes("all")}
+                  onChange={() => handleMobileDisplayedStatusChange("all")}
+                />
+              </label>
+
+              <label
+                className={`mobile-status-label ${
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("watching") &&
+                  !displayedStatus.includes("watching")
+                    ? "has-matching-results"
+                    : ""
+                }`}
+              >
+                Watching
+                <input
+                  type="radio"
+                  name="mobile-status"
+                  checked={displayedStatus.includes("watching")}
+                  onChange={() => handleMobileDisplayedStatusChange("watching")}
+                />
+              </label>
+
+              <label
+                className={`mobile-status-label ${
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("planning") &&
+                  !displayedStatus.includes("planning")
+                    ? "has-matching-results"
+                    : ""
+                }`}
+              >
+                Planning
+                <input
+                  type="radio"
+                  name="mobile-status"
+                  checked={displayedStatus.includes("planning")}
+                  onChange={() => handleMobileDisplayedStatusChange("planning")}
+                />
+              </label>
+
+              <label
+                className={`mobile-status-label ${
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("paused") &&
+                  !displayedStatus.includes("paused")
+                    ? "has-matching-results"
+                    : ""
+                }`}
+              >
+                Paused
+                <input
+                  type="radio"
+                  name="mobile-status"
+                  checked={displayedStatus.includes("paused")}
+                  onChange={() => handleMobileDisplayedStatusChange("paused")}
+                />
+              </label>
+
+              <label
+                className={`mobile-status-label ${
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("completed") &&
+                  !displayedStatus.includes("completed")
+                    ? "has-matching-results"
+                    : ""
+                }`}
+              >
+                Completed
+                <input
+                  type="radio"
+                  name="mobile-status"
+                  checked={displayedStatus.includes("completed")}
+                  onChange={() =>
+                    handleMobileDisplayedStatusChange("completed")
+                  }
+                />
+              </label>
+
+              <label
+                className={`mobile-status-label ${
+                  hasSubmittedFilters &&
+                  !displayedStatus.includes("all") &&
+                  matchingStatuses.includes("dropped") &&
+                  !displayedStatus.includes("dropped")
+                    ? "has-matching-results"
+                    : ""
+                }`}
+              >
+                Dropped
+                <input
+                  type="radio"
+                  name="mobile-status"
+                  checked={displayedStatus.includes("dropped")}
+                  onChange={() => handleMobileDisplayedStatusChange("dropped")}
                 />
               </label>
             </div>
           </div>
-          <div className="status-selections">
-            {/* Desktop checkboxes */}
-            <label>
-              All
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("all")}
-                onChange={() => handleDisplayedStatusChange("all")}
-              />
-            </label>
-
-            <label
-              className={
-                hasSubmittedFilters &&
-                matchingStatuses.includes("watching") &&
-                !displayedStatus.includes("watching")
-                  ? "has-matching-results"
-                  : ""
-              }
-            >
-              Watching
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("watching")}
-                onChange={() => handleDisplayedStatusChange("watching")}
-              />
-            </label>
-
-            <label
-              className={
-                hasSubmittedFilters &&
-                matchingStatuses.includes("planning") &&
-                !displayedStatus.includes("planning")
-                  ? "has-matching-results"
-                  : ""
-              }
-            >
-              Planning
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("planning")}
-                onChange={() => handleDisplayedStatusChange("planning")}
-              />
-            </label>
-
-            <label
-              className={
-                hasSubmittedFilters &&
-                matchingStatuses.includes("paused") &&
-                !displayedStatus.includes("paused")
-                  ? "has-matching-results"
-                  : ""
-              }
-            >
-              Paused
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("paused")}
-                onChange={() => handleDisplayedStatusChange("paused")}
-              />
-            </label>
-
-            <label
-              className={
-                hasSubmittedFilters &&
-                matchingStatuses.includes("completed") &&
-                !displayedStatus.includes("completed")
-                  ? "has-matching-results"
-                  : ""
-              }
-            >
-              Completed
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("completed")}
-                onChange={() => handleDisplayedStatusChange("completed")}
-              />
-            </label>
-
-            <label
-              className={
-                hasSubmittedFilters &&
-                matchingStatuses.includes("dropped") &&
-                !displayedStatus.includes("dropped")
-                  ? "has-matching-results"
-                  : ""
-              }
-            >
-              Dropped
-              <input
-                type="checkbox"
-                checked={displayedStatus.includes("dropped")}
-                onChange={() => handleDisplayedStatusChange("dropped")}
-              />
-            </label>
-
-            {/* Mobile radio buttons */}
-            <label className="mobile-status-label">
-              All
-              <input
-                type="radio"
-                name="mobile-status"
-                checked={displayedStatus.includes("all")}
-                onChange={() => handleMobileDisplayedStatusChange("all")}
-              />
-            </label>
-
-            <label
-              className={`mobile-status-label ${
-                hasSubmittedFilters &&
-                !displayedStatus.includes("all") &&
-                matchingStatuses.includes("watching") &&
-                !displayedStatus.includes("watching")
-                  ? "has-matching-results"
-                  : ""
-              }`}
-            >
-              Watching
-              <input
-                type="radio"
-                name="mobile-status"
-                checked={displayedStatus.includes("watching")}
-                onChange={() => handleMobileDisplayedStatusChange("watching")}
-              />
-            </label>
-
-            <label
-              className={`mobile-status-label ${
-                hasSubmittedFilters &&
-                   !displayedStatus.includes("all") &&
-                matchingStatuses.includes("planning") &&
-                !displayedStatus.includes("planning")
-                  ? "has-matching-results"
-                  : ""
-              }`}
-            >
-              Planning
-              <input
-                type="radio"
-                name="mobile-status"
-                checked={displayedStatus.includes("planning")}
-                onChange={() => handleMobileDisplayedStatusChange("planning")}
-              />
-            </label>
-
-            <label
-              className={`mobile-status-label ${
-                hasSubmittedFilters &&
-                   !displayedStatus.includes("all") &&
-                matchingStatuses.includes("paused") &&
-                !displayedStatus.includes("paused")
-                  ? "has-matching-results"
-                  : ""
-              }`}
-            >
-              Paused
-              <input
-                type="radio"
-                name="mobile-status"
-                checked={displayedStatus.includes("paused")}
-                onChange={() => handleMobileDisplayedStatusChange("paused")}
-              />
-            </label>
-
-            <label
-              className={`mobile-status-label ${
-                hasSubmittedFilters &&
-                   !displayedStatus.includes("all") &&
-                matchingStatuses.includes("completed") &&
-                !displayedStatus.includes("completed")
-                  ? "has-matching-results"
-                  : ""
-              }`}
-            >
-              Completed
-              <input
-                type="radio"
-                name="mobile-status"
-                checked={displayedStatus.includes("completed")}
-                onChange={() => handleMobileDisplayedStatusChange("completed")}
-              />
-            </label>
-
-            <label
-              className={`mobile-status-label ${
-                hasSubmittedFilters &&
-                   !displayedStatus.includes("all") &&
-                matchingStatuses.includes("dropped") &&
-                !displayedStatus.includes("dropped")
-                  ? "has-matching-results"
-                  : ""
-              }`}
-            >
-              Dropped
-              <input
-                type="radio"
-                name="mobile-status"
-                checked={displayedStatus.includes("dropped")}
-                onChange={() => handleMobileDisplayedStatusChange("dropped")}
-              />
-            </label>
-          </div>
-        </div>
-      ) : (
-        <div className="watchlist-result-count-and-view-toggle-container">
-          <ResultCount animeToDisplay={animeToDisplay} />
-          <ViewToggle
-            viewMode={animeCardViewMode}
-            setViewMode={setAnimeCardViewMode}
+          <FilterIndicator
+            onGenreClear={onGenreClear}
+            className="watchlist-indicators"
+            genreOptions={genreOptions}
           />
-        </div>
+        </>
+      ) : (
+        <>
+          <div className="watchlist-result-count-and-view-toggle-container">
+            {!isMobile && <ResultCount animeToDisplay={animeToDisplay} />}
+            <ViewToggle
+              viewMode={animeCardViewMode}
+              setViewMode={setAnimeCardViewMode}
+            />
+          </div>
+
+          {isMobile && (
+            <div className="section-heading-watchlist">
+              <ResultCount animeToDisplay={animeToDisplay} />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

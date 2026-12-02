@@ -1,5 +1,6 @@
 import "../styles/filterIndicator.css";
 import { X } from "lucide-react";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext";
 
 
 type FilterIndicatorProps = {
@@ -15,6 +16,7 @@ export function FilterIndicator({
 }: FilterIndicatorProps) {
   const visibleGenres = genreOptions.slice(0, 3);
   const remainingGenresCount = genreOptions.length - visibleGenres.length;
+  const { isMobile } = useWatchlistContext();
 
   return (
     <div className={className} aria-label="Selected filters">
@@ -32,7 +34,7 @@ export function FilterIndicator({
           <X size={16} strokeWidth={5} />
         </button>
         <span className="selected-filters-label genre-label">
-          Selected Genres:
+          {isMobile ? "Genres:" : "Selected Genres:"}
         </span>
         <span className="selected-genres">
           {visibleGenres.join(", ")}

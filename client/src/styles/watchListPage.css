@@ -325,16 +325,16 @@ ul.watchlist.single-status:has(> :nth-child(2):last-child):not(.all-statuses) {
   justify-items: center;
 }
 
-ul.watchlist.single-status:has(> :nth-child(2):last-child) > li {
+ul.watchlist.single-status:has(> :nth-child(2):last-child):not(.all-statuses) > li {
   max-width: 550px;
   width: 100%;
 }
 
-ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:first-child {
+ul.watchlist.single-status:has(> :nth-child(2):last-child):not(.all-statuses) > li:first-child {
   justify-self: end;
 }
 
-ul.watchlist.single-status:has(> :nth-child(2):last-child) > li:last-child {
+ul.watchlist.single-status:has(> :nth-child(2):last-child):not(.all-statuses) > li:last-child {
   justify-self: start;
 }
 /*for single status , and two entries endline*/
@@ -345,6 +345,10 @@ ul.watchlist.single-status:has(> :nth-child(3):last-child):not(.all-statuses) {
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   width: 100%;
+}
+
+.in-description-label-and-poster-container {
+display:none;
 }
 
 /*for single status , and three entries endline*/

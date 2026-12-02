@@ -3,7 +3,8 @@ import "../styles/filterControl.css";
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useEffect } from "react";
-
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext";
+import { FilterIndicator } from "./FilterIndicator";
 type FilterControlsProps = {
   className?: string;
   formatOptions: BoximeFormatOptions[];
@@ -35,6 +36,7 @@ export function FilterControls({
 }: FilterControlsProps) {
   const [isGenrePopupOpen, setIsGenrePopupOpen] = useState(false);
   const genreFilterRef = useRef<HTMLDivElement>(null);
+  const { isMobile } = useWatchlistContext();
 
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
@@ -263,6 +265,14 @@ export function FilterControls({
         )}
       </div>
 
+      {isMobile && filterControlMode === "catalogFilter" && (
+        <FilterIndicator
+          genreOptions={genreOptions}
+          onGenreClear={onGenreClear}
+          className="filter-indicator"
+        />
+      )}
+
       {/* Apply filters */}
       {filterControlMode === "catalogFilter" ? (
         <button
@@ -274,6 +284,7 @@ export function FilterControls({
           disabled={!hasUnsubmittedChanges}
         >
           <div className="filter-icon"> </div>
+          {isMobile}
           <span>Filters</span>
         </button>
       ) : null}

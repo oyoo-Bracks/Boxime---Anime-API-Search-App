@@ -19,6 +19,7 @@ type WatchlistContextType = ReturnType<typeof useWatchlist> & {
   watchlistSortOption: WatchlistSortOptions;
   setWatchlistSortOption: (option: WatchlistSortOptions) => void;
   relatedAnimeCache: ReturnType<typeof useRelatedAnimeCache>;
+  isMobile: boolean;
 } & ReturnType<typeof useWatchlistController>;
 
 export const WatchlistContext = createContext<WatchlistContextType | undefined>(

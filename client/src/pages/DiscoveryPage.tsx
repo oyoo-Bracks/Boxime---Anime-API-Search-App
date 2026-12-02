@@ -61,6 +61,7 @@ export function DiscoveryPage({
     addToWatchlist,
     removeFromWatchlist,
     editWatchlistEntry: editWatchlistEntryFromContext,
+    isMobile,
   } = useWatchlistContext();
 
   const { showNotification } = useNotificationContext();
@@ -377,13 +378,15 @@ export function DiscoveryPage({
             {animeData.error ? (
               <p className="error-message">{animeData.error}</p>
             ) : (
-              <p
-                className={`loading-message ${animeData.isLoading ? "visible" : "invisible"}`}
-              >
-                {animeData.isLoading
-                  ? animeData.loadingMessage
-                  : "loading anime..."}
-              </p>
+              !isMobile && (
+                <p
+                  className={`loading-message ${animeData.isLoading ? "visible" : "invisible"}`}
+                >
+                  {animeData.isLoading
+                    ? animeData.loadingMessage
+                    : "loading anime..."}
+                </p>
+              )
             )}
           </div>
 
@@ -439,11 +442,13 @@ export function DiscoveryPage({
               </h2>
             </div>
 
-            <FilterIndicator
-              onGenreClear={search.handleGenreClear}
-              className="selected-filter-indicator"
-              genreOptions={search.genreOptions}
-            />
+            {!isMobile && (
+              <FilterIndicator
+                onGenreClear={search.handleGenreClear}
+                className="selected-filter-indicator"
+                genreOptions={search.genreOptions}
+              />
+            )}
 
             <ResultCount animeToDisplay={animeToDisplay} />
           </div>
