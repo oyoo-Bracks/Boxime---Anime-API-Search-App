@@ -42,6 +42,7 @@ export function WatchlistPage({
     planningAnime,
     pausedAnime,
     droppedAnime,
+    allAnime,
     searchMode,
     setSearchMode,
     operationMode,
@@ -89,6 +90,10 @@ export function WatchlistPage({
     relatedAnimeCache,
   );
 
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia("(max-width: 1200px)").matches,
+  );
+
   const fetchedAnime = animeData.anime;
 
   async function handleEditWatchlistEntry(
@@ -99,8 +104,8 @@ export function WatchlistPage({
     try {
       await editWatchlistEntryFromContext(animeId, status, progress);
     } catch (error) {
-      // The context hook already stores the error in updateError.
       console.error("Error editing watchlist entry:", error);
+      throw error;
     }
   }
 
@@ -184,7 +189,7 @@ export function WatchlistPage({
     filteredAnimeIds.has(anime.id),
   );
 
-  const filteredAllAnime = watchlistAnimeToDisplay.filter((anime) => {
+  const filteredAllAnime = allAnime.filter((anime) => {
     const entry = entries.find((entry) => entry.anime_id === anime.id);
 
     if (!entry) return false;
@@ -246,6 +251,8 @@ export function WatchlistPage({
   useEffect(() => {
     if (searchMode !== "watchlist") return;
 
+    if (isMobile && displayedStatus.includes("all")) return;
+
     if (!hasSubmittedFilters) {
       if (isDisplayedStatusAutomatic) {
         handleAutomaticDisplayedStatusChange([]);
@@ -282,7 +289,22 @@ export function WatchlistPage({
     handleAutomaticDisplayedStatusChange,
     isAllManuallySelected,
     setIsAllManuallySelected,
+    isMobile,
   ]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 1200px)");
+
+    function handleMediaChange(event: MediaQueryListEvent) {
+      setIsMobile(event.matches);
+    }
+
+    mediaQuery.addEventListener("change", handleMediaChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleMediaChange);
+    };
+  }, []);
 
   return (
     <main className="watchlist-page">

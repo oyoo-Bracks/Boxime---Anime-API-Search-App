@@ -1,7 +1,8 @@
 
 import { readApiResponse } from "./readApiResponse";
+import {baseLAN_url} from "./auth";
 
-const FAVORITES_API_URL = "http://192.168.1.9:3000/api/favorites";
+const FAVORITES_API_URL = `${baseLAN_url}:3000/api/favorites`;
 
 export type FavoriteEntry = {
   anime_id: number;

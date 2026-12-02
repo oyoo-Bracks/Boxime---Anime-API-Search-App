@@ -201,8 +201,8 @@ export function useWatchlist(
   const pausedAnime = useMemo(
     () =>
       sortWatchlistAnime(
-        animeWatchlist.filter((anime) =>
-         statusByAnimeId.get(anime.id) === "PAUSED",
+        animeWatchlist.filter(
+          (anime) => statusByAnimeId.get(anime.id) === "PAUSED",
         ),
         entries,
         sortOption,
@@ -213,13 +213,18 @@ export function useWatchlist(
   const droppedAnime = useMemo(
     () =>
       sortWatchlistAnime(
-        animeWatchlist.filter((anime) =>
-          statusByAnimeId.get(anime.id) === "DROPPED",
+        animeWatchlist.filter(
+          (anime) => statusByAnimeId.get(anime.id) === "DROPPED",
         ),
         entries,
         sortOption,
       ),
     [animeWatchlist, statusByAnimeId, sortOption, entries],
+  );
+
+  const allAnime = useMemo(
+    () => sortWatchlistAnime(animeWatchlist, entries, sortOption),
+    [animeWatchlist, entries, sortOption],
   );
 
   return {
@@ -238,5 +243,6 @@ export function useWatchlist(
     planningAnime,
     pausedAnime,
     droppedAnime,
+    allAnime,
   };
 }

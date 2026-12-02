@@ -1,4 +1,5 @@
 import type { SubmitEvent } from "react";
+import {baseLAN_url} from "../api/auth";
 
 type SignUpFormProps = {
   onSignupSuccess?: () => Promise<void>;
@@ -32,7 +33,7 @@ export function SignUpForm({
 
     try {
       setIsSubmitting(true);
-      const response = await fetch("http://192.168.1.9:3000/api/auth/signup", {
+      const response = await fetch(`${baseLAN_url}:3000/api/auth/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

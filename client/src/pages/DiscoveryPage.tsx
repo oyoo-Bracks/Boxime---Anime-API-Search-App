@@ -217,6 +217,7 @@ export function DiscoveryPage({
       await editWatchlistEntryFromContext(animeId, status, progress);
     } catch (error) {
       console.error("Error editing watchlist entry:", error);
+      throw error;
     }
   }
 

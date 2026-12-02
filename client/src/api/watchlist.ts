@@ -1,5 +1,5 @@
-
 import { readApiResponse } from "./readApiResponse";
+import { baseLAN_url } from "./auth";
 
 export type WatchlistEntry = {
   anime_id: number;
@@ -23,7 +23,7 @@ type ApiMessageResponse = {
   message?: string;
 };
 
-const WATCHLIST_API_URL = "http://192.168.1.9:3000/api/watchlist";
+const WATCHLIST_API_URL = `${baseLAN_url}:3000/api/watchlist`;
 
 export async function addAnimeToWatchlist(
   animeId: number,
@@ -57,9 +57,7 @@ export async function addAnimeToWatchlist(
   return result.entry;
 }
 
-export async function removeAnimeFromWatchlist(
-  animeId: number,
-): Promise<void> {
+export async function removeAnimeFromWatchlist(animeId: number): Promise<void> {
   const response = await fetch(`${WATCHLIST_API_URL}/${animeId}`, {
     method: "DELETE",
     credentials: "include",
@@ -89,6 +87,7 @@ export async function editAnimeWatchlistEntry(
   const result = await readApiResponse<WatchlistEntryResponse>(response);
 
   if (!response.ok || !result.entry) {
+    console.log("throwinf saving error");
     throw new Error(result.message ?? "Could not update your watchlist entry.");
   }
 

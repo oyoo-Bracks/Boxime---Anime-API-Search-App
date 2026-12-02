@@ -174,9 +174,15 @@ export function AnimeModal({
   async function handleConfirmation() {
     if (confirmationAction === "remove-watchlist") {
       const success = await handleWatchlistToggle();
-      showNotification("Anime removed from watchlist.", "success");
 
-      if (!success) return;
+      if (success) {
+        showNotification("Anime removed from watchlist.", "success");
+      }
+
+      if (!success) {
+        showNotification("Failed to remove anime from watchlist.", "error");
+        return;
+      }
     }
 
     if (confirmationAction === "remove-favorite") {
@@ -631,10 +637,30 @@ export function AnimeModal({
                       <option className={``} value="PLANNING">
                         Planning
                       </option>
-                      <option value="WATCHING">Watching</option>
-                      <option value="COMPLETED">Completed</option>
-                      <option value="PAUSED">Paused</option>
-                      <option value="DROPPED">Dropped</option>
+                      <option
+                        className={`${watchlistEntry?.status?.toLowerCase() === "watching" ? "current" : ""}`}
+                        value="WATCHING"
+                      >
+                        Watching
+                      </option>
+                      <option
+                        className={`${watchlistEntry?.status?.toLowerCase() === "completed" ? "current" : ""}`}
+                        value="COMPLETED"
+                      >
+                        Completed
+                      </option>
+                      <option
+                        className={`${watchlistEntry?.status?.toLowerCase() === "paused" ? "current" : ""}`}
+                        value="PAUSED"
+                      >
+                        Paused
+                      </option>
+                      <option
+                        className={`${watchlistEntry?.status?.toLowerCase() === "dropped" ? "current" : ""}`}
+                        value="DROPPED"
+                      >
+                        Dropped
+                      </option>
                     </select>
                   </div>
                   <button
@@ -817,6 +843,15 @@ export function AnimeModal({
                         Updated: {dateDisplayFormat(watchlistEntry?.updated_at)}
                       </p>
                     </div>
+                  </div>
+
+                  <div className="modal-error-container-mobile">
+                    {" "}
+                    {(updateError || favoriteError) && (
+                      <p className="error" role="alert">
+                        Error: {updateError || favoriteError}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

@@ -325,7 +325,16 @@ export function WatchlistController({
               />
             </label>
 
-            <label className="mobile-status-label">
+            <label
+              className={`mobile-status-label ${
+                hasSubmittedFilters &&
+                !displayedStatus.includes("all") &&
+                matchingStatuses.includes("watching") &&
+                !displayedStatus.includes("watching")
+                  ? "has-matching-results"
+                  : ""
+              }`}
+            >
               Watching
               <input
                 type="radio"
@@ -335,7 +344,16 @@ export function WatchlistController({
               />
             </label>
 
-            <label className="mobile-status-label">
+            <label
+              className={`mobile-status-label ${
+                hasSubmittedFilters &&
+                   !displayedStatus.includes("all") &&
+                matchingStatuses.includes("planning") &&
+                !displayedStatus.includes("planning")
+                  ? "has-matching-results"
+                  : ""
+              }`}
+            >
               Planning
               <input
                 type="radio"
@@ -345,7 +363,16 @@ export function WatchlistController({
               />
             </label>
 
-            <label className="mobile-status-label">
+            <label
+              className={`mobile-status-label ${
+                hasSubmittedFilters &&
+                   !displayedStatus.includes("all") &&
+                matchingStatuses.includes("paused") &&
+                !displayedStatus.includes("paused")
+                  ? "has-matching-results"
+                  : ""
+              }`}
+            >
               Paused
               <input
                 type="radio"
@@ -355,7 +382,16 @@ export function WatchlistController({
               />
             </label>
 
-            <label className="mobile-status-label">
+            <label
+              className={`mobile-status-label ${
+                hasSubmittedFilters &&
+                   !displayedStatus.includes("all") &&
+                matchingStatuses.includes("completed") &&
+                !displayedStatus.includes("completed")
+                  ? "has-matching-results"
+                  : ""
+              }`}
+            >
               Completed
               <input
                 type="radio"
@@ -365,7 +401,16 @@ export function WatchlistController({
               />
             </label>
 
-            <label className="mobile-status-label">
+            <label
+              className={`mobile-status-label ${
+                hasSubmittedFilters &&
+                   !displayedStatus.includes("all") &&
+                matchingStatuses.includes("dropped") &&
+                !displayedStatus.includes("dropped")
+                  ? "has-matching-results"
+                  : ""
+              }`}
+            >
               Dropped
               <input
                 type="radio"

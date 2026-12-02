@@ -17,7 +17,9 @@ type AuthResponse = {
   message?: string;
 };
 
-const AUTH_API_URL = "http://192.168.1.9:3000";
+export const baseLAN_url ="http://192.168.1.10"
+
+const AUTH_API_URL = `${baseLAN_url}:3000`;
 
 export async function getCurrentUser(): Promise<User | null> {
   const response = await fetch(`${AUTH_API_URL}/api/auth/me`, {

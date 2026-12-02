@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   NotificationContext,
@@ -20,7 +19,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     new Map(),
   );
 
- 
   const activateNotifications = useCallback(
     (items: Notification[], now: number) => {
       const visible = items
@@ -49,7 +47,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     },
     [],
   );
-
 
   const handleDismiss = useCallback(
     (id: number, resetRemaining: boolean) => {

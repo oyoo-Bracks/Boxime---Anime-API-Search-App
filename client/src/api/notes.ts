@@ -1,7 +1,8 @@
 
+import { baseLAN_url } from "./auth";
 import { readApiResponse } from "./readApiResponse";
 
-const NOTES_API_URL = "http://192.168.1.9:3000/api/notes";
+const NOTES_API_URL = `${baseLAN_url}:3000/api/notes`;
 
 export type Note = {
   id: number;

@@ -281,14 +281,14 @@ ul.watchlist.two-statuses {
 }
 
 /*for single status , and single entry*/
-ul.watchlist.single-status:has(> :only-child):has(.anime-entry-card.list-view) {
+ul.watchlist.single-status:has(> :only-child):has(.anime-entry-card.list-view):not(.all-statuses) {
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: repeat(5, 1fr);
   width: 100%;
 }
 
-ul.watchlist.single-status:has(> :only-child) li:only-child {
+ul.watchlist.single-status:has(> :only-child):not(.all-statuses) li:only-child {
   max-width: 550px;
   width: 100%;
   justify-self: center;
@@ -317,7 +317,7 @@ ul.watchlist.single-status:has(> :only-child) li:only-child {
 /*for single status , and single entry endline*/
 
 /*for single status , and two entries*/
-ul.watchlist.single-status:has(> :nth-child(2):last-child) {
+ul.watchlist.single-status:has(> :nth-child(2):last-child):not(.all-statuses) {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
@@ -402,6 +402,10 @@ ul.watchlist.single-status:has(> :nth-child(3):last-child):not(.all-statuses) {
 .watchlist-entry-open:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
+}
+
+.modal-error-container-mobile {
+  display: none;
 }
 
 .watchlist-poster {

@@ -14,7 +14,7 @@ export type Notification = {
   progressDelay?: number;
 };
 
-export const NOTIFICATION_DURATION = 3000;
+export const NOTIFICATION_DURATION = 2000;
 
 type NotificationContextType = {
   notifications: Notification[];

@@ -59,7 +59,7 @@
 * {
   margin: 0;
   box-sizing: border-box;
-  outline: 1px dotted tomato;
+  outline: 1px dotted rgba(255, 0, 0, 0.089);
   
 }
 

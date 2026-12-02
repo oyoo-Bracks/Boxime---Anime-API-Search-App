@@ -190,7 +190,7 @@
   letter-spacing: 0.5px;
   margin-bottom: 10px;
   text-decoration: none;
-  
+
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -232,15 +232,19 @@
   width: 100%;
 }
 
-.grid-view .anime-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--muted);
-  box-shadow: rgba(0, 0, 3, 0.644) 0 7px 20px 2px;
+@media (hover: hover) and (pointer: fine) {
+  .grid-view .anime-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--muted);
+    box-shadow: rgba(0, 0, 3, 0.644) 0 7px 20px 2px;
+  }
 }
 
-.list-view .anime-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--muted);
+@media (hover: hover) and (pointer: fine) {
+  .list-view .anime-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--muted);
+  }
 }
 
 .anime-details:focus-visible {
