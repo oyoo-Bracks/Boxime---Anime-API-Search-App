@@ -263,14 +263,15 @@
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
 
-  .watchlist-controller .filter-controls.watchlist-filters {
+  .watchlist-controller .filter-controls.watchlist-filters:has(button.filter-action-button) {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto minmax(34px, auto);
     grid-template-areas:
       "watchlist-mode-filters watchlist-mode-filters"
       "watchlist-mode-selected-genres watchlist-filter-submit";
-    gap: 5px;
+    row-gap: 10px;
+    column-gap: 5px;
     width: 100%;
     justify-content: normal;
   }
@@ -423,18 +424,21 @@
 
   .watchlist-controller:has(.watchlist-result-count-and-view-toggle-container) {
     grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto auto auto;
     grid-template-areas:
       "watchlist-searchSectionMobile watchlist-searchSectionMobile"
       " watchlist-filterControlsMobile watchlist-filterControlsMobile"
       "watchlist-sortMobile watchlistSelectionsMobile"
       "watchlist-indicator-and-result-count watchlist-indicator-and-result-count";
+      row-gap:10px;
+      column-gap: 5px;
   }
   .section-heading-watchlist {
     display: flex;
   
     grid-area: watchlist-indicator-and-result-count;
   align-items: center;
-    justify-content: center;
+    justify-content: end;
   }
 
   .watchlist-selections {
@@ -468,10 +472,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+
   }
 
   .watchlist-catalog-content {
     overscroll-behavior: auto;
+    border-top: 1px solid var(--border);
+    mask-image: none;
+    padding-top: 10px;
   }
 
   .watchlist-controller .filter-controls {
@@ -482,7 +490,6 @@
   .watchlist-controller .sort-control {
     grid-area: watchlist-sortMobile;
     display: flex;
-    align-items: center;
     justify-content: center;
 
   }
@@ -696,7 +703,7 @@
       "modal-poster"
       "modal-details"
       "modal-actions";
-    gap: 5px;
+    gap: 10px;
   }
 
   .site-footer {
@@ -778,7 +785,7 @@
   button.episode-button-mobile {
     width: auto;
     padding: 3px 5px;
-    justify-self: center;
+    justify-self: end;
     border: 1px dashed var(--muted);
     background-color: var(--darker-background);
     color: var(--text);
@@ -788,7 +795,7 @@
 
   .mobile-episode-selection-container {
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: 1fr auto;
     position: relative;
     gap: 5px;
   }
@@ -826,7 +833,7 @@
   .non-entry-modal-error-and-actions-container::before {
     content: "";
     position: absolute;
-    top: -5px;
+    top: -10px;
     left: 0;
     width: 100%;
     height: 1px;
@@ -867,8 +874,9 @@
 
   .entry-dates-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto auto;
     gap: 5px;
+    justify-content: space-between;
   }
 
   .entry-dates-container p {
@@ -929,7 +937,7 @@
   .entry-modal .status-select-container {
     grid-area: status-selectMobile;
     height: 30px;
-    justify-content: center;
+    justify-content: start;
   }
 
   #select-status {
@@ -938,7 +946,7 @@
 
   .entry-modal .entry-modal-fav-mark-button-container {
     grid-area: fav-buttonMobile;
-    justify-content: center;
+    justify-content: end;
   }
 
   .episode-list-overlay {

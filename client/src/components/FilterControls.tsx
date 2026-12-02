@@ -102,19 +102,8 @@ export function FilterControls({
     onGenreClear,
   ]);
 
-  const previousMode = useRef(filterControlMode);
 
-  useEffect(() => {
-    if (
-      filterControlMode === "watchlistFilter" &&
-      previousMode.current !== "watchlistFilter"
-    ) {
-      onFormatClear?.();
-      onGenreClear?.();
-    }
 
-    previousMode.current = filterControlMode;
-  }, [filterControlMode, onFormatClear, onGenreClear]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

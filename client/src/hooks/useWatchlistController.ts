@@ -38,11 +38,11 @@ export function useWatchlistController() {
   const [isAllManuallySelected, setIsAllManuallySelected] = useState(false);
 
   function handleDisplayedStatusChange(status: WatchlistDisplayStatus) {
-    setIsAllManuallySelected(status === "all");
-
     setIsDisplayedStatusAutomatic(false);
+
     if (status === "all") {
       setDisplayedStatus(["all"]);
+      setIsAllManuallySelected(true);
       return;
     }
 
@@ -58,9 +58,14 @@ export function useWatchlistController() {
       newStatuses.includes(status),
     );
 
-    setDisplayedStatus(
-      newStatuses.length === 0 || allStatusesSelected ? ["all"] : newStatuses,
-    );
+    if (newStatuses.length === 0 || allStatusesSelected) {
+      setDisplayedStatus(["all"]);
+      setIsAllManuallySelected(true);
+      return;
+    }
+
+    setDisplayedStatus(newStatuses);
+    setIsAllManuallySelected(false);
   }
 
   function handleMobileDisplayedStatusChange(status: WatchlistDisplayStatus) {
