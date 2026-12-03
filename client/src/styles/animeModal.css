@@ -53,32 +53,17 @@ p.modal-sign-in-prompt {
   grid-column: 1 / -1;
 }
 
-.modal-poster-fallback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-height: 450px;
-  height: 100%;
-  gap: 10px;
-  padding: 40px 60px;
-  background: linear-gradient(145deg, var(--surface-raised), var(--background));
-  color: var(--accent);
-  text-align: center;
-  border: 2px solid var(--border);
-  border-radius: inherit;
+.poster-fallback.modal-poster-fallback {
+  width: 280px;
+  min-width: auto;
+  background: color-mix(in srgb, var(--darker-background) 80%, transparent);
 }
 
-.modal-poster-fallback span:first-child {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-}
+.poster-fallback.cover-image-fallback {
+  width: 350px;
+  max-width: 100%;
 
-.modal-poster-fallback span:last-child {
-  color: var(--muted);
-  font-size: 0.8rem;
+  background: color-mix(in srgb, var(--darker-background) 80%, transparent);
 }
 
 .modal-details {
@@ -97,13 +82,47 @@ p.modal-sign-in-prompt {
     "format year score score"
     "airingStatus airingStatus episodeCount episodeCount"
     "genres genres genres genres"
-    "description description description description";
+    "description description description description"
+    "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
   gap: 5px;
   height: 100%;
   max-height: 450px;
   min-width: 0;
   min-height: 0;
   align-items: center;
+}
+.anime-modal:has(.mobile-cover-image-container) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+}
+
+.mobile-cover-image-container .mobile-cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.mobile-cover-image-close-button {
+  background-color: rgb(173, 99, 86);
+  color: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 4px;
+  padding: 5px 10px;
+}
+
+.mobile-cover-image-container {
+  display: flex;
+  justify-items: center;
+  align-items: center;
+  width: fit-content;
+  height: fit-content;
+  aspect-ratio: 2/3;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  overflow: hidden;
 }
 
 .non-entry-modal-actions-container {
@@ -387,14 +406,24 @@ select#select-status option:checked {
   color: var(--accent);
 }
 
-select#select-status option.current{
+select#select-status option.current {
   color: var(--accent-strong);
-
 }
 
 select#select-status option:not(:checked):hover {
   color: var(--accent);
   filter: brightness(1.1);
+}
+
+button.view-cover-image-button-mobile {
+  grid-area: view-cover-image-button;
+  justify-self: center;
+  border: 1px solid var(--text);
+  background-color: rgba(131, 114, 230, 0.199);
+  border-radius: 4px;
+  padding: 3px 5px;
+  color: var(--text);
+  grid-column: 1 / -1;
 }
 
 .watchlist-episode-list {
@@ -463,7 +492,7 @@ select#select-status::picker(select) {
   border-radius: 3px;
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 5px 5px rgb(0 0 0 / 45%);
+  box-shadow: 0 5px 10px 1px rgba(0, 0, 0, 45%);
 }
 
 select#select-status::picker-icon {
@@ -698,8 +727,8 @@ select#select-status option:hover {
     background-color 0.2s ease,
     color 0.2s ease,
     transform 0.2s ease;
-    word-break: break-word;
-    white-space: nowrap;
+  word-break: break-word;
+  white-space: nowrap;
 }
 
 button.watchlist-save-button.mobile {

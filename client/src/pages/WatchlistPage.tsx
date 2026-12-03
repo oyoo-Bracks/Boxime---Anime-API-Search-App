@@ -14,9 +14,11 @@ import { EmptyState } from "../components/EmptyState.tsx";
 import { useRelatedAnime } from "../hooks/useRelatedAnime";
 import type { WatchlistDisplayStatus } from "../hooks/useWatchlistController.ts";
 import { getStatusLayoutClassName } from "../utils/getStatusLayoutClassName.ts";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router/internal/react-server-client";
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
+import { useBackToTopButton } from "../hooks/useBackToTopButton";
+import { ArrowUp } from "lucide-react";
 
 type WatchlistPageProps = {
   currentUser: User | null;
@@ -72,6 +74,8 @@ export function WatchlistPage({
     isMobile,
   } = useWatchlistContext();
 
+  const { showBackToTop } = useBackToTopButton();
+
   const { favorites, handleAddToFavorites, handleRemoveFromFavorites } =
     useFavoritesContext();
 
@@ -106,6 +110,16 @@ export function WatchlistPage({
     }
   }
 
+  const previousIsMobile = useRef(isMobile);
+
+  useEffect(() => {
+    if (isMobile && !previousIsMobile.current) {
+      handleMobileDisplayedStatusChange("all");
+    }
+
+    previousIsMobile.current = isMobile;
+  }, [isMobile, handleMobileDisplayedStatusChange]);
+
   function handleAnimeSelected(animeId: number) {
     const anime = animeWatchlist.find((item) => item.id === animeId);
 
@@ -125,7 +139,8 @@ export function WatchlistPage({
   async function handleAddToWatchlist(animeId: number) {
     const anime =
       animeData.anime.find((item) => item.id === animeId) ??
-      relatedAnimeCache.current.get(animeId);
+      relatedAnimeCache.current.get(animeId) ??
+      (selectedAnime?.id === animeId ? selectedAnime : null);
 
     if (!anime) {
       throw new Error("Could not find the selected anime.");
@@ -523,6 +538,21 @@ export function WatchlistPage({
                 ))}
             </>
           )}
+
+          {showBackToTop && (
+            <button
+              className="back-to-top"
+              onClick={() => {
+                window.scrollTo({
+                  top: 0,
+                  behavior: "smooth",
+                });
+              }}
+              aria-label="Back to top"
+            >
+              <ArrowUp strokeWidth={3} size={20} />
+            </button>
+          )}
         </div>
       ) : (
         <div className="watchlist-catalog-content">
@@ -595,6 +625,20 @@ export function WatchlistPage({
               emptyStateOwner="catalog"
               filterType="submitted"
             />
+          )}
+          {showBackToTop && (
+            <button
+              className="back-to-top"
+              onClick={() => {
+                window.scrollTo({
+                  top: 0,
+                  behavior: "smooth",
+                });
+              }}
+              aria-label="Back to top"
+            >
+              <ArrowUp strokeWidth={3} size={20} />
+            </button>
           )}
         </div>
       )}

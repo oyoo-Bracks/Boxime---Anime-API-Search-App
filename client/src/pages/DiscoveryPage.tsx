@@ -29,6 +29,8 @@ import { ViewNoteModal } from "../components/notes/ViewNotesModal";
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 import { useNotesModal } from "../hooks/useNotesModal.tsx";
 import { useNotificationContext } from "../context/notification/useNotificationContext.ts";
+import { ArrowUp } from "lucide-react";
+import { LoadingStateImages } from "../components/LoadingStateImages.tsx";
 
 const USE_MOCK_DATA = false;
 
@@ -310,7 +312,12 @@ export function DiscoveryPage({
               }
             }}
           >
-            {heroLeftAnime ? (
+            {animeData.isLoading ? (
+              <LoadingStateImages
+                className="hero-art-loading"
+                textContent="Loading Suggestions..."
+              />
+            ) : heroLeftAnime ? (
               <>
                 <img
                   src={
@@ -587,7 +594,16 @@ export function DiscoveryPage({
               }
             }}
           >
-            {heroRightAnime ? (
+            {animeData.isLoading ? (
+              <LoadingStateImages
+                className="hero-art-loading"
+                textContent={
+                  heroRightEntry?.anime
+                    ? "Loading Recent Update..."
+                    : "Loading Suggestions..."
+                }
+              />
+            ) : heroRightAnime ? (
               <>
                 <img
                   src={
@@ -613,11 +629,17 @@ export function DiscoveryPage({
                   )}
                 </figcaption>
               </>
+            ) : watchlistPreviewLoading ? (
+              <LoadingStateImages
+                className="hero-art-loading"
+                textContent="Loading Watchlist Preview..."
+              />
             ) : (
+              
               <div
                 className="hero-art hero-art-right hero-art-empty"
                 aria-hidden="true"
-              />
+              > <p className="hero-art-empty-text">Could not load suggestions.</p> </div>
             )}
           </div>
         </figure>
@@ -632,18 +654,20 @@ export function DiscoveryPage({
                 <h2 id="notes-title">My Notes</h2>
               </div>
 
-              <button
-                type="button"
-                className="add-note-button"
-                aria-label="Add note"
-                title="Add note"
-                onClick={() => {
-                  setError(null);
-                  setIsAddNoteModalOpen(true);
-                }}
-              >
-                <Plus strokeWidth={4} size={15} />
-              </button>
+              {!isCheckingSession && currentUser && (
+                <button
+                  type="button"
+                  className="add-note-button"
+                  aria-label="Add note"
+                  title="Add note"
+                  onClick={() => {
+                    setError(null);
+                    setIsAddNoteModalOpen(true);
+                  }}
+                >
+                  <Plus strokeWidth={4} size={15} />
+                </button>
+              )}
             </div>
 
             {isCheckingSession ? (
@@ -814,7 +838,7 @@ export function DiscoveryPage({
             }}
             aria-label="Back to top"
           >
-            ↑
+            <ArrowUp strokeWidth={3} size={20} />
           </button>
         )}
 

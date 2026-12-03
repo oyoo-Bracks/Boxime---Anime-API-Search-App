@@ -48,7 +48,7 @@ export function Notifications() {
             role={notification.type === "error" ? "alert" : "status"}
           >
             <div className="notification-elements">
-              <Icon className="notification-icon" size={20} />
+              <Icon className="notification-icon" strokeWidth={3} size={20} />
 
               <p className="notification-message">{notification.message}</p>
 

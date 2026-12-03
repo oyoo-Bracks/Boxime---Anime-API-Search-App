@@ -12,6 +12,8 @@ import { useDialog } from "../hooks/useDialog.ts";
 import Dialog from "./Dialog.tsx";
 import { useAnimeActions } from "../hooks/useAnimeActions";
 import { useNotificationContext } from "../context/notification/useNotificationContext";
+import { FallBackPosterImage } from "./FallBackPosterImage.tsx";
+import { LoadingStateImages } from "./LoadingStateImages.tsx";
 
 type AnimeCardProps = {
   anime: AniListAnime;
@@ -50,6 +52,7 @@ export function AnimeCard({
   const detailsRef = useRef<HTMLDivElement | null>(null);
 
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
+  const [isPosterLoading, setIsPosterLoading] = useState(true);
 
   const dialog = useDialog();
 
@@ -111,7 +114,8 @@ export function AnimeCard({
 
       if (!success) {
         showNotification("Could not remove anime from favorites.", "error");
-        return;}
+        return;
+      }
     }
 
     dialog.close();
@@ -216,18 +220,27 @@ export function AnimeCard({
           }}
         >
           <div className="anime-poster">
-            {posterFailedToLoadState || !anime.coverImage.large ? (
-              <div className="card-poster-fallback" aria-hidden="true">
-                <span>BOXIME</span>
-                <span>No poster available</span>
-              </div>
+            {posterFailedToLoadState ||
+            !anime.coverImage.large ||
+            !anime.coverImage.extraLarge ? (
+              <FallBackPosterImage />
             ) : (
-              <img
-                className="anime-poster-image"
-                src={anime.coverImage.extraLarge ?? anime.coverImage.large}
-                alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-                onError={() => setPosterFailedToLoad(true)}
-              />
+              <>
+                <img
+                  className="anime-poster-image"
+                  src={anime.coverImage.extraLarge ?? anime.coverImage.large}
+                  alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                  onLoad={() => setIsPosterLoading(false)}
+                  onError={() => {
+                    setPosterFailedToLoad(true);
+                    setIsPosterLoading(false);
+                  }}
+                />
+
+                {isPosterLoading && (
+                  <LoadingStateImages className="anime-poster-loading-state" />
+                )}
+              </>
             )}
           </div>
 
@@ -421,17 +434,24 @@ export function AnimeCard({
           }}
         >
           <div className="anime-poster">
-            {posterFailedToLoadState || !anime.coverImage.large ? (
-              <div className="card-poster-fallback" aria-hidden="true">
-                <span>No poster available</span>
-              </div>
+            {posterFailedToLoadState ||
+            !anime.coverImage.large ||
+            !anime.coverImage.extraLarge ? (
+              <FallBackPosterImage compact={true} textContent="No poster." />
             ) : (
-              <img
-                className="anime-poster-image"
-                src={anime.coverImage.extraLarge ?? anime.coverImage.large}
-                alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-                onError={() => setPosterFailedToLoad(true)}
-              />
+              <>
+                <img
+                  className="anime-poster-image"
+                  src={anime.coverImage.extraLarge ?? anime.coverImage.large}
+                  alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                  onError={() => setPosterFailedToLoad(true)}
+                  onLoad={() => setIsPosterLoading(false)}
+                />
+
+                {isPosterLoading && (
+                  <LoadingStateImages className="anime-poster-loading-state" />
+                )}
+              </>
             )}
           </div>
 

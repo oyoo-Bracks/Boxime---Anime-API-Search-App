@@ -14,6 +14,7 @@ import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 import Dialog from "./Dialog";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
+import {FallBackPosterImage} from "./FallBackPosterImage";
 
 type AnimeEntryCardProps = {
   anime: AniListAnime;
@@ -41,7 +42,7 @@ export function AnimeEntryCard({
   setSkipFavoriteRemovalConfirmation,
 }: AnimeEntryCardProps) {
   const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
-    useState(false);
+    useState(true);
 
   const dialog = useDialog();
 
@@ -228,7 +229,7 @@ export function AnimeEntryCard({
     >
       <div className="anime-entry-poster">
         {entryPosterFailedToLoadState || !anime.coverImage.large ? (
-          <div className="anime-entry-poster-fallback">No Image Available</div>
+          <FallBackPosterImage compact={entryCardViewMode !== "card"} textContent={`${entryCardViewMode === "card" ? "No poster available" : "No poster."}`} />
         ) : (
           <img
             className="anime-entry-poster-image"

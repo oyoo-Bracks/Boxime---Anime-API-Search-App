@@ -40,6 +40,7 @@
 
   button.load-more-button {
     justify-self: center;
+    background-color: rgba(183, 219, 205, 0.349);
   }
 
   div.selected-filter-indicator {
@@ -92,10 +93,27 @@
   }
 
   .back-to-top {
-    right: 30px;
-    bottom: 60px;
+    right: 50%;
+    transform: translateX(50%);
+    top: 30px;
     width: 44px;
     height: 44px;
+    border: 1px solid var(--accent-strong);
+    background-color: color-mix(in srgb, var(--surface) 65%, transparent);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .back-to-top svg {
+    color: var(--accent-strong);
+  }
+
+  .back-to-top:hover {
+    transform: translateX(50%) translateY(-1px);
+  }
+
+  .back-to-top svg:hover {
+    color: var(--surface);
   }
 
   .footer-top {
@@ -152,7 +170,7 @@
     grid-area: filterMobile;
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto minmax(34px, auto);
     grid-template-areas:
       "genre-format-filters genre-format-filters"
       "discovery-filter-indicators filter-submit ";
@@ -184,10 +202,39 @@
     width: 100%;
   }
 
+  .poster-fallback.modal-poster-fallback {
+    width: 100%;
+    height: 100%;
+    background: color-mix(in srgb, var(--darker-background) 80%, transparent);
+  }
+
   .watchlist-controller button.filter-action-button {
     grid-area: watchlist-filter-submit;
     width: fit-content;
   }
+
+  .poster-fallback.cover-image-fallback {
+width: auto;
+
+  background: color-mix(in srgb, var(--darker-background) 80%, transparent);
+}
+
+
+.loading-state-images {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  background: var(--image-state-bg-gradient);
+  padding: 10px;
+}
+
+.loading-state-images p {
+  color: var(--image-state-text-content-color);
+  font-size: 15px;
+  font-family: var(--image-state-text-content-font-family);
+}
 
   div.section-heading {
     display: flex;
@@ -263,7 +310,8 @@
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
 
-  .watchlist-controller .filter-controls.watchlist-filters:has(button.filter-action-button) {
+  .watchlist-controller
+    .filter-controls.watchlist-filters:has(button.filter-action-button) {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto minmax(34px, auto);
@@ -430,14 +478,14 @@
       " watchlist-filterControlsMobile watchlist-filterControlsMobile"
       "watchlist-sortMobile watchlistSelectionsMobile"
       "watchlist-indicator-and-result-count watchlist-indicator-and-result-count";
-      row-gap:10px;
-      column-gap: 5px;
+    row-gap: 10px;
+    column-gap: 5px;
   }
   .section-heading-watchlist {
     display: flex;
-  
+
     grid-area: watchlist-indicator-and-result-count;
-  align-items: center;
+    align-items: center;
     justify-content: end;
   }
 
@@ -472,7 +520,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-
   }
 
   .watchlist-catalog-content {
@@ -491,7 +538,6 @@
     grid-area: watchlist-sortMobile;
     display: flex;
     justify-content: center;
-
   }
 
   .watchlist-controller .watchlist-indicators {
@@ -817,10 +863,11 @@
     padding: 10px;
 
     gap: 5px;
-    background-color: color-mix(in srgb, var(--surface) 85%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
     z-index: 1000;
+    box-shadow: 0 2px 10px 2px rgb(0 0 0 / 45%);
   }
 
   .non-entry-modal-error-and-actions-container {
@@ -828,16 +875,6 @@
     gap: 10px;
     grid-area: modal-actions;
     position: relative;
-  }
-
-  .non-entry-modal-error-and-actions-container::before {
-    content: "";
-    position: absolute;
-    top: -10px;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--border);
   }
 
   .anime-modal h2#modal-anime-title {
@@ -859,6 +896,17 @@
     width: 100%;
   }
 
+  button.view-cover-image-button-mobile {
+    grid-area: view-cover-image-button;
+    justify-self: center;
+    border: 1px solid var(--text);
+    background-color: rgba(131, 114, 230, 0.199);
+    border-radius: 4px;
+    padding: 3px 5px;
+    color: var(--text);
+    grid-column: 1 / -1;
+  }
+
   .entry-modal .modal-poster-container {
     grid-area: entry-modal-poster;
   }
@@ -870,6 +918,13 @@
   .entry-modal .modal-details {
     grid-area: entry-modal-details;
     width: 100%;
+    grid-template-areas:
+      "title title title title"
+      "format year score score"
+      "airingStatus airingStatus episodeCount episodeCount"
+      "genres genres genres genres"
+      "description description description description"
+      "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
   }
 
   .entry-modal .modal-watchlist-actions {
@@ -885,6 +940,40 @@
 
   .entry-dates-container p {
     text-align: center;
+  }
+
+  .mobile-cover-image-container {
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    width: fit-content;
+    height: fit-content;
+    aspect-ratio: 2/3;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .mobile-cover-image-container .mobile-cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .anime-modal:has(.mobile-cover-image-container) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 5px;
+  }
+
+  .mobile-cover-image-close-button {
+    background-color: rgb(173, 99, 86);
+    color: var(--text);
+    border: 1px solid var(--text);
+    border-radius: 4px;
+    padding: 5px 10px;
   }
 
   .entry-modal .modal-action-buttons-container {
@@ -926,16 +1015,6 @@
     grid-template-areas: "status-selectMobile fav-buttonMobile";
     gap: 5px;
     position: relative;
-  }
-
-  .entry-modal .status-select-save-fav-button-container::before {
-    content: "";
-    position: absolute;
-    top: -10px;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--border);
   }
 
   .entry-modal .status-select-container {
@@ -990,6 +1069,9 @@
     height: 100%;
     grid-area: modal-poster;
     aspect-ratio: 19/4;
+    justify-content: center;
+    align-items: center;
+    display: flex;
   }
 
   .non-entry-modal .modal-details {
@@ -997,6 +1079,13 @@
     height: auto;
     grid-area: modal-details;
     grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "title title title title"
+      "format year score score"
+      "airingStatus airingStatus episodeCount episodeCount"
+      "genres genres genres genres"
+      "description description description description"
+      "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
   }
 
   .non-entry-modal .modal-anime-description {

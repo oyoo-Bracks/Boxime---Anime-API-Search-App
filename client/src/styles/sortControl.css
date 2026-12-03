@@ -13,7 +13,7 @@
 }
 
 .sort-control select#anime-sort:hover {
-  border-color: var(--text );
+  border-color: var(--text);
 }
 .sort-control select:focus-visible {
   border-color: var(--accent-strong);
@@ -54,7 +54,6 @@ select#anime-sort.sort-select.watchlist {
 
 select#anime-sort option:checked {
   color: var(--accent-strong);
-
 }
 
 .select-container {
@@ -70,6 +69,7 @@ select#anime-sort::picker(select) {
   margin: 0;
   border: 1px solid var(--text);
   border-radius: 3px;
+  box-shadow: 0 5px 10px 3px rgba(0, 0, 0, 45%);
 }
 
 select#anime-sort.sort-select::picker-icon {

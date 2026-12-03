@@ -86,7 +86,7 @@
 
 .back-to-top:hover {
   background: var(--accent-strong);
-  color: var(--background);
+  color: var(--surface);
   transform: translateY(-3px);
 }
 
@@ -265,13 +265,36 @@
 }
 
 .hero-art-empty {
-  background:
-    radial-gradient(
-      ellipse at 35% 35%,
-      rgb(194 234 189 / 30%),
-      transparent 55%
-    ),
-    linear-gradient(145deg, var(--surface-raised), var(--background));
+  display: grid;
+  place-items: center;
+background: linear-gradient(
+  160deg,
+  #1c3552 0%,
+  #102945 55%,
+  #071e38 100%
+);
+  border-radius: 0;
+}
+
+.hero-art-empty-text {
+  color: var(--image-state-text-content-color);
+  font-size: var(--image-state-text-content-font-size);
+  font-family: var(--image-state-text-content-font-family);
+}
+
+.loading-state-images {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  background: var(--image-state-bg-gradient);
+}
+
+.loading-state-images p {
+  color: var(--image-state-text-content-color);
+  font-size: var(--image-state-text-content-font-size);
+  font-family: var(--image-state-text-content-font-family);
 }
 
 .section-kicker {

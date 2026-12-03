@@ -4,6 +4,9 @@ import boximeIcon from "../assets/boxime-icon.svg";
 import "../styles/boximeHeader.css";
 import { useRef, useState, useEffect } from "react";
 import Dialog from "./Dialog";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext";
+import { useAnimeContext } from "../context/anime/useAnimeContext.ts";
+import { useNotificationContext } from "../context/notification/useNotificationContext";
 
 type BoximeHeaderProps = {
   currentUser: User | null;
@@ -21,6 +24,9 @@ export function BoximeHeader({
   const logoutDialogRef = useRef<HTMLDialogElement>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const { search:watchlistSearch, handleDisplayedStatusChange } = useWatchlistContext();
+  const {search:discoverySearch} = useAnimeContext();
+  const { showNotification } = useNotificationContext();
 
   const accountMenuRef = useRef<HTMLDetailsElement>(null);
 
@@ -50,18 +56,25 @@ export function BoximeHeader({
   }, []);
 
   async function handleLogout() {
+    setLogoutError("");
     if (!onLogout || isLoggingOut) return;
 
     setIsLoggingOut(true);
 
+
     try {
       await onLogout();
+      watchlistSearch.resetSearch(); 
+      discoverySearch.resetSearch();
+      handleDisplayedStatusChange("all");
       closeLogoutDialog();
+      showNotification("Logged out successfully.", "success");
     } catch (error) {
       console.error("Error logging out:", error);
       setLogoutError(
         error instanceof Error ? error.message : "Could not log out.",
       );
+      showNotification("Could not log out.", "error");
     } finally {
       setIsLoggingOut(false);
     }

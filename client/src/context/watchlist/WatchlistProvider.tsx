@@ -29,6 +29,8 @@ export function WatchlistProvider({
   );
 const { isMobile } = useScreenSize();
 
+
+
   const { genres } = animeData;
   const [watchlistSortOption, setWatchlistSortOption] =
     useState<WatchlistSortOptions>("recentlyAdded");

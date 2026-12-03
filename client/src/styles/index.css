@@ -34,6 +34,21 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
+  --image-state-bg-gradient: linear-gradient(
+    160deg,
+    #1c3552 0%,
+    #102945 55%,
+    #071e38 100%
+  );
+
+  --image-state-text-content-color: var(--muted-text);
+  --image-state-text-content-font-size: 18px;
+  --image-state-text-content-font-family: var(--main-font);
+
+  --image-state-big-text-content-color: var(--muted-text);
+  --image-state-big-text-content-font-size: 1.5rem;
+  --image-state-big-text-content-font-family: var(--main-font);
+
   --background: #011936;
   --surface: #465362;
   --surface-raised: #526174;

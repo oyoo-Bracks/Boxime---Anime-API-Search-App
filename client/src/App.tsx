@@ -64,7 +64,9 @@ function App() {
   }
 
   return (
-    <WatchlistProvider userId={currentUser?.id ?? null}>
+    <WatchlistProvider
+      userId={currentUser?.id ?? null}
+    >
       <FavoritesProvider userId={currentUser?.id ?? null}>
         <NotesProvider userId={currentUser?.id ?? null}>
           <Notifications />

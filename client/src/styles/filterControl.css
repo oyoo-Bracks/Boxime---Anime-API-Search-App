@@ -90,6 +90,9 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 1000; 
+
+  box-shadow: 0 5px 10px 3px rgba(0, 0, 0, 45%);
+
 }
 
 .genre-popup input[type="checkbox"] {
