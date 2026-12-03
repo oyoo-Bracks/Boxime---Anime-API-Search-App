@@ -70,6 +70,8 @@ export function AnimeModal({
 
   const { showNotification } = useNotificationContext();
 
+  
+
   const {
     isUpdatingWatchlist,
     isUpdatingFavorite,

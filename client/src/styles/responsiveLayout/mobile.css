@@ -863,6 +863,10 @@
     grid-area: entry-modal-poster;
   }
 
+  .modal-sign-in-prompt {
+    margin-bottom: 10px;
+  }
+
   .entry-modal .modal-details {
     grid-area: entry-modal-details;
     width: 100%;
