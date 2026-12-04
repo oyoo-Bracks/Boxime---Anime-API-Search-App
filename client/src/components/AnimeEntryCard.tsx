@@ -5,7 +5,7 @@ import {
   type WatchlistSortOptions,
 } from "../types/anime";
 import type { WatchlistEntry } from "../api/watchlist.ts";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Trash2 } from "lucide-react";
 import { Icons } from "./icons/Icons";
 import { useAnimeActions } from "../hooks/useAnimeActions";
@@ -45,7 +45,9 @@ export function AnimeEntryCard({
   const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
     useState(false);
 
-  const [isPosterLoading, setIsPosterLoading] = useState(true);
+  const posterRef = useRef<HTMLImageElement | null>(null);
+
+  const [isPosterLoading, setIsPosterLoading] = useState(false);
 
   const dialog = useDialog();
 
@@ -223,6 +225,23 @@ export function AnimeEntryCard({
     );
   }
 
+  useEffect(() => {
+    const image = posterRef.current;
+
+    if (!image) return;
+
+    if (image.complete) {
+      if (image.naturalWidth > 0) {
+        setIsPosterLoading(false);
+      } else {
+        setEntryPosterFailedToLoadState(true);
+        setIsPosterLoading(false);
+      }
+    } else {
+      setIsPosterLoading(true);
+    }
+  }, []);
+
   // ++++++++++++++++
 
   return (
@@ -239,6 +258,7 @@ export function AnimeEntryCard({
         ) : (
           <>
             <img
+              ref={posterRef}
               className={`anime-entry-poster-image ${isPosterLoading ? "loading" : ""}`}
               src={anime.coverImage.extraLarge ?? anime.coverImage.large}
               alt="Anime Poster"

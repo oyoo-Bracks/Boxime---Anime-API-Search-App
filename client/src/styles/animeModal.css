@@ -35,10 +35,21 @@
   box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
 }
 
-.modal-poster-container {
+.modal-poster-container.desktop {
   grid-area: poster;
   max-height: 450px;
   min-width: 318px;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+.modal-poster-container {
+  grid-area: poster;
+  max-height: 450px;
+  min-width: 100%;
   min-height: 0;
   border-radius: 12px;
   overflow: hidden;
@@ -323,7 +334,7 @@ span.sequel-format {
   padding: 5px 10px;
   border: 1px solid var(--text);
   border-radius: 8px;
-  background: transparent;
+  background: rgb(122, 111, 86);
   color: var(--text);
   font: inherit;
   font-weight: 700;

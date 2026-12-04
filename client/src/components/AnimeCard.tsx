@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router";
 import {
   type AniListAnime,
@@ -51,6 +51,7 @@ export function AnimeCard({
   onRemoveFromFavorites,
 }: AnimeCardProps) {
   const detailsRef = useRef<HTMLDivElement | null>(null);
+  const posterRef = useRef<HTMLImageElement | null>(null);
 
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
   const [isPosterLoading, setIsPosterLoading] = useState(false);
@@ -135,6 +136,23 @@ export function AnimeCard({
       onSelect(anime, detailsRef.current);
     }
   }
+
+  useEffect(() => {
+    const image = posterRef.current;
+
+    if (!image) return;
+
+    if (image.complete) {
+      if (image.naturalWidth > 0) {
+        setIsPosterLoading(false);
+      } else {
+        setPosterFailedToLoad(true);
+        setIsPosterLoading(false);
+      }
+    } else {
+      setIsPosterLoading(true);
+    }
+  }, []);
 
   function renderConfirmationDialog() {
     const isRemovingWatchlist = confirmationAction === "remove-watchlist";
@@ -229,6 +247,7 @@ export function AnimeCard({
             ) : (
               <>
                 <img
+                  ref={posterRef}
                   className={`anime-poster-image ${isPosterLoading ? "loading" : ""}`}
                   src={anime.coverImage.extraLarge ?? anime.coverImage.large}
                   alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
@@ -446,6 +465,7 @@ export function AnimeCard({
             ) : (
               <>
                 <img
+                  ref={posterRef}
                   className={`anime-poster-image ${isPosterLoading ? "loading" : ""}`}
                   src={anime.coverImage.extraLarge ?? anime.coverImage.large}
                   alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}

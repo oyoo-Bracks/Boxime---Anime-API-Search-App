@@ -41,19 +41,22 @@
   border-color: var(--accent-strong);
 }
 
+@media (min-width: 1581px) {
 .watchlist-search-form.submitted {
   border-right: 1px solid var(--accent-strong);
-}
+}}
 
 .watchlist-search-form.submitted button.clear-search {
   color: var(--accent-strong);
 }
 
-.search-section:hover {
-  border-color: var(--text);
+@media (min-width: 1581px) {
+  .search-section:hover {
+    border-color: var(--text);
+  }
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1581px) {
   .search-section:not(:focus-within):hover .watchlist-search-form {
     border-right: 1px solid var(--text);
   }
@@ -197,23 +200,22 @@
   padding: 0;
 }
 
+@media (min-width: 1581px)  {
 .search-section:focus-within {
   border: 1px solid var(--accent);
-}
+}}
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1581px)  {
   form.watchlist-search-form:focus-within {
     border-right: 1px solid var(--accent);
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1581px)  {
   .search-section:focus-within form.watchlist-search-form {
     border-right: 1px solid var(--accent);
   }
 }
-
-
 
 .watchlist-controller .watchlist-result-count-and-view-toggle-container {
   grid-area: selections;

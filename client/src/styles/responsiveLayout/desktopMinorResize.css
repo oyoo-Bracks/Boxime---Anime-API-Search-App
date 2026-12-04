@@ -1,0 +1,38 @@
+@media  (max-width: 1800px) {
+  .watchlist-controller {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .filter-controls {
+    justify-content: start;
+  }
+}
+
+@media (min-width: 1400px) and (max-width: 1580px) {
+  .watchlist-controller .search-section {
+    border: 0;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+  }
+
+  .filter-controls {
+    align-items: start;
+  }
+
+  .watchlist-search-form {
+    border: 1px solid var(--border);
+    width: 100%;
+    flex-wrap: nowrap;
+    border-radius: 4px;
+  }
+
+  .watchlist-search-form.submitted {
+    border: 1px solid var(--accent-strong);
+  }
+
+  .watchlist-search-form:focus-within {
+    border: 1px solid var(--accent);
+  }
+}
