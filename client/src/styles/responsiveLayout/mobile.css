@@ -214,27 +214,30 @@
   }
 
   .poster-fallback.cover-image-fallback {
-width: auto;
+    width: 100%;
 
-  background: color-mix(in srgb, var(--darker-background) 80%, transparent);
-}
+    background: color-mix(in srgb, var(--darker-background) 80%, transparent);
+  }
 
+  .loading-state-images {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    background: var(--image-state-bg-gradient);
+    padding: 10px;
+  }
 
-.loading-state-images {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 10px;
-  background: var(--image-state-bg-gradient);
-  padding: 10px;
-}
+  .loading-state-images p {
+    color: var(--image-state-text-content-color);
+    font-size: 15px;
+    font-family: var(--image-state-text-content-font-family);
+  }
 
-.loading-state-images p {
-  color: var(--image-state-text-content-color);
-  font-size: 15px;
-  font-family: var(--image-state-text-content-font-family);
-}
+  .loading-state-images-text.anime-poster-loading-state {
+    font-size: 12px;
+  }
 
   div.section-heading {
     display: flex;
@@ -242,6 +245,17 @@ width: auto;
     align-content: center;
     grid-area: section-heading;
     padding: 0;
+  }
+
+  .loading-state-images-text.anime-poster-loading-state.mobile {
+    display: block;
+    flex: 0 0 20px;
+    width: 15px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: search-spinner-rotation 700ms linear infinite;
   }
 
   .section-heading .result-count {
@@ -991,6 +1005,7 @@ width: auto;
   .modal-error-container-mobile {
     grid-area: entry-modal-error;
     justify-self: center;
+    display: flex;
   }
 
   button.modal-remove-from-watchlist-button {

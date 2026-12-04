@@ -38,7 +38,7 @@
 .modal-poster-container {
   grid-area: poster;
   max-height: 450px;
-  min-width: 0;
+  min-width: 318px;
   min-height: 0;
   border-radius: 12px;
   overflow: hidden;
@@ -54,7 +54,7 @@ p.modal-sign-in-prompt {
 }
 
 .poster-fallback.modal-poster-fallback {
-  width: 280px;
+  width: 100%;
   min-width: auto;
   background: color-mix(in srgb, var(--darker-background) 80%, transparent);
 }
@@ -64,6 +64,28 @@ p.modal-sign-in-prompt {
   max-width: 100%;
 
   background: color-mix(in srgb, var(--darker-background) 80%, transparent);
+}
+
+.modal-poster-image.loading {
+  display: none;
+}
+
+.loading-state-images.modal {
+  background: color-mix(in srgb, var(--darker-background) 80%, transparent);
+}
+
+.loading-state-images.modal {
+  width: 100%;
+  max-width: 100%;
+  background: color-mix(in srgb, var(--darker-background) 80%, transparent);
+}
+
+.modal-poster-image-mobile.loading {
+  display: none;
+}
+
+.mobile-cover-image.loading {
+  display: none;
 }
 
 .modal-details {
@@ -124,6 +146,20 @@ p.modal-sign-in-prompt {
   border: 1px solid var(--border);
   overflow: hidden;
 }
+
+.mobile-cover-image-container:has(.poster-fallback), .mobile-cover-image-container:has(.loading-state-images) {
+  display: flex;
+  justify-items: center;
+  align-items: center;
+  width: 100%;
+  height: fit-content;
+  aspect-ratio: 2/3;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+
 
 .non-entry-modal-actions-container {
   display: flex;

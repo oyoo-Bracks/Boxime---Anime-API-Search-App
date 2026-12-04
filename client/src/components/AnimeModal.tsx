@@ -21,6 +21,7 @@ import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
 import { useNotificationContext } from "../context/notification/useNotificationContext";
 import { FallBackPosterImage } from "./FallBackPosterImage";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext";
+import { LoadingStateImages } from "./LoadingStateImages";
 
 type AnimeModalProps = {
   anime: AniListAnime;
@@ -62,7 +63,8 @@ export function AnimeModal({
   onPrefetchRelatedAnime,
 }: AnimeModalProps) {
   const [modalPosterFailedToLoad, setModalPosterFailedToLoad] =
-    useState<boolean>(true);
+    useState<boolean>(false);
+  const [isPosterLoading, setIsPosterLoading] = useState<boolean>(true);
 
   const isInWatchlist = !!watchlistEntry;
   const dialog = useDialog();
@@ -329,16 +331,26 @@ export function AnimeModal({
                     className="cover-image-fallback"
                   />
                 ) : (
-                  <img
-                    className="mobile-cover-image"
-                    src={
-                      anime.coverImage.extraLarge ||
-                      anime.coverImage.large ||
-                      undefined
-                    }
-                    alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-                    onError={() => setModalPosterFailedToLoad(true)}
-                  />
+                  <>
+                    <img
+                      className={`mobile-cover-image ${isPosterLoading ? "loading" : ""}`}
+                      src={
+                        anime.coverImage.extraLarge ||
+                        anime.coverImage.large ||
+                        undefined
+                      }
+                      alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
+                      onError={() => setModalPosterFailedToLoad(true)}
+                      onLoad={() => setIsPosterLoading(false)}
+                    />
+
+                    {isPosterLoading && (
+                      <LoadingStateImages
+                        textContent={`${isMobile ? "" : "Loading..."}`}
+                        className={`anime-poster-loading-state modal ${isMobile ? "mobile" : ""}`}
+                      />
+                    )}
+                  </>
                 )}
               </div>
 
@@ -372,30 +384,21 @@ export function AnimeModal({
                 ) : (
                   <>
                     <img
-                      className="modal-poster-image"
+                      className={`modal-poster-image ${isPosterLoading ? "loading" : ""}`}
                       src={
                         anime.coverImage.extraLarge
                           ? anime.coverImage.extraLarge
                           : anime.coverImage.large || undefined
                       }
                       alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-                      onLoad={(event) => {
-                        console.log(
-                          "Loaded image URL:",
-                          event.currentTarget.src,
-                        );
-                        console.log("Image dimensions:", {
-                          width: event.currentTarget.naturalWidth,
-                          height: event.currentTarget.naturalHeight,
-                        });
-                      }}
+                      onLoad={() => setIsPosterLoading(false)}
                       onError={() => {
                         setModalPosterFailedToLoad(true);
                       }}
                     />
 
                     <img
-                      className="modal-poster-image-mobile"
+                      className={`modal-poster-image-mobile ${isPosterLoading ? "loading" : ""}`}
                       src={
                         anime.bannerImage
                           ? anime.bannerImage
@@ -404,20 +407,18 @@ export function AnimeModal({
                             undefined
                       }
                       alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
-                      onLoad={(event) => {
-                        console.log(
-                          "Loaded image URL:",
-                          event.currentTarget.src,
-                        );
-                        console.log("Image dimensions:", {
-                          width: event.currentTarget.naturalWidth,
-                          height: event.currentTarget.naturalHeight,
-                        });
-                      }}
+                      onLoad={() => setIsPosterLoading(false)}
                       onError={() => {
                         setModalPosterFailedToLoad(true);
                       }}
                     />
+
+                    {isPosterLoading && (
+                      <LoadingStateImages
+                        textContent={`${isMobile ? "" : "Loading..."}`}
+                        className={`anime-poster-loading-state modal ${isMobile ? "mobile" : ""}`}
+                      />
+                    )}
                   </>
                 )}
               </div>

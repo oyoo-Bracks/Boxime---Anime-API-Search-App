@@ -83,6 +83,16 @@
   height: 100%;
 }
 
+.grid-view .anime-poster .anime-poster-image.loading {
+  display: none;
+}
+
+.list-view .anime-poster .anime-poster-image.loading {
+  display: none;
+}
+
+
+
 .list-view .anime-details {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -319,10 +329,7 @@
   position: relative;
 }
 
-.anime-poster-loading-state {
-  position: absolute;
-  z-index: 1;
-}
+
 
 .grid-view .anime-poster .anime-poster-image {
   display: block;

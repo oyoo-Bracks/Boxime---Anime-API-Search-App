@@ -170,9 +170,28 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
   }
 }
 
+.anime-entry-poster-image.loading {
+  display: none;
+}
+
+.anime-entry-card.card-view .anime-entry-poster-image.loading {
+  display: none;
+}
+
 .anime-entry-card.list-view:hover .anime-entry-poster,
 .anime-entry-card.list-view:hover .anime-entry-data {
   border: 1px solid var(--text);
+}
+
+.loading-state-images-text.anime-poster-loading-state.mobile {
+  display: block;
+  flex: 0 0 20px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: search-spinner-rotation 700ms linear infinite;
 }
 
 .anime-entry-poster {

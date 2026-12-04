@@ -14,7 +14,8 @@ import { dateDisplayFormat } from "../utils/dateDisplayFormat";
 import Dialog from "./Dialog";
 import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 import { useFavoritesContext } from "../context/favorites/useFavoritesContext";
-import {FallBackPosterImage} from "./FallBackPosterImage";
+import { FallBackPosterImage } from "./FallBackPosterImage";
+import { LoadingStateImages } from "./LoadingStateImages.tsx";
 
 type AnimeEntryCardProps = {
   anime: AniListAnime;
@@ -42,7 +43,9 @@ export function AnimeEntryCard({
   setSkipFavoriteRemovalConfirmation,
 }: AnimeEntryCardProps) {
   const [entryPosterFailedToLoadState, setEntryPosterFailedToLoadState] =
-    useState(true);
+    useState(false);
+
+  const [isPosterLoading, setIsPosterLoading] = useState(true);
 
   const dialog = useDialog();
 
@@ -55,7 +58,7 @@ export function AnimeEntryCard({
 
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
-  const { entryCardViewMode } = useWatchlistContext();
+  const { entryCardViewMode, isMobile } = useWatchlistContext();
 
   const {
     isFavorited,
@@ -114,7 +117,7 @@ export function AnimeEntryCard({
         setSkipWatchlistDeleteConfirmation(true);
       }
     }
- 
+
     if (confirmationAction === "remove-favorite") {
       const success = await handleFavoriteToggle();
 
@@ -229,14 +232,30 @@ export function AnimeEntryCard({
     >
       <div className="anime-entry-poster">
         {entryPosterFailedToLoadState || !anime.coverImage.large ? (
-          <FallBackPosterImage compact={entryCardViewMode !== "card"} textContent={`${entryCardViewMode === "card" ? "No poster available" : "No poster."}`} />
-        ) : (
-          <img
-            className="anime-entry-poster-image"
-            src={anime.coverImage.extraLarge ?? anime.coverImage.large}
-            alt="Anime Poster"
-            onError={() => setEntryPosterFailedToLoadState(true)}
+          <FallBackPosterImage
+            compact={entryCardViewMode !== "card"}
+            textContent={`${entryCardViewMode === "card" ? "No poster available" : "No poster."}`}
           />
+        ) : (
+          <>
+            <img
+              className={`anime-entry-poster-image ${isPosterLoading ? "loading" : ""}`}
+              src={anime.coverImage.extraLarge ?? anime.coverImage.large}
+              alt="Anime Poster"
+              onError={() => {
+                setEntryPosterFailedToLoadState(true);
+                setIsPosterLoading(false);
+              }}
+              onLoad={() => setIsPosterLoading(false)}
+            />
+
+            {isPosterLoading && (
+              <LoadingStateImages
+                textContent={`${isMobile || entryCardViewMode !== "card" ? "" : "Loading..."}`}
+                className={`anime-poster-loading-state ${isMobile || entryCardViewMode !== "card" ? "mobile" : ""}`}
+              />
+            )}
+          </>
         )}
       </div>
       <div className="anime-entry-data">
@@ -256,7 +275,6 @@ export function AnimeEntryCard({
         </span>
         <span className="anime-entry-airing-status">
           {anime.status
-
             ? "Status: " + BoximeAiringStatusLabel[anime.status]
             : "No status available"}
         </span>

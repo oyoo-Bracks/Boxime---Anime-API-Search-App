@@ -14,6 +14,7 @@ import { useAnimeActions } from "../hooks/useAnimeActions";
 import { useNotificationContext } from "../context/notification/useNotificationContext";
 import { FallBackPosterImage } from "./FallBackPosterImage.tsx";
 import { LoadingStateImages } from "./LoadingStateImages.tsx";
+import { useWatchlistContext } from "../context/watchlist/useWatchlistContext.ts";
 
 type AnimeCardProps = {
   anime: AniListAnime;
@@ -52,7 +53,7 @@ export function AnimeCard({
   const detailsRef = useRef<HTMLDivElement | null>(null);
 
   const [posterFailedToLoadState, setPosterFailedToLoad] = useState(false);
-  const [isPosterLoading, setIsPosterLoading] = useState(true);
+  const [isPosterLoading, setIsPosterLoading] = useState(false);
 
   const dialog = useDialog();
 
@@ -61,6 +62,7 @@ export function AnimeCard({
   >(null);
 
   const { showNotification } = useNotificationContext();
+  const { isMobile } = useWatchlistContext();
 
   const {
     isUpdatingWatchlist,
@@ -227,7 +229,7 @@ export function AnimeCard({
             ) : (
               <>
                 <img
-                  className="anime-poster-image"
+                  className={`anime-poster-image ${isPosterLoading ? "loading" : ""}`}
                   src={anime.coverImage.extraLarge ?? anime.coverImage.large}
                   alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
                   onLoad={() => setIsPosterLoading(false)}
@@ -238,7 +240,10 @@ export function AnimeCard({
                 />
 
                 {isPosterLoading && (
-                  <LoadingStateImages className="anime-poster-loading-state" />
+                  <LoadingStateImages
+                    textContent={`${isMobile ? "" : "Loading..."}`}
+                    className={`anime-poster-loading-state ${isMobile ? "mobile" : ""}`}
+                  />
                 )}
               </>
             )}
@@ -441,7 +446,7 @@ export function AnimeCard({
             ) : (
               <>
                 <img
-                  className="anime-poster-image"
+                  className={`anime-poster-image ${isPosterLoading ? "loading" : ""}`}
                   src={anime.coverImage.extraLarge ?? anime.coverImage.large}
                   alt={`Cover of ${anime.title.english ?? anime.title.romaji}`}
                   onError={() => setPosterFailedToLoad(true)}
@@ -449,7 +454,10 @@ export function AnimeCard({
                 />
 
                 {isPosterLoading && (
-                  <LoadingStateImages className="anime-poster-loading-state" />
+                  <LoadingStateImages
+                    textContent={`${isMobile ? "" : "Loading..."}`}
+                    className={`anime-poster-loading-state ${isMobile ? "mobile" : ""}`}
+                  />
                 )}
               </>
             )}
