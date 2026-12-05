@@ -52,7 +52,7 @@ export function WatchlistSection({
 
   console.log("WatchlistSection rendered with animeList:", animeList);
 
-  const { search } = useWatchlistContext();
+  const { search, entryCardViewMode } = useWatchlistContext();
 
 
 
@@ -62,6 +62,11 @@ export function WatchlistSection({
     search.genreOptions.length > 0;
 
   const hasNoSearchResults = animeList.length === 0;
+
+  const entryCountClass =
+  animeList.length >= 5
+    ? "five-or-more-entries"
+    : `${["zero", "one", "two", "three", "four"][animeList.length]}-entries`;
 
   return (
     <section className={`watchlist-list-section ${sectionClassName}`}>
@@ -89,7 +94,7 @@ export function WatchlistSection({
         <ul
           className={`watchlist ${getStatusLayoutClassName(displayedStatus)} ${
             status === "all" ? "all-statuses" : ""
-          }`}
+          } ${entryCardViewMode} ${entryCountClass}`}
         >
           {hasNoSearchResults ? (
             <li className="empty-list-state" tabIndex={0}>
