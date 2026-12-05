@@ -6,6 +6,7 @@ type UseWatchlistCatalogOptions = {
   query: string;
   formats: BoximeFormatOptions[];
   genres: string[];
+  
 };
 
 const formatMap: Record<BoximeFormatOptions, string> = {

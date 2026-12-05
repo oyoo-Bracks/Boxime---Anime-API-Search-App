@@ -277,14 +277,33 @@ export function AnimeEntryCard({
             )}
           </>
         )}
+        {isMobile && entryCardViewMode === "card" && (
+          <span className="anime-entry-rating-mobile-card">
+            {anime.averageScore !== null
+              ? `★ ${(anime.averageScore / 10).toFixed(1)}`
+              : "No score"}
+          </span>
+        )}
       </div>
-      <div className="anime-entry-data">
+      <div
+        className={`anime-entry-data ${entryCardViewMode === "card" ? "card-view" : "list-view"}`}
+      >
         <span className="anime-entry-title">
           {anime.title.english ?? anime.title.romaji}
         </span>
-        <span className="anime-entry-genres">
-          {anime.genres?.slice(0, 3).join(", ") || "No genres available"}
-        </span>
+        <div className="anime-entry-genres-and-rating">
+          <span className="anime-entry-genres">
+            {anime.genres?.slice(0, 3).join(", ") || "No genres available"}
+          </span>
+          {(!isMobile || entryCardViewMode === "compact") && (
+            <span className="anime-entry-rating">
+              {anime.averageScore !== null
+                ? `★ ${(anime.averageScore / 10).toFixed(1)}`
+                : "No score"}
+            </span>
+          )}
+        </div>
+
         <span className="anime-entry-year">
           {anime.seasonYear || "No year available"}
         </span>

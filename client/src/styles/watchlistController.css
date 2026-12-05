@@ -1,7 +1,7 @@
 .watchlist-controller {
   grid-area: watchlist-controller;
   display: grid;
-  grid-template-columns: auto 1fr minmax(auto, 488.86px);
+  grid-template-columns: auto 1fr minmax(auto, 509.88px);
   grid-template-rows: auto auto;
   grid-template-areas:
     "search filters selections"
@@ -42,9 +42,10 @@
 }
 
 @media (min-width: 1581px) {
-.watchlist-search-form.submitted {
-  border-right: 1px solid var(--accent-strong);
-}}
+  .watchlist-search-form.submitted {
+    border-right: 1px solid var(--accent-strong);
+  }
+}
 
 .watchlist-search-form.submitted button.clear-search {
   color: var(--accent-strong);
@@ -99,7 +100,7 @@
 .view-selection {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 10px;
   justify-content: end;
   width: auto;
   text-align: center;
@@ -118,10 +119,7 @@
 
 .status-selections {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  justify-content: end;
-  align-items: center;
+  gap: 10px;
   padding: 0 10px;
 }
 
@@ -200,18 +198,19 @@
   padding: 0;
 }
 
-@media (min-width: 1581px)  {
-.search-section:focus-within {
-  border: 1px solid var(--accent);
-}}
+@media (min-width: 1581px) {
+  .search-section:focus-within {
+    border: 1px solid var(--accent);
+  }
+}
 
-@media (min-width: 1581px)  {
+@media (min-width: 1581px) {
   form.watchlist-search-form:focus-within {
     border-right: 1px solid var(--accent);
   }
 }
 
-@media (min-width: 1581px)  {
+@media (min-width: 1581px) {
   .search-section:focus-within form.watchlist-search-form {
     border-right: 1px solid var(--accent);
   }
@@ -231,6 +230,18 @@
   height: max-content;
 }
 
+.watchlist-sort-control-and-fav-check-container {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+label.favorite-check-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .watchlist-search-form .search-icon {
   width: 20px;
 }
@@ -243,6 +254,7 @@
 
 .watchlist-controller label {
   display: flex;
+  flex-direction: row-reverse;
   gap: 5px;
 }
 

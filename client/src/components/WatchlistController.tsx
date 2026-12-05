@@ -101,7 +101,7 @@ export function WatchlistController({
     submittedFormatOptions.length > 0 ||
     submittedGenreOptions.length > 0;
 
-  const { isMobile } = useWatchlistContext();
+  const { isMobile, showFavoritesOnly, setShowFavoritesOnly } = useWatchlistContext();
 
   return (
     <div className="watchlist-controller">
@@ -156,16 +156,31 @@ export function WatchlistController({
         }
       />
 
-      <SortControl
-        sortOwner={searchMode === "watchlist" ? "watchlist" : "catalog"}
-        submittedQuery={query}
-        isLoading={isLoading}
-        sortOption={
-          searchMode === "watchlist" ? watchlistSortOption : sortOption
-        }
-        onCatalogSortChange={onSortChange}
-        onWatchlistSortChange={onWatchlistSortChange}
-      />
+      <div className="watchlist-sort-control-and-fav-check-container">
+        <SortControl
+          sortOwner={searchMode === "watchlist" ? "watchlist" : "catalog"}
+          submittedQuery={query}
+          isLoading={isLoading}
+          sortOption={
+            searchMode === "watchlist" ? watchlistSortOption : sortOption
+          }
+          onCatalogSortChange={onSortChange}
+          onWatchlistSortChange={onWatchlistSortChange}
+        />
+
+        {searchMode === "watchlist" && (
+          <label className="favorite-check-label">
+            {isMobile ? "Favs" : "My Favorites"}
+         
+            <input
+              className="favorite-check"
+              type="checkbox"
+              checked={showFavoritesOnly}
+              onChange={(e) => setShowFavoritesOnly(e.target.checked)}
+            />
+          </label>
+        )}
+      </div>
 
       {!isMobile && (
         <FilterIndicator

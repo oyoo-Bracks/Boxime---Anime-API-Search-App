@@ -1,14 +1,10 @@
-@media  (max-width: 1800px) {
+@media (min-width: 1400px) and (max-width: 1530px) {
   .watchlist-controller {
     grid-template-columns: auto 1fr auto;
   }
-
-  .filter-controls {
-    justify-content: start;
-  }
 }
 
-@media (min-width: 1400px) and (max-width: 1580px) {
+@media (min-width: 1400px) and (max-width: 1605px) {
   .watchlist-controller .search-section {
     border: 0;
     gap: 10px;
@@ -18,7 +14,17 @@
   }
 
   .filter-controls {
-    align-items: start;
+    justify-content: start;
+  }
+
+  .filter-controls {
+    max-height: 40px;
+  }
+
+
+
+  div.extra-filters {
+    max-height: 40px;
   }
 
   .watchlist-search-form {

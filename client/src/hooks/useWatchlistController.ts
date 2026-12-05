@@ -20,6 +20,8 @@ export function useWatchlistController() {
     "normal",
   );
 
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
   const [entryCardViewMode, setEntryCardViewMode] = useState<
     "compact" | "card"
   >("compact");
@@ -109,5 +111,7 @@ export function useWatchlistController() {
     setIsAllManuallySelected,
     handleSectionHeaderClick,
     handleMobileDisplayedStatusChange,
+    showFavoritesOnly,
+    setShowFavoritesOnly,
   };
 }

@@ -72,6 +72,7 @@ export function WatchlistPage({
     handleSectionHeaderClick,
     handleMobileDisplayedStatusChange,
     isMobile,
+    showFavoritesOnly,
   } = useWatchlistContext();
 
   const { showBackToTop } = useBackToTopButton();
@@ -177,8 +178,15 @@ export function WatchlistPage({
     animeToDisplay: animeToDisplay.length,
   });
 
+  const favoriteAnimeIds = new Set(
+    favorites.map((favorite) => favorite.anime_id),
+  );
+  const displayedWatchlistAnime = showFavoritesOnly
+    ? watchlistAnimeToDisplay.filter((anime) => favoriteAnimeIds.has(anime.id))
+    : watchlistAnimeToDisplay;
+
   const filteredAnimeIds = new Set(
-    watchlistAnimeToDisplay.map((anime) => anime.id),
+    displayedWatchlistAnime.map((anime) => anime.id),
   );
 
   const filteredWatchingAnime = watchingAnime.filter((anime) =>
@@ -218,7 +226,7 @@ export function WatchlistPage({
 
   const matchingStatuses = useMemo(() => {
     const filteredIds = new Set(
-      watchlistAnimeToDisplay.map((anime) => anime.id),
+      displayedWatchlistAnime.map((anime) => anime.id),
     );
 
     return [
@@ -239,7 +247,7 @@ export function WatchlistPage({
         : []),
     ];
   }, [
-    watchlistAnimeToDisplay,
+    displayedWatchlistAnime,
     watchingAnime,
     planningAnime,
     completedAnime,
@@ -256,7 +264,7 @@ export function WatchlistPage({
         search.formatOptions.length > 0 ||
         search.genreOptions.length > 0;
 
-  const hasNoSearchResults = watchlistAnimeToDisplay.length === 0;
+  const hasNoSearchResults = displayedWatchlistAnime.length === 0;
 
   const mobileAllSectionTitle = displayedStatus
     .map((status) => status.charAt(0).toUpperCase() + status.slice(1))
@@ -419,7 +427,8 @@ export function WatchlistPage({
                 Sign in to view your watchlist
               </Link>
             </div>
-          ) : hasSubmittedFilters && hasNoSearchResults ? (
+          ) : (hasSubmittedFilters || showFavoritesOnly) &&
+            hasNoSearchResults ? (
             <EmptyState
               emptyStateOwner="watchlist"
               filterType="submitted"

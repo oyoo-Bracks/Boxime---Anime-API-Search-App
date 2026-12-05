@@ -25,6 +25,11 @@
     border: 1px solid var(--accent);
   }
 
+  .watchlist-sort-control-and-fav-check-container {
+    grid-area: watchlist-sortMobile;
+    display: flex;
+  }
+
   .hero {
     display: flex;
     flex-direction: column;
@@ -328,7 +333,7 @@
     );
 
     width: 100%;
-    justify-items: end;
+    justify-items: start;
   }
 
   .genre-popup {
@@ -717,6 +722,20 @@
     border-radius: 0;
     border: 0;
     border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .anime-entry-rating-mobile-card {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 3px;
+    height:max-content;
+    display: block;
+
   }
 
   .watchlist-main-content.single-status section.watchlist-list-section,

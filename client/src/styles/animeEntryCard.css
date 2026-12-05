@@ -240,6 +240,13 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
     border-color 180ms ease;
 }
 
+.anime-entry-genres-and-rating {
+  grid-area: genres;
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+
 .entry-crud-date {
   grid-area: crudDate;
 }
@@ -251,6 +258,10 @@ ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
   color: var(--accent);
   align-items: center;
   padding: 3px 5px;
+}
+
+span.anime-entry-rating {
+  white-space: nowrap;
 }
 
 .anime-entry-organize-handle .remove-from-watchlist-button {
