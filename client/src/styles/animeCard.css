@@ -414,10 +414,14 @@
 }
 
 .list-view .anime-title-and-error-container {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 5px;
   width: 100%;
+  padding-bottom: 5px;
   justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+
 }
 
 .grid-view .anime-card-actions-buttons {

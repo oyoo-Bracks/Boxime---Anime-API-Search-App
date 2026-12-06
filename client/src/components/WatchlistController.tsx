@@ -105,7 +105,8 @@ export function WatchlistController({
     useWatchlistContext();
 
   return (
-    <div className="watchlist-controller">
+    <div 
+    className={`watchlist-controller ${searchMode === "anilist" ? "anilist-mode" : "watchlist-mode"} `}>
       <div className={`search-section ${submittedQuery ? "submitted" : ""}`}>
         <SearchForm
           submittedQuery={submittedQuery}

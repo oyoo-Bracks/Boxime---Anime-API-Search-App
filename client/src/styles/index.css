@@ -76,7 +76,7 @@
 * {
   margin: 0;
   box-sizing: border-box;
-  outline: 1px dotted rgba(255, 166, 0, 0.158);
+  outline: 1px dotted rgba(255, 166, 0, 0.205);
 }
 
 button:hover,
