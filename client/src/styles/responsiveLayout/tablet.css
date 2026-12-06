@@ -1,4 +1,4 @@
-@media (max-width: 1428px) {
+@media (min-width: 601px) and (max-width: 1428px) {
   .app {
     display: flex;
     flex-direction: column;
@@ -28,6 +28,8 @@
   .watchlist-sort-control-and-fav-check-container {
     grid-area: watchlist-sortMobile;
     display: flex;
+    justify-content: start;
+    gap: 10px;
   }
 
   .hero {
@@ -211,7 +213,7 @@
 
   .watchlist-controller div.extra-filters {
     grid-area: watchlist-mode-filters;
-    width: 100%;
+    width: fit-content;
   }
 
   .watchlist-controller .filter-indicator {
@@ -327,13 +329,9 @@
 
   div.format-filters {
     display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(max(70px, calc((100% - 50px) / 6)), 1fr)
-    );
+    grid-template-columns: repeat(6, auto);
 
-    width: 100%;
-    justify-items: start;
+    width: auto;
   }
 
   .genre-popup {
@@ -344,26 +342,23 @@
   .watchlist-controller
     .filter-controls.watchlist-filters:has(button.filter-action-button) {
     display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto minmax(34px, auto);
+    grid-template-columns: auto auto auto;
     grid-template-areas:
-      "watchlist-mode-filters watchlist-mode-filters"
-      "watchlist-mode-selected-genres watchlist-filter-submit";
+      "watchlist-format-clear watchlist-mode-filters watchlist-mode-filters "
+      "watchlist-mode-selected-genres watchlist-mode-selected-genres watchlist-filter-submit ";
     row-gap: 10px;
     column-gap: 5px;
     width: 100%;
-    justify-content: normal;
+    justify-content: center;
   }
 
   button.clear-format-filters {
-    grid-area: clear-format-filters;
+    grid-area: watchlist-format-clear;
     align-self: center;
-    display: none;
   }
 
   .search-section {
     display: flex;
-    flex-direction: column;
     gap: 0;
     border-radius: 0;
   }
@@ -371,6 +366,8 @@
   .search-mode-container {
     padding: 0;
     align-self: center;
+    display: flex;
+    flex-wrap: nowrap;
   }
 
   .anime-grid.list-view {
@@ -522,6 +519,12 @@
 
   .watchlist-selections {
     grid-area: watchlistSelectionsMobile;
+    width: fit-content;
+    justify-self: center;
+   display: flex;
+    flex-direction: row;
+    gap: 5px;
+    
   }
 
   .watchlist-controller .search-section {
@@ -549,7 +552,7 @@
 
   .watchlist-catalog-content .watchlist-anime-grid.grid-view {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr ;
     gap: 10px;
   }
 
@@ -562,7 +565,6 @@
 
   .watchlist-controller .filter-controls {
     grid-area: watchlist-filterControlsMobile;
-    flex-direction: column-reverse;
   }
 
   .watchlist-controller .sort-control {
@@ -587,44 +589,42 @@
   }
 
   .watchlist-search-form .search-input {
-    flex: 1;
     width: 100%;
   }
 
   .status-selections {
     display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(max(100px, calc((100% - 50px) / 6)), 1fr)
-    );
-    justify-items: end;
-    justify-content: center;
+    grid-template-columns: repeat(3, auto);
     padding: 5px;
-    justify-items: center;
+    gap: 10px;
+    justify-items: start;
+    width: fit-content;
   }
 
   .view-selection {
     display: flex;
-    flex-direction: column;
     padding: 5px;
-    align-items: center;
-    width: 100%;
+    gap: 5px;
+    align-items: start;
   }
 
   .mode-selection {
     display: flex;
-    flex-direction: column;
     border-left: 1px dashed var(--border);
-    align-items: center;
-    width: 100%;
+    align-items: start;
+    border-bottom: 1px dashed var(--border);
+    border-left: 0;
   }
 
   .mode-view-selections {
     display: flex;
-    flex-direction: row;
+    flex-direction: column-reverse;
     flex-wrap: nowrap;
-    width: 100%;
+    width: auto;
     padding: 0;
+    border-bottom: 0;
+    gap: 0px
+  
   }
 
   .watchlist-list-section {
@@ -733,9 +733,8 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     padding: 2px 3px;
-    height:max-content;
+    height: max-content;
     display: block;
-
   }
 
   .watchlist-main-content.single-status section.watchlist-list-section,

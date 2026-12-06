@@ -265,7 +265,7 @@ ul.watchlist.single-status.card.four-entries:not(.all-statuses) li,
 ul.watchlist.single-status.card.three-entries:not(.all-statuses) li,
 ul.watchlist.single-status.card.two-entries:not(.all-statuses) li,
 ul.watchlist.single-status.card.one-entries:not(.all-statuses) li {
-  width: 300px;
+  width: 350px;
   max-width: 100%;
 }
 
@@ -324,7 +324,7 @@ ul.watchlist.two-statuses span.anime-entry-title {
 }
 
 ul.watchlist.four-statuses.card:not(.all-statuses) li {
-  width: 300px;
+  width: 350px;
   max-width: 100%;
 }
 
@@ -347,11 +347,9 @@ ul.watchlist.three-statuses.card.one-entries:not(.all-statuses) {
 ul.watchlist.two-statuses.card.one-entries:not(.all-statuses) li,
 ul.watchlist.two-statuses.card.two-entries:not(.all-statuses) li,
 ul.watchlist.three-statuses.card.one-entries:not(.all-statuses) li {
-  width:  300px;
+  width: 350px;
   max-width: 100%;
 }
-
-
 
 .watchlist-controller label.mobile-status-label {
   display: none;

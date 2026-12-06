@@ -1,10 +1,10 @@
-@media (min-width: 1400px) and (max-width: 1530px) {
+@media (min-width: 1429px) and (max-width: 1530px) {
   .watchlist-controller {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto auto 1fr;
   }
 }
 
-@media (min-width: 1400px) and (max-width: 1605px) {
+@media (min-width: 1429px) and (max-width: 1605px) {
   .watchlist-controller .search-section {
     border: 0;
     gap: 10px;
@@ -20,8 +20,6 @@
   .filter-controls {
     max-height: 40px;
   }
-
-
 
   div.extra-filters {
     max-height: 40px;
@@ -41,4 +39,18 @@
   .watchlist-search-form:focus-within {
     border: 1px solid var(--accent);
   }
+
+  ul.watchlist.single-status.card.four-entries:not(.all-statuses) li,
+  ul.watchlist.single-status.card.three-entries:not(.all-statuses) li,
+  ul.watchlist.single-status.card.two-entries:not(.all-statuses) li,
+  ul.watchlist.single-status.card.one-entries:not(.all-statuses) li {
+    width: 296px;
+    max-width: 100%;
+  }
+  ul.watchlist.four-statuses.card:not(.all-statuses) li {
+    width: 250px;
+  }
+
+
+
 }

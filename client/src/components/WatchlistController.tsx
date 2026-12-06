@@ -101,7 +101,8 @@ export function WatchlistController({
     submittedFormatOptions.length > 0 ||
     submittedGenreOptions.length > 0;
 
-  const { isMobile, showFavoritesOnly, setShowFavoritesOnly } = useWatchlistContext();
+  const { isMobile, showFavoritesOnly, setShowFavoritesOnly } =
+    useWatchlistContext();
 
   return (
     <div className="watchlist-controller">
@@ -171,7 +172,7 @@ export function WatchlistController({
         {searchMode === "watchlist" && (
           <label className="favorite-check-label">
             {isMobile ? "Favs" : "My Favorites"}
-         
+
             <input
               className="favorite-check"
               type="checkbox"
