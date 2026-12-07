@@ -312,7 +312,7 @@ export function DiscoveryPage({
               }
             }}
           >
-            {animeData.isLoading ? (
+            {initialAnime.length === 0 ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent="Loading Suggestions..."
@@ -594,7 +594,7 @@ export function DiscoveryPage({
               }
             }}
           >
-            {animeData.isLoading ? (
+            {watchlistPreviewLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent={
@@ -635,11 +635,15 @@ export function DiscoveryPage({
                 textContent="Loading Watchlist Preview..."
               />
             ) : (
-              
               <div
                 className="hero-art hero-art-right hero-art-empty"
                 aria-hidden="true"
-              > <p className="hero-art-empty-text">Could not load suggestions.</p> </div>
+              >
+                {" "}
+                <p className="hero-art-empty-text">
+                  Could not load suggestions.
+                </p>{" "}
+              </div>
             )}
           </div>
         </figure>

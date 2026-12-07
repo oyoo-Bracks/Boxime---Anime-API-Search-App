@@ -7,9 +7,9 @@
   place-items: center;
   overflow: auto;
   overflow-x: hidden;
-  padding: min-max(5px, 20px);
   background: rgb(1 25 54 / 82%);
   backdrop-filter: blur(6px);
+  padding: clamp(10px, 5vw, 20px);
 }
 
 .anime-modal {
@@ -230,6 +230,7 @@ p.modal-sign-in-prompt {
   border: 1px dashed var(--muted);
   padding: 5px;
   border-radius: 4px;
+  flex-wrap:wrap;
 }
 
 .prequel-sequel-container {
@@ -304,7 +305,7 @@ span.sequel-format {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(auto, 1fr));
   gap: 3px;
-  width: 100%;
+  width: auto;
 }
 
 .modal-watchlist-actions {

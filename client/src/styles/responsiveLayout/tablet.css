@@ -7,10 +7,27 @@
   }
 
   .hero-search form.search-form {
-    width: 100%;
     gap: 5px;
     padding: 5px;
     border-radius: 4px;
+    width: fit-content;
+    align-self: center;
+  }
+
+  .hero-search .search-form input {
+    border: none;
+    width: auto;
+
+    outline: none;
+    color: var(--text);
+    background: transparent;
+    font: inherit;
+    font-size: 18px;
+    padding: 0;
+  }
+
+  .site-header {
+    width: 100%;
   }
 
   #discover-hero {
@@ -56,6 +73,10 @@
     }
   }
 
+  .discovery-filters label {
+    flex-direction: row-reverse;
+  }
+
   .hero {
     display: flex;
     flex-direction: column;
@@ -88,7 +109,7 @@
 
   .anime-grid.grid-view {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
 
     justify-self: center;
     border-top: 1px solid var(--border);
@@ -212,16 +233,28 @@
   .catalog-controls div.filter-controls.discovery-filters {
     grid-area: filterMobile;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto auto auto;
     grid-template-rows: auto minmax(34px, auto);
     grid-template-areas:
-      "genre-format-filters genre-format-filters"
-      "discovery-filter-indicators filter-submit ";
+      "discovery-clear-format discovery-genre-format-filters discovery-genre-format-filters"
+      "discovery-filter-indicators discovery-filter-indicators filter-submit ";
     padding: 0;
     margin: 0;
     width: 100%;
     align-items: center;
     justify-items: center;
+  }
+
+  .catalog-controls div.filter-controls.discovery-filters div.extra-filters {
+    display: flex;
+    flex-direction: row;
+    grid-area: discovery-genre-format-filters;
+  }
+
+  .catalog-controls
+    div.filter-controls.discovery-filters
+    button.clear-format-filters {
+    grid-area: discovery-clear-format;
   }
 
   .discovery-filters .filter-indicator {
@@ -422,8 +455,8 @@
   }
 
   .anime-grid.list-view {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
     border-top: 1px solid var(--border);
     padding-top: 10px;
@@ -448,8 +481,23 @@
     grid-template-rows: 1fr;
     gap: 0;
     background-color: transparent;
-    height: max-content;
+    height: 100%;
     width: 100%;
+  }
+
+  .list-view .anime-title-and-error-container {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    width: 100%;
+    padding-bottom: 5px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .list-view .anime-title {
+    justify-self: center;
   }
 
   .list-view .anime-card .anime-details,
@@ -507,7 +555,7 @@
 
   .watchlist-controller.watchlist-mode {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: auto 1fr auto;
     grid-template-rows: auto auto auto auto;
     grid-template-areas:
       "watchlist-searchSectionMobile watchlist-searchSectionMobile watchlist-filterControlsMobile"
@@ -990,6 +1038,23 @@
     flex-direction: column;
     align-items: center;
     border-radius: 5px;
+    width: max-content;
+    max-width: max-content;
+    max-height: 100%;
+    min-width:0;
+  }
+
+  .anime-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    overflow-x: hidden;
+    background: rgb(1 25 54 / 82%);
+    backdrop-filter: blur(6px);
+    padding:clamp(10px, 5vw, 20px) ;
   }
 
   .mobile-cover-image-close-button {
@@ -1304,5 +1369,34 @@
   .watchlist-controller .search-section {
     height: fit-content;
     align-self: start;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 770px) {
+  .watchlist-controller.watchlist-mode {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "watchlist-searchSectionMobile watchlist-searchSectionMobile watchlist-filterControlsMobile"
+      "watchlistSelectionsMobile watchlistSelectionsMobile watchlistSelectionsMobile"
+      "watchlist-sortMobile watchlist-indicatorMobile watchlist-indicatorMobile";
+
+    row-gap: 10px;
+    column-gap: 5px;
+  }
+
+  .watchlist-sort-control-and-fav-check-container {
+    display: flex;
+    flex-direction: row;
+    justify-items: center;
+    justify-content: center;
+    align-content: center;
+    gap: 5px;
+    width: fit-content;
+  }
+
+  .watchlist-controller.watchlist-mode .watchlist-indicators {
+    height: 100%;
   }
 }

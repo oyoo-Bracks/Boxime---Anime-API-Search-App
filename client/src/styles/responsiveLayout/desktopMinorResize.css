@@ -2,6 +2,13 @@
   .watchlist-controller {
     grid-template-columns: auto auto 1fr;
   }
+
+  .status-selections {
+    display: flex;
+    gap: 10px;
+    padding: 0 10px;
+    justify-content: center;
+  }
 }
 
 @media (min-width: 1429px) and (max-width: 1605px) {
@@ -50,7 +57,9 @@
   ul.watchlist.four-statuses.card:not(.all-statuses) li {
     width: 250px;
   }
-
-
-
 }
+
+
+
+
+

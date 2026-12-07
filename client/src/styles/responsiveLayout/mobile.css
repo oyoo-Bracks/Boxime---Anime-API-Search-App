@@ -6,6 +6,10 @@
     padding: 0 10px;
   }
 
+  .discovery-filters label {
+    flex-direction: row-reverse;
+  }
+
   .hero-search form.search-form {
     width: 100%;
     gap: 5px;
@@ -733,9 +737,8 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     padding: 2px 3px;
-    height:max-content;
+    height: max-content;
     display: block;
-
   }
 
   .watchlist-main-content.single-status section.watchlist-list-section,
@@ -808,7 +811,6 @@
     height: auto;
     max-height: 90dvh;
     align-self: start;
-    margin-top: 20px;
   }
 
   .modal-poster-container-in-description {
@@ -850,27 +852,6 @@
     height: 100%;
     object-fit: cover;
     border-radius: 5px;
-  }
-
-  .modal-poster-image {
-    display: none;
-  }
-
-  .modal-poster-image-mobile {
-    display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  .entry-modal .modal-poster-container {
-    height: auto;
-    max-height: 100%;
-    aspect-ratio: 19/4;
-    display: flex;
-    justify-content: center;
-    align-items: center;
   }
 
   button.episode-button-mobile {
@@ -952,28 +933,8 @@
     grid-column: 1 / -1;
   }
 
-  .entry-modal .modal-poster-container {
-    grid-area: entry-modal-poster;
-  }
-
   .modal-sign-in-prompt {
     margin-bottom: 10px;
-  }
-
-  .entry-modal .modal-details {
-    grid-area: entry-modal-details;
-    width: 100%;
-    grid-template-areas:
-      "title title title title"
-      "format year score score"
-      "airingStatus airingStatus episodeCount episodeCount"
-      "genres genres genres genres"
-      "description description description description"
-      "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
-  }
-
-  .entry-modal .modal-watchlist-actions {
-    grid-area: entry-modal-actions;
   }
 
   .entry-dates-container {
@@ -1185,12 +1146,12 @@
     width: 100%;
     padding-bottom: 5px;
     border-bottom: 1px solid var(--border);
-}
+  }
 
-.list-view .anime-title {
+  .list-view .anime-title {
     justify-self: center;
     text-align: center;
-}
+  }
 
   .watchlist-anime-grid .empty-state.empty-local-filter-state {
     grid-column: 1 / -1;
@@ -1365,5 +1326,243 @@
       opacity: 1;
       transform: translateX(0);
     }
+  }
+
+  .entry-modal .modal-poster-container {
+    grid-area: entry-modal-poster;
+  }
+
+  .entry-modal .modal-poster-container {
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 19/4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .entry-modal .modal-watchlist-actions {
+    grid-area: entry-modal-actions;
+  }
+
+  .entry-modal .modal-details {
+    grid-area: entry-modal-details;
+    width: 100%;
+    grid-template-areas:
+      "title title title title"
+      "format year score score"
+      "airingStatus airingStatus episodeCount episodeCount"
+      "genres genres genres genres"
+      "description description description description"
+      "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
+  }
+
+  .modal-anime-description {
+    grid-area: description;
+    height: 100%;
+    min-height: auto;
+    padding: 5px 5px 10px 0;
+    color: var(--text);
+    font-size: 16px;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 1px,
+      black 10px,
+      black calc(100% - 10px),
+      transparent 100%
+    );
+  }
+
+  .modal-poster-image {
+    display: none;
+  }
+
+  .modal-poster-image-mobile {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+@media (max-height: 600px) {
+  .anime-modal.entry-modal {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "entry-modal-poster"
+      "entry-modal-details"
+      "entry-modal-actions";
+    width: 100%;
+    height: max-content;
+    min-height: max-content;
+    overflow-y: auto;
+    margin: 0;
+  }
+
+  .entry-modal .modal-anime-description {
+    height: auto;
+    max-height: 100%;
+  }
+
+  .anime-modal.non-entry-modal {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "modal-poster"
+      "modal-details"
+      "modal-actions";
+    gap: 10px;
+    height: max-content;
+    min-height: max-content;
+    overflow-y: auto;
+    margin: 0;
+  }
+
+  .modal-anime-description {
+    grid-area: description;
+    height: auto;
+    padding: 5px 5px 10px 0;
+    color: var(--text);
+    font-size: 16px;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 1px,
+      black 10px,
+      black calc(100% - 10px),
+      transparent 100%
+    );
+  }
+
+  .non-entry-modal .modal-details {
+    max-height: 100%;
+    height: auto;
+    grid-area: modal-details;
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "title title title title"
+      "format year score score"
+      "airingStatus airingStatus episodeCount episodeCount"
+      "genres genres genres genres"
+      "description description description description"
+      "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
+  }
+
+  .modal-poster-container {
+    height: 100%;
+    grid-area: modal-poster;
+    aspect-ratio: 19/4;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+  }
+
+  .anime-modal:has(.mobile-cover-image-container img.mobile-cover-image) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 5px;
+    height: 100%;
+    max-height: 100%;
+    min-height: 100%;
+    width: auto;
+    min-width: auto;
+    justify-content: center;
+    padding: 10px;
+    align-items: start;
+  }
+
+  .anime-modal:has(.mobile-cover-image-container img.mobile-cover-image)
+    .mobile-cover-image-container {
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 2/3;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .anime-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: clamp(10px, 2vw, 20px);
+    overflow-x: hidden;
+    background: rgb(1 25 54 / 82%);
+    backdrop-filter: blur(6px);
+  }
+
+  .non-entry-modal-error-and-actions-container {
+    display: flex;
+    gap: 10px;
+    grid-area: modal-actions;
+    position: relative;
+  }
+
+  .modal-poster-image {
+    display: none;
+  }
+
+  .modal-poster-image-mobile {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .entry-modal .modal-poster-container {
+    grid-area: entry-modal-poster;
+  }
+
+  .entry-modal .modal-details {
+    grid-area: entry-modal-details;
+    width: 100%;
+    grid-template-areas:
+      "title title title title"
+      "format year score score"
+      "airingStatus airingStatus episodeCount episodeCount"
+      "genres genres genres genres"
+      "description description description description"
+      "view-cover-image-button view-cover-image-button view-cover-image-button view-cover-image-button";
+  }
+
+  .entry-modal .modal-watchlist-actions {
+    grid-area: entry-modal-actions;
+  }
+
+  .anime-modal-overlay::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .anime-modal-overlay::-webkit-scrollbar-track {
+    background: var(--surface);
+    border-radius: 8px;
+  }
+
+  .anime-modal-overlay::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 8px;
+  }
+
+  .anime-modal-overlay::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
   }
 }

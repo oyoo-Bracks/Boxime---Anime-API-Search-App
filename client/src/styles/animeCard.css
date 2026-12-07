@@ -363,6 +363,7 @@
   border: 1px dashed var(--text);
   padding: 5px;
   border-radius: 6px;
+  text-align: center;
   width: 100%;
 }
 
