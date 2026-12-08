@@ -129,6 +129,11 @@ p.modal-sign-in-prompt {
   flex-direction: column;
   align-items: center;
   width: fit-content;
+  background-color: color-mix(in srgb, var(--surface) 30%, transparent);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  z-index: 1000;
+  box-shadow: 0 2px 10px 2px rgb(0 0 0 / 45%);
 }
 
 .mobile-cover-image-container .mobile-cover-image {
@@ -158,7 +163,8 @@ p.modal-sign-in-prompt {
   overflow: hidden;
 }
 
-.mobile-cover-image-container:has(.poster-fallback), .mobile-cover-image-container:has(.loading-state-images) {
+.mobile-cover-image-container:has(.poster-fallback),
+.mobile-cover-image-container:has(.loading-state-images) {
   display: flex;
   justify-items: center;
   align-items: center;
@@ -169,8 +175,6 @@ p.modal-sign-in-prompt {
   border: 1px solid var(--border);
   overflow: hidden;
 }
-
-
 
 .non-entry-modal-actions-container {
   display: flex;
@@ -230,7 +234,7 @@ p.modal-sign-in-prompt {
   border: 1px dashed var(--muted);
   padding: 5px;
   border-radius: 4px;
-  flex-wrap:wrap;
+  flex-wrap: wrap;
 }
 
 .prequel-sequel-container {

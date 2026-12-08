@@ -3,14 +3,13 @@
   min-height: 100vh;
   place-items: center;
   align-items: start;
-  padding: 20px;
+  padding: clamp(10px, 5vw, 80px) ;
   background:
     radial-gradient(ellipse at top, rgb(194 234 189 / 12%), transparent 58%),
     var(--background);
 }
 
 .auth-card {
-  margin-top: 80px;
   width: min(100%, 460px);
   padding: clamp(5px, 5vw, 28px) clamp(28px, 5vw, 44px);
   border: 1px solid var(--border);

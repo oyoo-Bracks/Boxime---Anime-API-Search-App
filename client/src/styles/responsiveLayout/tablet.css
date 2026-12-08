@@ -788,6 +788,7 @@
     overscroll-behavior: auto;
     display: grid;
     grid-template-columns: 1fr 1fr;
+    overflow: visible;
   }
 
   .anime-entry-card.card-view .anime-entry-data {

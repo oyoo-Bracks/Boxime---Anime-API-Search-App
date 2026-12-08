@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 
 export function useScreenSize() {
   const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia("(max-width: 1428px)").matches,
+    () => window.matchMedia("(max-width: 600px)").matches,
   );
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 1428px)");
+    const mediaQuery = window.matchMedia("(max-width: 600px)");
 
     function handleMediaChange(event: MediaQueryListEvent) {
       setIsMobile(event.matches);

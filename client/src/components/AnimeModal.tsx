@@ -255,6 +255,14 @@ export function AnimeModal({
 
     if (!image) return;
 
+    console.log({
+      isMobile,
+      image,
+      complete: image?.complete,
+      naturalWidth: image?.naturalWidth,
+      isPosterLoading,
+    });
+
     const setLoading = isCoverImageOpen
       ? setIsCoverImageLoading
       : isMobile
