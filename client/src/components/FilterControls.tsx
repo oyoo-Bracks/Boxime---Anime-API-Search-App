@@ -36,7 +36,7 @@ export function FilterControls({
 }: FilterControlsProps) {
   const [isGenrePopupOpen, setIsGenrePopupOpen] = useState(false);
   const genreFilterRef = useRef<HTMLDivElement>(null);
-  const { isMobile } = useWatchlistContext();
+  const { isMobile, isTablet } = useWatchlistContext();
 
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
@@ -73,11 +73,7 @@ export function FilterControls({
 
   const isFilterSubmitted = isFormatFilterSubmitted || isGenreFilterSubmitted;
 
-  console.log("Submitted formats:", submittedFormatOptions);
-  console.log("Submitted genres:", submittedGenreOptions);
 
-  console.log("Available genres:", availableGenres);
-  console.log("Selected genres:", genreOptions);
 
   useEffect(() => {
     if (formatOptions.length === 0 && genreOptions.length === 0) {
@@ -254,7 +250,7 @@ export function FilterControls({
         )}
       </div>
 
-      {isMobile && filterControlMode === "catalogFilter" && (
+      {( isMobile || isTablet) && filterControlMode === "catalogFilter" && (
         <FilterIndicator
           genreOptions={genreOptions}
           onGenreClear={onGenreClear}

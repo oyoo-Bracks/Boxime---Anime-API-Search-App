@@ -16,7 +16,7 @@ export function FilterIndicator({
 }: FilterIndicatorProps) {
   const visibleGenres = genreOptions.slice(0, 3);
   const remainingGenresCount = genreOptions.length - visibleGenres.length;
-  const { isMobile } = useWatchlistContext();
+  const { isMobile, isTablet } = useWatchlistContext();
 
   return (
     <div className={className} aria-label="Selected filters">
@@ -34,7 +34,7 @@ export function FilterIndicator({
           <X size={16} strokeWidth={5} />
         </button>
         <span className="selected-filters-label genre-label">
-          {isMobile ? "Genres:" : "Selected Genres:"}
+          {(isMobile || isTablet) ? "Genres:" : "Selected Genres:"}
         </span>
         <span className="selected-genres">
           {visibleGenres.join(", ")}

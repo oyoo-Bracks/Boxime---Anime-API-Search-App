@@ -15,7 +15,7 @@
 .format-filters {
   display: flex;
   justify-content: end;
-  gap: 5px;
+  gap: 10px;
 }
 
 .filter-controls .filter-action-button {

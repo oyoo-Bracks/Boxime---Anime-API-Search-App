@@ -1,7 +1,18 @@
-.watchlist-controller {
+.watchlist-controller.watchlist-mode {
   grid-area: watchlist-controller;
   display: grid;
-  grid-template-columns: auto 1fr minmax(auto, 509.88px);
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "search filters selections"
+    "sort indicators selections";
+  gap: 10px;
+}
+
+.watchlist-controller.anilist-mode {
+  grid-area: watchlist-controller;
+  display: grid;
+  grid-template-columns: auto 1fr  434.1px;
   grid-template-rows: auto auto;
   grid-template-areas:
     "search filters selections"
@@ -137,7 +148,6 @@
 .watchlist-search-form {
   background: var(--surface);
   display: flex;
-  flex-wrap: wrap;
   flex: 1 1 auto;
   align-items: center;
   gap: 5px;
@@ -174,7 +184,6 @@
 
 .search-mode-container {
   display: inline-flex;
-  flex-wrap: wrap;
   flex: 0 1 auto;
   align-items: center;
   justify-content: end;

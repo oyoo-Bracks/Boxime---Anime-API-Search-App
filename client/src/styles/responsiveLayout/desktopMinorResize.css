@@ -1,17 +1,29 @@
-@media (min-width: 1429px) and (max-width: 1530px) {
-  .watchlist-controller {
-    grid-template-columns: auto auto 1fr;
-  }
-
+@media (min-width: 1429px) and (max-width: 1530px) and (orientation: landscape) {
   .status-selections {
     display: flex;
     gap: 10px;
     padding: 0 10px;
     justify-content: center;
   }
+
+
 }
 
-@media (min-width: 1429px) and (max-width: 1605px) {
+@media (min-width: 1429px) and (max-width: 1750px) and (orientation: landscape) {
+    .watchlist-controller.anilist-mode {
+    grid-area: watchlist-controller;
+    display: grid;
+    grid-template-columns: auto 1fr 434.1px;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "search filters selections"
+      "sort indicators selections";
+    gap: 10px;
+  }
+}
+
+
+@media (min-width: 1429px) and (max-width: 1630px) and (orientation: landscape) {
   .watchlist-controller .search-section {
     border: 0;
     gap: 10px;
@@ -20,9 +32,7 @@
     border-radius: 0;
   }
 
-  .filter-controls {
-    justify-content: start;
-  }
+
 
   .filter-controls {
     max-height: 40px;
@@ -58,8 +68,3 @@
     width: 250px;
   }
 }
-
-
-
-
-

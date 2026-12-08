@@ -36,8 +36,13 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
-.watchlist-main-content.four-statuses {
+.watchlist-main-content.four-statuses:has(.watchlist.four-statuses.card) {
   grid-template-columns: repeat(4, auto);
+  justify-content: center;
+}
+
+.watchlist-main-content.four-statuses:has(.watchlist.four-statuses.compact) {
+  grid-template-columns: repeat(4, 1fr);
   justify-content: center;
 }
 

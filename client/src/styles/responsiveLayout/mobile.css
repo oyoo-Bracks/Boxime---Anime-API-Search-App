@@ -285,6 +285,7 @@
 
   .selected-container {
     gap: 5px;
+    height:auto;
   }
 
   div.header-center {
@@ -461,7 +462,7 @@
     border-bottom: 0;
   }
 
-  .watchlist-controller {
+  .watchlist-controller.watchlist-mode {
     display: grid;
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto auto auto auto;
@@ -580,8 +581,8 @@
   }
 
   .watchlist-controller:has(.watchlist-selections) .watchlist-indicators {
-    height: 24px;
-    max-height: 100%;
+    min-height: 24px;
+    max-height: auto;
   }
 
   .watchlist-main-content {
@@ -601,10 +602,10 @@
       auto-fit,
       minmax(max(100px, calc((100% - 50px) / 6)), 1fr)
     );
-    justify-items: end;
+    justify-items: center;
     justify-content: center;
     padding: 5px;
-    justify-items: center;
+    justify-items: start;
   }
 
   .view-selection {
@@ -613,6 +614,7 @@
     padding: 5px;
     align-items: center;
     width: 100%;
+    gap:10px;
   }
 
   .mode-selection {
@@ -621,6 +623,7 @@
     border-left: 1px dashed var(--border);
     align-items: center;
     width: 100%;
+    gap:10px;
   }
 
   .mode-view-selections {
