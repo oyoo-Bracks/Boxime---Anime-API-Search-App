@@ -101,12 +101,13 @@ export function WatchlistController({
     submittedFormatOptions.length > 0 ||
     submittedGenreOptions.length > 0;
 
-  const { isMobile, showFavoritesOnly, setShowFavoritesOnly } =
+  const { isTablet, isMobile, showFavoritesOnly, setShowFavoritesOnly } =
     useWatchlistContext();
 
   return (
-    <div 
-    className={`watchlist-controller ${searchMode === "anilist" ? "anilist-mode" : "watchlist-mode"} `}>
+    <div
+      className={`watchlist-controller ${searchMode === "anilist" ? "anilist-mode" : "watchlist-mode"} `}
+    >
       <div className={`search-section ${submittedQuery ? "submitted" : ""}`}>
         <SearchForm
           submittedQuery={submittedQuery}
@@ -184,7 +185,7 @@ export function WatchlistController({
         )}
       </div>
 
-      {!isMobile && (
+      {(!isMobile && !isTablet) && (
         <FilterIndicator
           onGenreClear={onGenreClear}
           className="watchlist-indicators"
@@ -460,14 +461,16 @@ export function WatchlistController({
       ) : (
         <>
           <div className="watchlist-result-count-and-view-toggle-container">
-            {!isMobile && <ResultCount animeToDisplay={animeToDisplay} />}
+            {(!isMobile && !isTablet) && (
+              <ResultCount animeToDisplay={animeToDisplay} />
+            )}
             <ViewToggle
               viewMode={animeCardViewMode}
               setViewMode={setAnimeCardViewMode}
             />
           </div>
 
-          {isMobile && (
+          {(isMobile || isTablet) && (
             <div className="section-heading-watchlist">
               <ResultCount animeToDisplay={animeToDisplay} />
             </div>

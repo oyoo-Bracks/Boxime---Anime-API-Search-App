@@ -73,6 +73,7 @@ export function WatchlistPage({
     handleMobileDisplayedStatusChange,
     isMobile,
     showFavoritesOnly,
+    isTablet,
   } = useWatchlistContext();
 
   const { showBackToTop } = useBackToTopButton();
@@ -111,15 +112,28 @@ export function WatchlistPage({
     }
   }
 
-  const previousIsMobile = useRef(isMobile);
+  const previousIsMobile = useRef(isMobile || isTablet);
 
   useEffect(() => {
-    if (isMobile && !previousIsMobile.current) {
+    if (
+      (isMobile || isTablet) &&
+      !previousIsMobile.current &&
+      displayedStatus.length > 1
+    ) {
       handleMobileDisplayedStatusChange("all");
     }
 
-    previousIsMobile.current = isMobile;
-  }, [isMobile, handleMobileDisplayedStatusChange]);
+    if (
+      !isMobile &&
+      !isTablet &&
+      previousIsMobile.current &&
+      displayedStatus.length === 1
+    ) {
+      handleMobileDisplayedStatusChange(displayedStatus[0]);
+    }
+
+    previousIsMobile.current = isMobile || isTablet;
+  }, [isMobile, handleMobileDisplayedStatusChange, isTablet, displayedStatus]);
 
   function handleAnimeSelected(animeId: number) {
     const anime = animeWatchlist.find((item) => item.id === animeId);
@@ -273,7 +287,7 @@ export function WatchlistPage({
   useEffect(() => {
     if (searchMode !== "watchlist") return;
 
-    if (isMobile && displayedStatus.includes("all")) return;
+    if ((isMobile || isTablet) && displayedStatus.includes("all")) return;
 
     if (!hasSubmittedFilters) {
       if (isDisplayedStatusAutomatic) {
@@ -312,6 +326,7 @@ export function WatchlistPage({
     isAllManuallySelected,
     setIsAllManuallySelected,
     isMobile,
+    isTablet,
   ]);
 
   return (

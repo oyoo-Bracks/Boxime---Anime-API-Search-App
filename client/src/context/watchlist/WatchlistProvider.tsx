@@ -27,7 +27,7 @@ export function WatchlistProvider({
     animeData.heroAnimeCache,
     animeData.handleHeroAnimeCacheChange
   );
-const { isMobile } = useScreenSize();
+const { isMobile, isTablet } = useScreenSize();
 
 
 
@@ -125,6 +125,7 @@ const { isMobile } = useScreenSize();
         relatedAnimeCache: animeData.relatedAnimeCache,
         watchlistAnimeToDisplay,
         isMobile,
+        isTablet,
       }}
     >
       {children}

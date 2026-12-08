@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 export function useScreenSize() {
@@ -5,19 +6,34 @@ export function useScreenSize() {
     () => window.matchMedia("(max-width: 600px)").matches,
   );
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 600px)");
+  const [isTablet, setIsTablet] = useState(
+    () =>
+      window.matchMedia("(min-width: 601px) and (max-width: 1428px)")
+        .matches,
+  );
 
-    function handleMediaChange(event: MediaQueryListEvent) {
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 600px)");
+    const tabletQuery = window.matchMedia(
+      "(min-width: 601px) and (max-width: 1428px)",
+    );
+
+    function handleMobileChange(event: MediaQueryListEvent) {
       setIsMobile(event.matches);
     }
 
-    mediaQuery.addEventListener("change", handleMediaChange);
+    function handleTabletChange(event: MediaQueryListEvent) {
+      setIsTablet(event.matches);
+    }
+
+    mobileQuery.addEventListener("change", handleMobileChange);
+    tabletQuery.addEventListener("change", handleTabletChange);
 
     return () => {
-      mediaQuery.removeEventListener("change", handleMediaChange);
+      mobileQuery.removeEventListener("change", handleMobileChange);
+      tabletQuery.removeEventListener("change", handleTabletChange);
     };
   }, []);
 
-  return { isMobile };
+  return { isMobile, isTablet };
 }

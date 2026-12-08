@@ -64,6 +64,7 @@ export function DiscoveryPage({
     removeFromWatchlist,
     editWatchlistEntry: editWatchlistEntryFromContext,
     isMobile,
+    isTablet,
   } = useWatchlistContext();
 
   const { showNotification } = useNotificationContext();
@@ -385,7 +386,7 @@ export function DiscoveryPage({
             {animeData.error ? (
               <p className="error-message">{animeData.error}</p>
             ) : (
-              !isMobile && (
+              (!isMobile && !isTablet) && (
                 <p
                   className={`loading-message ${animeData.isLoading ? "visible" : "invisible"}`}
                 >
@@ -449,7 +450,7 @@ export function DiscoveryPage({
               </h2>
             </div>
 
-            {!isMobile && (
+            {!isMobile && !isTablet && (
               <FilterIndicator
                 onGenreClear={search.handleGenreClear}
                 className="selected-filter-indicator"
