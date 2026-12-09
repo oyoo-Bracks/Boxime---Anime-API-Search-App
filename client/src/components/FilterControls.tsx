@@ -36,7 +36,7 @@ export function FilterControls({
 }: FilterControlsProps) {
   const [isGenrePopupOpen, setIsGenrePopupOpen] = useState(false);
   const genreFilterRef = useRef<HTMLDivElement>(null);
-  const { isMobile, isTablet } = useWatchlistContext();
+  const { isMobile } = useWatchlistContext();
 
   function handleFormatChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { checked, value } = event.target;
@@ -250,7 +250,7 @@ export function FilterControls({
         )}
       </div>
 
-      {( isMobile || isTablet) && filterControlMode === "catalogFilter" && (
+      { isMobile && filterControlMode === "catalogFilter" && (
         <FilterIndicator
           genreOptions={genreOptions}
           onGenreClear={onGenreClear}

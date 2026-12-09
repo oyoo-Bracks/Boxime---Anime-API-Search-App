@@ -15,7 +15,7 @@
 .anime-modal {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0,auto) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     "poster details"
@@ -723,6 +723,7 @@ select#select-status option:hover {
   display: block;
   height: 100%;
   width: 100%;
+  max-width: 400px;
   object-fit: cover;
 }
 

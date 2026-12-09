@@ -1,4 +1,4 @@
-@media (min-width: 1429px) and (max-width: 1530px) and (orientation: landscape) {
+@media (min-width: 1456px) and (max-width: 1530px) and (orientation: landscape) {
   .status-selections {
     display: flex;
     gap: 10px;
@@ -9,7 +9,7 @@
 
 }
 
-@media (min-width: 1429px) and (max-width: 1750px) and (orientation: landscape) {
+@media (min-width: 1456px) and (max-width: 1750px) and (orientation: landscape) {
     .watchlist-controller.anilist-mode {
     grid-area: watchlist-controller;
     display: grid;
@@ -23,7 +23,7 @@
 }
 
 
-@media (min-width: 1429px) and (max-width: 1630px) and (orientation: landscape) {
+@media (min-width: 1456px) and (max-width: 1630px)  {
   .watchlist-controller .search-section {
     border: 0;
     gap: 10px;

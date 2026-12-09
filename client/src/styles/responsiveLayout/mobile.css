@@ -1,4 +1,4 @@
-@media (max-width: 600px) {
+@media (max-width: 710px) {
   .app {
     display: flex;
     flex-direction: column;
@@ -53,6 +53,11 @@
   .side-watchlist-section,
   .side-notes-section {
     display: none;
+  }
+
+  label.favorite-check-label {
+    flex:1;
+    justify-content: center;
   }
 
   button.load-more-button {
@@ -582,7 +587,7 @@
 
   .watchlist-controller:has(.watchlist-selections) .watchlist-indicators {
     min-height: 24px;
-    max-height: auto;
+    max-height: 100%;
   }
 
   .watchlist-main-content {

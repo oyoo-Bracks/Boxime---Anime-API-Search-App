@@ -171,8 +171,8 @@ export function WatchlistController({
           onWatchlistSortChange={onWatchlistSortChange}
         />
 
-        {searchMode === "watchlist" && (
-          <label className="favorite-check-label">
+        {(searchMode === "watchlist" && !isTablet) && (
+          <label className="favorite-check-label mobile">
             {isMobile ? "Favs" : "My Favorites"}
 
             <input
@@ -185,7 +185,20 @@ export function WatchlistController({
         )}
       </div>
 
-      {(!isMobile && !isTablet) && (
+      {(isTablet && searchMode === "watchlist") && (
+        <label className="favorite-check-label tablet">
+          {isMobile ? "Favs" : "My Favorites"}
+
+          <input
+            className="favorite-check"
+            type="checkbox"
+            checked={showFavoritesOnly}
+            onChange={(e) => setShowFavoritesOnly(e.target.checked)}
+          />
+        </label>
+      )}
+
+      {!isMobile && (
         <FilterIndicator
           onGenreClear={onGenreClear}
           className="watchlist-indicators"
@@ -461,7 +474,7 @@ export function WatchlistController({
       ) : (
         <>
           <div className="watchlist-result-count-and-view-toggle-container">
-            {(!isMobile && !isTablet) && (
+            {!isMobile && (
               <ResultCount animeToDisplay={animeToDisplay} />
             )}
             <ViewToggle
@@ -470,7 +483,7 @@ export function WatchlistController({
             />
           </div>
 
-          {(isMobile || isTablet) && (
+          {(isMobile ) && (
             <div className="section-heading-watchlist">
               <ResultCount animeToDisplay={animeToDisplay} />
             </div>
