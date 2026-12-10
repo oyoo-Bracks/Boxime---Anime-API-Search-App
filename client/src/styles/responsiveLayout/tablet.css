@@ -18,6 +18,14 @@
     align-self: center;
   }
 
+  p.error {
+    align-self: center;
+  }
+
+  p.error-message {
+    text-align: center;
+  }
+
   label.favorite-check-label.tablet {
     grid-area: watchlist-fav-toggle;
     justify-self: center;
