@@ -31,6 +31,14 @@
   overflow-wrap: anywhere;
 }
 
+.side-notes-anime-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
 .hero-art-left {
   grid-area: left-image;
 }
@@ -233,6 +241,12 @@
   max-width: max-content;
   font-size: 1rem;
   font-family: var(--kicker-font);
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .hero-art-status {
@@ -267,12 +281,7 @@
 .hero-art-empty {
   display: grid;
   place-items: center;
-background: linear-gradient(
-  160deg,
-  #1c3552 0%,
-  #102945 55%,
-  #071e38 100%
-);
+  background: linear-gradient(160deg, #1c3552 0%, #102945 55%, #071e38 100%);
   border-radius: 0;
 }
 
@@ -823,6 +832,13 @@ li.side-notes-item .side-notes-meta span.side-notes-date:only-child {
   width: auto;
   font-size: 18px;
   font-family: var(--main-font);
+  text-align: center;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .side-watchlist-list:focus-visible {

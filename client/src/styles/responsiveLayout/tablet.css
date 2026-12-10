@@ -1,13 +1,29 @@
 @media (min-width: 711px) and (max-width: 1455px) {
-  .app {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 0 10px;
-  }
-
   .grid-view .anime-details {
     padding: 5px;
+  }
+
+  .error-message {
+    align-self: center;
+    justify-self: center;
+  }
+
+  .app {
+    width: 100%;
+    padding-inline: clamp(5px, 2vw, 10px);
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
+    grid-template-areas:
+      "header header header"
+      "left-image hero right-image"
+      "notes catalog watchlist-preview"
+      "footer footer footer";
+    align-items: start;
+    gap: clamp(5px, 2vw, 10px);
+  }
+
+  .hero-art {
+    padding: 0;
   }
 
   .hero-search form.search-form {
@@ -109,6 +125,54 @@
   .hero {
     display: flex;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .side-notes-section,
+  .side-watchlist-section {
+    padding: 0;
+  }
+
+  .side-panel {
+    border-radius: 4px;
+    padding: 5px;
+  }
+
+  .side-watchlist-list li,
+  .side-notes-list li {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    width: 100%;
+    justify-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    border: 1.5px dashed transparent;
+    border-radius: 4px;
+    background: #2d3948;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .hero-art-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--accent-muted);
+    cursor: pointer;
+    transition:
+      transform 0.5s ease,
+      border-color 0.2s ease;
+  }
+
+  .hero-message {
+    width: 100%;
+    flex: 1;
+    padding: 0;
+    justify-content: center;
   }
 
   nav.main-nav,
@@ -116,15 +180,114 @@
     gap: 10px;
   }
 
-  .hero-art,
-  .hero-stats,
+  .side-panel h2 {
+    font-size: 1rem;
+  }
+
+  .side-anime-title {
+    width: auto;
+    font-size: 14px;
+    font-family: var(--main-font);
+    text-align: center;
+  }
+
+  .side-anime-status {
+    font-size: 13px;
+  }
+
   .search-hint,
-  .hero-message,
   .hero-stats-container,
-  div.section-heading-text,
-  .side-watchlist-section,
-  .side-notes-section {
+  div.section-heading-text {
     display: none;
+  }
+
+  .hero-search p.error-message {
+    display: none;
+  }
+
+  .hero-stats {
+    max-width: 50%;
+  }
+
+  .hero-stats {
+    gap: 10px;
+  }
+
+  .hero-stats-list {
+    display: grid;
+    gap: 5px;
+    padding: 8px 0px;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-stats-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  #hero-stats-title {
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  .hero-stats-total {
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  .side-notes-list p {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .side-notes-meta span.side-notes-anime-title,
+  .side-notes-meta span.side-notes-date {
+    font-size: 12px;
+  }
+
+  .side-notes-meta span.side-notes-anime-title {
+    width: fit-content;
+  }
+
+  .side-notes-meta {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 5px;
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .side-notes-list {
+    display: grid;
+    max-height: 100%;
+    height: 100%;
+    gap: 8px;
+    padding: 10px 0;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 2px,
+      black 6px,
+      black calc(100% - 3px),
+      transparent 100%
+    );
+  }
+
+  .side-panel h2#notes-title {
+    font-size: 1rem;
+  }
+
+  .side-panel-note {
+    font-size: 14px;
+  }
+
+  figcaption .anime-title-caption {
+    font-size: 13px;
   }
 
   button.load-more-button {
@@ -138,7 +301,7 @@
 
   .anime-grid.grid-view {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
 
     justify-self: center;
     border-top: 1px solid var(--border);
@@ -211,9 +374,8 @@
   .catalog-controls {
     display: grid;
     grid-template-columns: auto auto;
-    grid-template-rows: auto auto;
     grid-template-areas:
-      "filterMobile filterMobile"
+      " filterMobile filterMobile "
       "sortMobile view-toggleMobile";
 
     grid-area: catalog-controls;
@@ -239,7 +401,7 @@
 
   .catalog-controls div.filter-controls.discovery-filters {
     grid-area: filterMobile;
-    display:flex;
+    display: flex;
   }
 
   .catalog-controls div.filter-controls.discovery-filters div.extra-filters {
@@ -377,9 +539,6 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     width: auto;
-  }
-
-  div.format-filters {
     height: fit-content;
   }
 
@@ -1263,6 +1422,11 @@
     font-size: 0.9rem;
   }
 
+  .side-anime-progress,
+  .side-notes-date {
+    font-size: 13px;
+  }
+
   .notification-close {
     display: flex;
     align-items: center;
@@ -1432,5 +1596,63 @@
   section.watchlist-list-section.watchlist-all-section
     ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 1086px) {
+  .catalog-controls div.format-filters {
+    display: grid;
+    grid-template-columns: auto auto auto;
+  }
+
+  .catalog-controls button.clear-format-filters {
+    align-self: center;
+  }
+  .catalog-controls .genre-filter-button {
+    align-self: center;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 1348px) {
+  .anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    justify-self: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 986px) {
+  .anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-self: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 800px) {
+  .catalog-controls div.filter-controls.discovery-filters div.extra-filters {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 1059px) {
+  .side-notes-meta,
+  .side-anime-meta {
+    display: flex;
+    align-items: center;
+    flex-direction: column-reverse;
+  }
+
+  .side-anime-meta {
+    display: flex;
+    align-items: center;
+    flex-direction: column-reverse;
   }
 }
