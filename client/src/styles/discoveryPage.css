@@ -732,7 +732,7 @@ input.search-input.matched-submitted {
   grid-template-rows: auto auto;
   width: 100%;
   justify-items: center;
-  gap: 3px;
+  gap: 5px;
   padding: 5px 10px;
   border: 1.5px dashed transparent;
   border-radius: 9px;
@@ -759,10 +759,10 @@ input.search-input.matched-submitted {
 
 .side-notes-meta {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 10px;
+  grid-template-columns: auto auto;
+  gap: 5px;
   font-size: 14px;
-  color: var(--accent);
+  color: rgb(175, 206, 187);
 }
 
 .side-anime-meta {
@@ -804,6 +804,12 @@ input.search-input.matched-submitted {
   flex: 0 1 auto;
   font-size: 14px;
   color: var(--muted);
+}
+
+.side-notes-date {
+  flex: 0 1 auto;
+  font-size: 14px;
+  color: var(--muted-text);
 }
 
 .side-notes-meta {

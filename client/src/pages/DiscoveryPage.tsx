@@ -313,7 +313,7 @@ export function DiscoveryPage({
               }
             }}
           >
-            {initialAnime.length === 0 ? (
+            {initialAnime.length === 0 && animeData.isLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent="Loading Suggestions..."
@@ -339,7 +339,12 @@ export function DiscoveryPage({
               <div
                 className="hero-art hero-art-left hero-art-empty"
                 aria-hidden="true"
-              />
+              >
+                {" "}
+                <p className="hero-art-empty-text">
+                  Could not load suggestions.
+                </p>{" "}
+              </div>
             )}
           </div>
         </figure>
@@ -386,7 +391,8 @@ export function DiscoveryPage({
             {animeData.error ? (
               <p className="error-message">{animeData.error}</p>
             ) : (
-              (!isMobile && !isTablet) && (
+              !isMobile &&
+              !isTablet && (
                 <p
                   className={`loading-message ${animeData.isLoading ? "visible" : "invisible"}`}
                 >
@@ -460,7 +466,6 @@ export function DiscoveryPage({
 
             <ResultCount animeToDisplay={animeToDisplay} />
           </div>
-
 
           <div className="catalog-controls">
             <SortControl
