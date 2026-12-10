@@ -1,19 +1,28 @@
-import { useState } from "react";
 import type { SubmitEvent } from "react";
+import {baseLAN_url} from "../api/auth";
 
 type LogInFormProps = {
   onLoginSuccess?: () => Promise<void>;
+  onCancel?: () => void;
+  isSubmitting: boolean;
+  setErrorMessage: (message: string) => void;
+  setIsSubmitting: (isSubmitting: boolean) => void;
+  setSuccessMessage: (message: string) => void;
 };
 
-export function LogInForm({ onLoginSuccess }: LogInFormProps) {
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-
+export function LogInForm({
+  onLoginSuccess,
+  onCancel,
+  isSubmitting,
+  setErrorMessage,
+  setIsSubmitting,
+  setSuccessMessage,
+}: LogInFormProps) {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setSuccessMessage("");
     setErrorMessage("");
+    setSuccessMessage("");
 
     const formData = new FormData(event.currentTarget);
     const logInData = {
@@ -22,7 +31,8 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
     };
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      setIsSubmitting(true);
+      const response = await fetch(`${baseLAN_url}:3000/api/auth/login`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -38,6 +48,7 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
       }
 
       setSuccessMessage("Logged in successfully!");
+
       await onLoginSuccess?.();
 
       console.log("Login successful:", result.user);
@@ -46,12 +57,14 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not log in.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   return (
     <form className="login-form" onSubmit={handleSubmit}>
-      <h2>Log In</h2>
+      <h1>Log In</h1>
 
       <label htmlFor="login-username">Username</label>
       <input
@@ -71,9 +84,15 @@ export function LogInForm({ onLoginSuccess }: LogInFormProps) {
         required
       />
 
-      <button type="submit">Log In</button>
-      {successMessage && <p role="status">{successMessage}</p>}
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      <div className="form-button-container">
+       
+        <button className="form-submit-button" disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Logging in..." : "Log In"}
+        </button>
+         <button className="form-cancel-button" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

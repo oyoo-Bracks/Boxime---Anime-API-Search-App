@@ -1,0 +1,43 @@
+.view-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: auto;
+  justify-content: flex-end;
+
+}
+
+.view-toggle button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  gap: 5px;
+  width: auto;
+  height: max-content;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+  padding: 5px 5px;
+}
+
+.view-toggle button[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-radius: 4px;
+  border: 1px solid var(--text);
+}
+
+.view-toggle button:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
+.grid-icon,
+.list-icon {
+  width: 20px;
+}

@@ -1,0 +1,94 @@
+.anime-card-confirmation-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+h2.anime-card-dialog-confirmation-title {
+    padding-bottom: 10px;
+}
+
+.anime-card-dialog-anime-title {
+    font-weight: bold;
+    border: 1px solid var(--border);
+    width: max-content;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    padding: 3px 5px;
+    border-radius: 5px; 
+}
+
+.dont-ask-again-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text);
+}
+
+.dont-ask-again-checkbox {
+    width: 16px;
+    height: 16px;
+}
+
+.dont-ask-again-label input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--muted);
+  mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-unchecked-icon.svg") center / contain no-repeat;
+}
+
+.dont-ask-again-label input[type="checkbox"]:checked {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--accent);
+  mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/checkbox-checked-icon.svg") center / contain no-repeat;
+}
+
+.dont-ask-again-label:has(input[type="checkbox"]:checked) {
+  color: var(--accent);
+}
+
+
+.dialog-error-and-actions-container {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+}
+
+.dialog-error-container {
+  flex: 1;
+  text-align: center;
+}
+
+.anime-card-dialog-button-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.anime-card-confirmation-dialog[open] button {
+    padding: 3px 5px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.anime-card-dialog-cancel-button {
+    background-color: rgb(173, 99, 86);
+    color: var(--text);
+    border: 1px solid var(--text);
+}
+
+button.anime-card-dialog-confirm-button {
+    background-color: var(--accent);
+    color: var(--surface);
+    border: 1px solid var(--accent);
+}
+
+button:disabled {
+   opacity: 0.5;
+    
+}

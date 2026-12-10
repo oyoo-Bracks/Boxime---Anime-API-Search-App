@@ -1,0 +1,144 @@
+.sort-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sort-control label {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.sort-control select#anime-sort:hover {
+  border-color: var(--text);
+}
+.sort-control select:focus-visible {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgb(194 234 189 / 20%);
+}
+.sort-control option:hover {
+  background-color: var(--surface-raised);
+  color: var(--accent-strong);
+}
+
+select#anime-sort {
+  appearance: base-select;
+  position: relative;
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+  background-color: var(--surface);
+  max-width: 100%;
+  width: 125px;
+  padding: 3px 5px;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+select#anime-sort.sort-select.watchlist {
+  width: 154px;
+  max-width: 154px;
+}
+
+select#anime-sort option:checked {
+  color: var(--accent-strong);
+}
+
+.select-container {
+  display: flex;
+  position: relative;
+}
+
+select#anime-sort::picker(select) {
+  appearance: base-select;
+  position: absolute;
+  top: calc(anchor(bottom) + 4px);
+  left: anchor(left);
+  margin: 0;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+  box-shadow: 0 5px 10px 3px rgba(0, 0, 0, 45%);
+}
+
+select#anime-sort.sort-select::picker-icon {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: var(--text);
+  mask: url("../assets/options-close.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/options-close.svg") center / contain no-repeat;
+}
+
+select#anime-sort.sort-select.loading::picker(select) {
+  appearance: none;
+}
+
+select#anime-sort.sort-select.loading::picker-icon {
+  mask: none;
+  -webkit-mask: none;
+  content: "";
+  width: 5px;
+  height: 5px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: var(--text);
+  border-right-color: var(--text);
+  border-bottom-color: var(--text);
+
+  border-radius: 50%;
+  animation: sort-spinner 0.7s linear infinite;
+}
+
+@keyframes sort-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+select#anime-sort:open::picker-icon {
+  transform: scaleY(-1);
+}
+
+select#anime-sort.loading:open::picker-icon {
+  transform: none;
+}
+
+select#anime-sort option::checkmark {
+  display: none;
+}
+
+select#anime-sort option {
+  background-color: var(--surface);
+  color: var(--text);
+  padding: 0 5px;
+  border: 1px solid transparent;
+}
+
+select#anime-sort:hover {
+  transform: translateY(-1px);
+  transition: transform 150ms ease;
+}
+
+select#anime-sort:open {
+  transform: translateY(-1px);
+}
+
+select#anime-sort option:not(:checked):hover {
+  color: var(--accent);
+  filter: brightness(1.1);
+}
+
+select#anime-sort option:checked:hover {
+  filter: brightness(1.1);
+}

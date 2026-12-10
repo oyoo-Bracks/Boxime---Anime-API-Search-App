@@ -1,13 +1,25 @@
 import type { SubmitEvent } from "react";
-import { useState } from "react";
+import {baseLAN_url} from "../api/auth";
 
-export function SignUpForm() {
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+type SignUpFormProps = {
+  onSignupSuccess?: () => Promise<void>;
+  onCancel?: () => void;
+  isSubmitting: boolean;
+  setErrorMessage: (message: string) => void;
+  setIsSubmitting: (isSubmitting: boolean) => void;
+  setSuccessMessage: (message: string) => void;
+};
 
+export function SignUpForm({
+  onSignupSuccess,
+  onCancel,
+  isSubmitting,
+  setErrorMessage,
+  setIsSubmitting,
+  setSuccessMessage,
+}: SignUpFormProps) {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setSuccessMessage("");
     setErrorMessage("");
 
@@ -20,11 +32,13 @@ export function SignUpForm() {
     };
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/signup", {
+      setIsSubmitting(true);
+      const response = await fetch(`${baseLAN_url}:3000/api/auth/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(signupData),
       });
 
@@ -37,16 +51,20 @@ export function SignUpForm() {
       setSuccessMessage("Account created successfully!");
 
       console.log("Signup successful:", result.user);
+
+      await onSignupSuccess?.();
     } catch (error) {
       console.error("Signup failed:", error);
       setErrorMessage(
         error instanceof Error ? error.message : "Could not create account.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   }
   return (
     <form onSubmit={handleSubmit} className="signup-form">
-      <h2>Sign Up</h2>
+      <h1>Sign Up</h1>
 
       <label htmlFor="displayName">Display name</label>
       <input
@@ -81,9 +99,18 @@ export function SignUpForm() {
         autoComplete="new-password"
       />
 
-      <button type="submit">Create account</button>
-      {successMessage && <p role="status">{successMessage}</p>}
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      <div className="form-button-container">
+        <button
+          className="form-submit-button"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting ? "Creating account..." : "Create account"}
+        </button>
+        <button className="form-cancel-button" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

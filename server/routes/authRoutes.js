@@ -9,22 +9,56 @@ router.post("/signup", async (request, response) => {
 
     const normalizedUsername =
         typeof username === "string" ? username.trim().toLowerCase() : "";
+
     const normalizedEmail =
         typeof email === "string" ? email.trim().toLowerCase() : "";
+
     const cleanDisplayName =
         typeof displayName === "string" ? displayName.trim() : "";
 
     const usernameIsValid = /^[a-z0-9_]{3,24}$/.test(normalizedUsername);
+
     const displayNameIsValid =
         cleanDisplayName.length >= 1 && cleanDisplayName.length <= 40;
+
     const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
+
     const passwordIsValid =
         typeof password === "string" &&
         password.trim() !== "" &&
         password.length >= 8 &&
         Buffer.byteLength(password, "utf8") <= 72;
 
+
+
     if (!usernameIsValid || !emailIsValid || !passwordIsValid || !displayNameIsValid) {
+
+        if (!usernameIsValid) {
+            return response.status(400).json({
+                message:
+                    "Username must be 3 to 24 characters long and can only contain letters, numbers, or underscores.",
+            });
+        }
+
+        if (!displayNameIsValid) {
+            return response.status(400).json({
+                message:
+                    "Display name must be between 1 and 40 characters long.",
+            });
+        }
+
+        if (!emailIsValid) {
+            return response.status(400).json({
+                message: "Please enter a valid email address.",
+            });
+        }
+
+        if (!passwordIsValid) {
+            return response.status(400).json({
+                message: "Password must be at least 8 characters long.",
+            });
+        }
+
         return response.status(400).json({
             message:
                 "Enter a display name (1 to 40 characters), a username (3 to 24 letters, numbers, or underscores), a valid email, and a password (at least 8 characters).",
@@ -41,7 +75,23 @@ router.post("/signup", async (request, response) => {
             [normalizedUsername, cleanDisplayName, normalizedEmail, passwordHash],
         );
 
-        return response.status(201).json({ user: result.rows[0] });
+        const newUser = result.rows[0];
+
+        request.session.userId = newUser.id;
+        console.log("Signup session:", request.session);
+
+        request.session.save((error) => {
+            if (error) {
+                console.error("Could not save signup session:", error);
+
+                return response.status(500).json({
+                    message: "Account created, but could not establish a session.",
+                });
+            }
+
+            return response.status(201).json({ user: newUser });
+        });
+
     } catch (error) {
         if (error?.code === "23505") {
             return response.status(409).json({
