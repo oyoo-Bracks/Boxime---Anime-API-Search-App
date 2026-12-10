@@ -6,7 +6,7 @@ import { BrowserRouter } from "react-router";
 import { AnimeProvider } from "./context/anime/AnimeProvider.tsx";
 import { NotificationProvider } from "./context/notification/NotificationProvider";
 import "./styles/responsiveLayout/mobile.css";
-import "./styles/responsiveLayout/tablet.css";
+/*import "./styles/responsiveLayout/tablet.css";*/
 import "./styles/responsiveLayout/desktopMinorResize.css";
 
 createRoot(document.getElementById("root")!).render(

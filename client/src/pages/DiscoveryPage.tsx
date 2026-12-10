@@ -450,7 +450,7 @@ export function DiscoveryPage({
               </h2>
             </div>
 
-            {!isMobile && !isTablet && (
+            {!isMobile && (
               <FilterIndicator
                 onGenreClear={search.handleGenreClear}
                 className="selected-filter-indicator"
@@ -460,6 +460,7 @@ export function DiscoveryPage({
 
             <ResultCount animeToDisplay={animeToDisplay} />
           </div>
+
 
           <div className="catalog-controls">
             <SortControl
