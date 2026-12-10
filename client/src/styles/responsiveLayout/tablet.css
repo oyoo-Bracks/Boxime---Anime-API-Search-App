@@ -6,6 +6,10 @@
     padding: 0 10px;
   }
 
+  .grid-view .anime-details {
+    padding: 5px;
+  }
+
   .hero-search form.search-form {
     gap: 5px;
     padding: 5px;
@@ -126,7 +130,7 @@
 
   .anime-grid.grid-view {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
 
     justify-self: center;
     border-top: 1px solid var(--border);
@@ -141,32 +145,10 @@
     display: none;
   }
 
-  .anime-grid.grid-view .anime-card .anime-details,
-  .watchlist-anime-grid.grid-view .anime-card .anime-details {
-    gap: 5px;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "title title"
-      "formatAndYear rating"
-      "genre genre"
-      "watchlistStatus watchlistStatus";
-    padding: 5px;
-  }
-
   .anime-grid.grid-view .anime-card,
   .watchlist-anime-grid.grid-view .anime-card {
     border-radius: 5px;
     gap: 0;
-  }
-
-  .anime-grid.grid-view .anime-card span.anime-airing-status,
-  .watchlist-anime-grid.grid-view .anime-card span.anime-airing-status {
-    display: none;
-  }
-
-  .anime-grid.grid-view .anime-card span.anime-watchlist-status,
-  .watchlist-anime-grid.grid-view .anime-card span.anime-watchlist-status {
-    width: 100%;
   }
 
   .back-to-top {
@@ -692,7 +674,7 @@
 
   .watchlist-catalog-content .watchlist-anime-grid.grid-view {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
     gap: 10px;
   }
 
@@ -725,7 +707,7 @@
 
   .watchlist-controller.anilist-mode .watchlist-indicators {
     grid-area: anilist-filter-indicators;
-    height:24px;
+    height: 24px;
     max-height: 100%;
   }
 
@@ -810,7 +792,7 @@
   section.watchlist-list-section.watchlist-all-section
     ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
     grid-template-rows: auto;
     gap: 10px;
     overscroll-behavior: auto;
@@ -819,35 +801,12 @@
   ul.watchlist.all-statuses {
     overscroll-behavior: auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     overflow: visible;
-  }
-
-  .anime-entry-card.card-view .anime-entry-data {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-rows: 1fr auto auto auto auto auto;
-    grid-template-areas:
-      "title title "
-      "genres genres "
-      "format year"
-      "airingStatus airingStatus"
-      "watchlistStatus watchlistStatus "
-      "progress progress"
-      "crudDate crudDate";
-  }
-
-  .anime-entry-card.card-view .anime-entry-format::after {
-    content: none;
   }
 
   .anime-entry-card.card-view .anime-entry-airing-status {
     justify-self: start;
-  }
-
-  .anime-entry-card.card-view .anime-entry-format,
-  .anime-entry-card.card-view .anime-entry-year {
-    justify-self: center;
   }
 
   .anime-entry-card.card-view .anime-entry-title {
@@ -1394,6 +1353,36 @@
   }
 }
 
+@media (min-width: 711px) and (max-width: 1220px) {
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 10px;
+    overscroll-behavior: auto;
+  }
+
+  .watchlist-catalog-content .watchlist-anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 975px) {
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+    .watchlist-catalog-content .watchlist-anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+}
+
 @media (min-width: 711px) and (max-width: 895px) {
   div.format-filters {
     display: grid;
@@ -1402,8 +1391,7 @@
 
   label.favorite-check-label.tablet {
     align-self: start;
-
-}
+  }
 
   .watchlist-controller.anilist-mode .filter-controls.watchlist-filters {
     align-items: start;
@@ -1419,7 +1407,6 @@
 
   .watchlist-controller.anilist-mode
     .watchlist-result-count-and-view-toggle-container {
-  
     justify-content: start;
   }
 }
@@ -1441,5 +1428,11 @@
     gap: 5px;
     width: fit-content;
   }
+}
 
+@media (min-width: 711px) and (max-width: 740px) {
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    grid-template-columns: 1fr 1fr;
+  }
 }
