@@ -11,6 +11,17 @@
     font-size: 16px;
   }
 
+  .discovery-filters label.genre-filter-label {
+    display: flex;
+    flex-direction: row;
+  }
+
+     label.genre-filter-label {
+    display: flex;
+    flex-direction: row;
+  }
+
+
   .discovery-filters label {
     flex-direction: row-reverse;
   }
