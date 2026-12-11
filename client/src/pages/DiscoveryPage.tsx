@@ -316,7 +316,7 @@ export function DiscoveryPage({
             {initialAnime.length === 0 && animeData.isLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
-                textContent="Loading Suggestions..."
+                textContent="Loading..."
               />
             ) : heroLeftAnime ? (
               <>
@@ -601,13 +601,14 @@ export function DiscoveryPage({
               }
             }}
           >
-            {watchlistPreviewLoading ? (
+            {(!USE_MOCK_DATA && isCheckingSession) ||
+            isWatchlistPreviewLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent={
                   heroRightEntry?.anime
                     ? "Loading Recent Update..."
-                    : "Loading Suggestions..."
+                    : "Loading..."
                 }
               />
             ) : heroRightAnime ? (
@@ -636,7 +637,7 @@ export function DiscoveryPage({
                   )}
                 </figcaption>
               </>
-            ) : watchlistPreviewLoading ? (
+            ) : isWatchlistPreviewLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent="Loading Watchlist Preview..."
