@@ -18,6 +18,7 @@ export function useNotes(userId: number | null) {
   const { showNotification } = useNotificationContext();
   const [notes, setNotes] = useState<NoteWithAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState<number | null>(null);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -162,6 +163,7 @@ export function useNotes(userId: number | null) {
         setNotes([]);
         setIsLoading(false);
         setError(null);
+        setLoadedUserId(null);
         return;
       }
 
@@ -184,6 +186,7 @@ export function useNotes(userId: number | null) {
         }
       } finally {
         if (isActive) {
+          setLoadedUserId(userId);
           setIsLoading(false);
         }
       }
@@ -196,9 +199,12 @@ export function useNotes(userId: number | null) {
     };
   }, [userId, getNotesWithAnime, showNotification]);
 
+  const isNotesLoading =
+    userId !== null && (isLoading || loadedUserId !== userId);
+
   return {
     notes,
-    isLoading,
+    isLoading: isNotesLoading,
     isMutating,
     error,
     setError,

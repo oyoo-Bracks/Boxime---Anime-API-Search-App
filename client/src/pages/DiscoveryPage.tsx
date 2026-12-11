@@ -128,6 +128,10 @@ export function DiscoveryPage({
       return anime ? [{ entry, anime }] : [];
     });
 
+  const isHeroLeftLoading =
+    animeData.heroAnimeLoading ||
+    (!heroLeftAnime && animeData.heroAnimeCache.size > 0);
+
   console.log("animeToDisplay Structure: ", animeToDisplay[0]);
 
   // fetch the unfiltered catalog when the page first loads, the sort changes,
@@ -247,6 +251,11 @@ export function DiscoveryPage({
       ? null
       : heroRightRandomAnime);
 
+  const isHeroRightLoading =
+    (!USE_MOCK_DATA && isCheckingSession) ||
+    isWatchlistPreviewLoading ||
+    (!heroRightAnime &&
+      (animeData.heroAnimeLoading || animeData.heroAnimeCache.size > 0));
   const statEntries = USE_MOCK_DATA ? mockWatchlistEntries : watchlistEntries;
 
   const watchlistStats = [
@@ -313,7 +322,7 @@ export function DiscoveryPage({
               }
             }}
           >
-            {initialAnime.length === 0 && animeData.isLoading ? (
+            {isHeroLeftLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent="Loading..."
@@ -601,8 +610,7 @@ export function DiscoveryPage({
               }
             }}
           >
-            {(!USE_MOCK_DATA && isCheckingSession) ||
-            isWatchlistPreviewLoading ? (
+            {isHeroRightLoading ? (
               <LoadingStateImages
                 className="hero-art-loading"
                 textContent={
@@ -682,15 +690,13 @@ export function DiscoveryPage({
               )}
             </div>
 
-            {isCheckingSession ? (
-              <p className="side-panel-note">Checking your account...</p>
-            ) : !currentUser ? (
+            {!currentUser && !isCheckingSession ? (
               <p className="side-panel-note">
                 <Link to="/login">Sign in</Link> to view your notes here.
               </p>
             ) : error && notes.length === 0 ? (
               <p className="error-message">{error}</p>
-            ) : isNotesLoading ? (
+            ) : isCheckingSession || isNotesLoading ? (
               <p className="side-panel-note">Loading your notes...</p>
             ) : notes.length > 0 ? (
               <ul
@@ -786,13 +792,11 @@ export function DiscoveryPage({
                   </p>
                 )}
               </>
-            ) : isCheckingSession ? (
-              <p className="side-panel-note">Checking your account...</p>
-            ) : !currentUser ? (
+            ) : !currentUser && !isCheckingSession ? (
               <p className="side-panel-note">
                 <Link to="/login">Sign in</Link> to see your watchlist here.
               </p>
-            ) : isWatchlistPreviewLoading ? (
+            ) : isCheckingSession || isWatchlistPreviewLoading ? (
               <p className="side-panel-note">Loading your watchlist...</p>
             ) : watchlistPreviewError ? (
               <p className="error-message">{watchlistPreviewError}</p>
