@@ -1,9 +1,35 @@
 @media (min-width: 711px) and (max-width: 1455px) {
+  .grid-view .anime-details {
+    padding: 5px;
+  }
+
+  .error-message {
+    align-self: center;
+    justify-self: center;
+  }
+
   .app {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 0 10px;
+    width: 100%;
+    padding-inline: clamp(5px, 2vw, 10px);
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(160px, 1fr);
+    grid-template-areas:
+      "header header header"
+      "left-image hero right-image"
+      "notes catalog watchlist-preview"
+      "footer footer footer";
+    align-items: start;
+    gap: clamp(5px, 2vw, 10px);
+  }
+
+  .hero-description {
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .hero-art {
+    padding: 0;
   }
 
   .hero-search form.search-form {
@@ -12,6 +38,14 @@
     border-radius: 4px;
     width: fit-content;
     align-self: center;
+  }
+
+  p.error {
+    align-self: center;
+  }
+
+  p.error-message {
+    text-align: center;
   }
 
   label.favorite-check-label.tablet {
@@ -97,6 +131,62 @@
   .hero {
     display: flex;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .side-notes-section,
+  .side-watchlist-section {
+    padding: 0;
+  }
+
+  .side-panel {
+    border-radius: 4px;
+    padding: 5px;
+  }
+
+  .side-watchlist-list li,
+  .side-notes-list li {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    width: 100%;
+    justify-items: center;
+    gap: 5px;
+    padding: 3px 5px;
+    border: 1.5px dashed transparent;
+    border-radius: 4px;
+    background: #2d3948;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .hero-art-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--accent-muted);
+    cursor: pointer;
+    transition:
+      transform 0.5s ease,
+      border-color 0.2s ease;
+  }
+
+  .hero-message {
+    width: 100%;
+    flex: 1;
+    padding: 0;
+    justify-content: space-between;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 18px;
+    color: var(--accent-strong);
   }
 
   nav.main-nav,
@@ -104,15 +194,112 @@
     gap: 10px;
   }
 
-  .hero-art,
-  .hero-stats,
+  .side-panel h2 {
+    font-size: 1rem;
+  }
+
+  .side-anime-title {
+    width: auto;
+    font-size: 14px;
+    font-family: var(--main-font);
+    text-align: center;
+  }
+
+  .side-anime-status {
+    font-size: 13px;
+  }
+
   .search-hint,
-  .hero-message,
   .hero-stats-container,
-  div.section-heading-text,
-  .side-watchlist-section,
-  .side-notes-section {
+  div.section-heading-text {
     display: none;
+  }
+
+  .hero-search p.error-message {
+    display: none;
+  }
+
+  .hero-stats {
+    max-width: 50%;
+  }
+
+  .hero-stats {
+    gap: 10px;
+  }
+
+  .hero-stats-list {
+    display: grid;
+    gap: 5px;
+    padding: 8px 0px;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-stats-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  #hero-stats-title {
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  .hero-stats-total {
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  .side-notes-list p {
+    color: var(--text);
+    font-size:1rem;
+    line-height: 1;
+  }
+
+  .side-notes-meta span.side-notes-anime-title,
+  .side-notes-meta span.side-notes-date {
+    font-size: 12px;
+  }
+
+  .side-notes-meta span.side-notes-anime-title {
+    width: fit-content;
+  }
+
+  .side-notes-meta {
+ 
+    gap: 5px;
+    font-size: 14px;
+  }
+
+  .side-notes-list {
+    display: grid;
+    max-height: 100%;
+    height: 100%;
+    gap: 8px;
+    padding: 10px 0;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 2px,
+      black 6px,
+      black calc(100% - 3px),
+      transparent 100%
+    );
+  }
+
+  .side-panel h2#notes-title {
+    font-size: 1rem;
+  }
+
+  .side-panel-note {
+    font-size: 14px;
+  }
+
+  figcaption .anime-title-caption {
+    font-size: 13px;
   }
 
   button.load-more-button {
@@ -141,32 +328,10 @@
     display: none;
   }
 
-  .anime-grid.grid-view .anime-card .anime-details,
-  .watchlist-anime-grid.grid-view .anime-card .anime-details {
-    gap: 5px;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "title title"
-      "formatAndYear rating"
-      "genre genre"
-      "watchlistStatus watchlistStatus";
-    padding: 5px;
-  }
-
   .anime-grid.grid-view .anime-card,
   .watchlist-anime-grid.grid-view .anime-card {
     border-radius: 5px;
     gap: 0;
-  }
-
-  .anime-grid.grid-view .anime-card span.anime-airing-status,
-  .watchlist-anime-grid.grid-view .anime-card span.anime-airing-status {
-    display: none;
-  }
-
-  .anime-grid.grid-view .anime-card span.anime-watchlist-status,
-  .watchlist-anime-grid.grid-view .anime-card span.anime-watchlist-status {
-    width: 100%;
   }
 
   .back-to-top {
@@ -221,9 +386,8 @@
   .catalog-controls {
     display: grid;
     grid-template-columns: auto auto;
-    grid-template-rows: auto auto;
     grid-template-areas:
-      "filterMobile filterMobile"
+      " filterMobile filterMobile "
       "sortMobile view-toggleMobile";
 
     grid-area: catalog-controls;
@@ -249,17 +413,7 @@
 
   .catalog-controls div.filter-controls.discovery-filters {
     grid-area: filterMobile;
-    display: grid;
-    grid-template-columns: auto auto auto;
-    grid-template-rows: auto minmax(34px, auto);
-    grid-template-areas:
-      "discovery-clear-format discovery-genre-format-filters discovery-genre-format-filters"
-      "discovery-filter-indicators discovery-filter-indicators filter-submit ";
-    padding: 0;
-    margin: 0;
-    width: 100%;
-    align-items: center;
-    justify-items: center;
+    display: flex;
   }
 
   .catalog-controls div.filter-controls.discovery-filters div.extra-filters {
@@ -397,9 +551,6 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     width: auto;
-  }
-
-  div.format-filters {
     height: fit-content;
   }
 
@@ -692,7 +843,7 @@
 
   .watchlist-catalog-content .watchlist-anime-grid.grid-view {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
     gap: 10px;
   }
 
@@ -725,7 +876,7 @@
 
   .watchlist-controller.anilist-mode .watchlist-indicators {
     grid-area: anilist-filter-indicators;
-    height:24px;
+    height: 24px;
     max-height: 100%;
   }
 
@@ -810,7 +961,7 @@
   section.watchlist-list-section.watchlist-all-section
     ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
     grid-template-rows: auto;
     gap: 10px;
     overscroll-behavior: auto;
@@ -819,35 +970,12 @@
   ul.watchlist.all-statuses {
     overscroll-behavior: auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     overflow: visible;
-  }
-
-  .anime-entry-card.card-view .anime-entry-data {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-rows: 1fr auto auto auto auto auto;
-    grid-template-areas:
-      "title title "
-      "genres genres "
-      "format year"
-      "airingStatus airingStatus"
-      "watchlistStatus watchlistStatus "
-      "progress progress"
-      "crudDate crudDate";
-  }
-
-  .anime-entry-card.card-view .anime-entry-format::after {
-    content: none;
   }
 
   .anime-entry-card.card-view .anime-entry-airing-status {
     justify-self: start;
-  }
-
-  .anime-entry-card.card-view .anime-entry-format,
-  .anime-entry-card.card-view .anime-entry-year {
-    justify-self: center;
   }
 
   .anime-entry-card.card-view .anime-entry-title {
@@ -1306,6 +1434,11 @@
     font-size: 0.9rem;
   }
 
+  .side-anime-progress,
+  .side-notes-date {
+    font-size: 13px;
+  }
+
   .notification-close {
     display: flex;
     align-items: center;
@@ -1394,6 +1527,36 @@
   }
 }
 
+@media (min-width: 711px) and (max-width: 1220px) {
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 10px;
+    overscroll-behavior: auto;
+  }
+
+  .watchlist-catalog-content .watchlist-anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 975px) {
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .watchlist-catalog-content .watchlist-anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+}
+
 @media (min-width: 711px) and (max-width: 895px) {
   div.format-filters {
     display: grid;
@@ -1402,8 +1565,7 @@
 
   label.favorite-check-label.tablet {
     align-self: start;
-
-}
+  }
 
   .watchlist-controller.anilist-mode .filter-controls.watchlist-filters {
     align-items: start;
@@ -1419,7 +1581,6 @@
 
   .watchlist-controller.anilist-mode
     .watchlist-result-count-and-view-toggle-container {
-  
     justify-content: start;
   }
 }
@@ -1441,5 +1602,86 @@
     gap: 5px;
     width: fit-content;
   }
+}
 
+@media (min-width: 711px) and (max-width: 740px) {
+  section.watchlist-list-section.watchlist-all-section
+    ul.watchlist.all-statuses:has(.anime-entry-card.card-view) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 1086px) {
+  .catalog-controls div.format-filters {
+    display: grid;
+    grid-template-columns: auto auto auto;
+  }
+
+  .catalog-controls button.clear-format-filters {
+    align-self: start;
+  }
+  .catalog-controls .genre-filter-button {
+    align-self: start;
+  }
+
+  .catalog-controls .filter-action-button.active {
+    align-self: start;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 1348px) {
+  .anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    justify-self: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 986px) {
+  .anime-grid.grid-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-self: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 800px) {
+  .catalog-controls div.filter-controls.discovery-filters div.extra-filters {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .catalog-controls .genre-filter-button {
+    align-self: center;
+  }
+}
+
+@media (min-width: 711px) and (max-width: 1059px) {
+  .side-notes-meta,
+  .side-anime-meta {
+    display: flex;
+    align-items: center;
+    flex-direction: column-reverse;
+    gap: 5px;
+  }
+
+    .side-notes-meta {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .side-anime-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-direction: column-reverse;
+  }
 }

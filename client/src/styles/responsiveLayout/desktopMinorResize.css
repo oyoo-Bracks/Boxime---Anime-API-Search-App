@@ -5,12 +5,10 @@
     padding: 0 10px;
     justify-content: center;
   }
-
-
 }
 
 @media (min-width: 1456px) and (max-width: 1750px) and (orientation: landscape) {
-    .watchlist-controller.anilist-mode {
+  .watchlist-controller.anilist-mode {
     grid-area: watchlist-controller;
     display: grid;
     grid-template-columns: auto 1fr 434.1px;
@@ -22,8 +20,7 @@
   }
 }
 
-
-@media (min-width: 1456px) and (max-width: 1630px)  {
+@media (min-width: 1456px) and (max-width: 1630px) {
   .watchlist-controller .search-section {
     border: 0;
     gap: 10px;
@@ -31,8 +28,6 @@
     flex-direction: column;
     border-radius: 0;
   }
-
-
 
   .filter-controls {
     max-height: 40px;
@@ -61,7 +56,7 @@
   ul.watchlist.single-status.card.three-entries:not(.all-statuses) li,
   ul.watchlist.single-status.card.two-entries:not(.all-statuses) li,
   ul.watchlist.single-status.card.one-entries:not(.all-statuses) li {
-    width: 296px;
+    width: 280px;
     max-width: 100%;
   }
   ul.watchlist.four-statuses.card:not(.all-statuses) li {
