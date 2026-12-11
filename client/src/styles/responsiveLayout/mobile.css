@@ -6,6 +6,11 @@
     padding: 0 10px;
   }
 
+  nav.main-nav a,
+  nav.main-nav summary {
+    font-size: 16px;
+  }
+
   .discovery-filters label {
     flex-direction: row-reverse;
   }
@@ -56,7 +61,7 @@
   }
 
   label.favorite-check-label {
-    flex:1;
+    flex: 1;
     justify-content: center;
   }
 
@@ -290,7 +295,7 @@
 
   .selected-container {
     gap: 5px;
-    height:auto;
+    height: auto;
   }
 
   div.header-center {
@@ -619,7 +624,7 @@
     padding: 5px;
     align-items: center;
     width: 100%;
-    gap:10px;
+    gap: 10px;
   }
 
   .mode-selection {
@@ -628,7 +633,7 @@
     border-left: 1px dashed var(--border);
     align-items: center;
     width: 100%;
-    gap:10px;
+    gap: 10px;
   }
 
   .mode-view-selections {
@@ -1437,9 +1442,7 @@
   }
 
   .mobile-cover-image-container:has(div.poster-fallback.cover-image-fallback) {
-   
     height: 100%;
- 
   }
 
   .anime-modal.non-entry-modal {

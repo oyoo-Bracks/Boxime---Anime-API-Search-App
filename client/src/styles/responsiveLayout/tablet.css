@@ -161,6 +161,10 @@
     cursor: pointer;
   }
 
+  nav.main-nav a,  nav.main-nav summary{
+    font-size: 16px;
+  }
+
   .hero-art-container {
     position: relative;
     width: 100%;
