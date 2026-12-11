@@ -57,6 +57,7 @@ export function useAnime(
   const [loadingMessage, setLoadingMessage] = useState("");
   const [displayedQuery, setDisplayedQuery] = useState("");
   const initialCatalogCache = useRef<CatalogCacheEntry | null>(null);
+  const [heroAnimeLoading, setHeroAnimeLoading] = useState(false);
   const [catalogCache] = useState(
     () => sharedCatalogCache ?? new Map<string, CatalogCacheEntry>(),
   );
@@ -160,7 +161,6 @@ export function useAnime(
     }
 
     const requestId = ++lastRequestId.current;
-    console.log("initializing anime data for the first time");
     if (USE_MOCK_DATA) {
       setInitialAnime(mockAnime);
       setAnime(mockAnime);
@@ -168,9 +168,10 @@ export function useAnime(
       setIsLoading(false);
       setLoadingMessage("");
       setDisplayedQuery("");
+      setHeroAnimeLoading(false);
       return;
     }
-
+    setHeroAnimeLoading(true);
     setIsLoading(true);
     setLoadingMessage("Initializing Boxime...");
     setError(null);
@@ -190,6 +191,7 @@ export function useAnime(
       const initialAnime = result.page.media;
 
       manageHeroAnimeCache(initialAnime);
+    
 
       const initialCacheEntry: CatalogCacheEntry = {
         key: JSON.stringify({
@@ -204,6 +206,7 @@ export function useAnime(
 
       initialCatalogCache.current = initialCacheEntry;
       catalogCache.set(initialCacheEntry.key, initialCacheEntry);
+
 
       setInitialAnime(initialAnime);
       setInitialCurrentPage(result.page.pageInfo.currentPage);
@@ -221,6 +224,8 @@ export function useAnime(
       if (requestId === lastRequestId.current) {
         setIsLoading(false);
         setLoadingMessage("");
+        setHeroAnimeLoading(false);
+        
       }
     }
   }, [USE_MOCK_DATA, catalogCache, manageHeroAnimeCache]);
@@ -429,17 +434,17 @@ export function useAnime(
   }
 
   function clearAnimeResults() {
-  // Invalidate any pending search request
-  lastRequestId.current++;
+    // Invalidate any pending search request
+    lastRequestId.current++;
 
-  setAnime([]);
-  setCurrentPage(1);
-  setHasNextPage(false);
-  setDisplayedQuery("");
-  setError(null);
-  setIsLoading(false);
-  setLoadingMessage("");
-}
+    setAnime([]);
+    setCurrentPage(1);
+    setHasNextPage(false);
+    setDisplayedQuery("");
+    setError(null);
+    setIsLoading(false);
+    setLoadingMessage("");
+  }
 
   return {
     anime,
@@ -461,6 +466,6 @@ export function useAnime(
     catalogCache,
     heroAnimeCache,
     clearAnimeResults,
-
+    heroAnimeLoading,
   };
 }

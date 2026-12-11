@@ -19,6 +19,7 @@ export function useWatchlist(
   const [entries, setEntries] = useState<WatchlistEntry[]>([]);
   const [animeWatchlist, setAnimeWatchlist] = useState<AniListAnime[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const { showNotification } = useNotificationContext();
@@ -114,6 +115,7 @@ export function useWatchlist(
         setAnimeWatchlist([]);
         setError(null);
         setIsLoading(false);
+        setLoadedUserId(null);
         return;
       }
 
@@ -143,6 +145,7 @@ export function useWatchlist(
         }
       } finally {
         if (isActive) {
+          setLoadedUserId(userId);
           setIsLoading(false);
         }
       }
@@ -154,6 +157,9 @@ export function useWatchlist(
       isActive = false;
     };
   }, [userId, showNotification]);
+
+  const isWatchlistLoading =
+    userId !== null && (isLoading || loadedUserId !== userId);
 
   const statusByAnimeId = useMemo(
     () => new Map(entries.map((entry) => [entry.anime_id, entry.status])),
@@ -230,7 +236,7 @@ export function useWatchlist(
   return {
     entries,
     animeWatchlist,
-    isLoading,
+    isLoading: isWatchlistLoading,
     error,
     setError,
     updateError,

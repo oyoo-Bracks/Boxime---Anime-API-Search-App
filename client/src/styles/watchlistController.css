@@ -12,12 +12,17 @@
 .watchlist-controller.anilist-mode {
   grid-area: watchlist-controller;
   display: grid;
-  grid-template-columns: auto 1fr  434.1px;
+  grid-template-columns: auto 1fr 434.1px;
   grid-template-rows: auto auto;
   grid-template-areas:
     "search filters selections"
     "sort indicators selections";
   gap: 10px;
+}
+
+.watchlist-controller label.genre-filter-label {
+  display: flex;
+  flex-direction: row;
 }
 
 .search-section {

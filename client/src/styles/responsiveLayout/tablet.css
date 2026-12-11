@@ -161,6 +161,10 @@
     cursor: pointer;
   }
 
+  nav.main-nav a,  nav.main-nav summary{
+    font-size: 16px;
+  }
+
   .hero-art-container {
     position: relative;
     width: 100%;
@@ -567,12 +571,10 @@
     justify-self: center;
   }
 
-  .genre-popup {
-    left: auto;
-    right: 10px;
-    transform: none;
-    max-width: fit-content;
-  }
+ label.genre-filter-label {
+    display: flex;
+    flex-direction: row;
+}
 
   .anime-entry-card.list-view {
     height: 100%;
