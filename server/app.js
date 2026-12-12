@@ -1,4 +1,15 @@
+const path = require("path");
+
+
 require("dotenv").config();
+
+if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET is required.");
+}
+
+if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required.");
+}
 
 
 
@@ -16,18 +27,10 @@ const authRouter = require("./routes/authRoutes");
 const favoritesRouter = require("./routes/favoritesRoutes");
 const notesRouter = require("./routes/notesRoutes");
 const app = express();
+const clientDistPath = path.join(__dirname, "../client/dist");
 const port = process.env.PORT || 3000;
-const cors = require("cors");
 
-app.use(
-    cors({
-        origin: [
-            "http://localhost:5173",
-            "http://192.168.1.10:5173",
-        ],
-        credentials: true,
-    }),
-);
+
 
 app.use(express.json());
 
@@ -50,21 +53,21 @@ app.use(
     }),
 );
 
+app.use(express.static(clientDistPath));
+
 app.use("/api/watchlist", watchlistRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/favorites", favoritesRouter);
 app.use("/api/notes", notesRouter);
-app.get("/", (request, response) => {
-    response.send("Boxime API is running");
-});
+
 
 app.get("/api/health", (request, response) => {
     response.json({ status: "ok", message: "Boxime API is running" });
 });
 
-app.post("/api/echo", (request, response) => {
-    response.json({ received: request.body });
-});
+
+
+
 
 app.get("/api/db-health", async (request, response) => {
     try {
@@ -77,6 +80,10 @@ app.get("/api/db-health", async (request, response) => {
         console.error("Database connection failed:", error);
         response.status(500).json({ status: "error", message: "Database connection failed" });
     }
+});
+
+app.get("/{*splat}", (request, response) => {
+    response.sendFile(path.join(clientDistPath, "index.html"));
 });
 
 app.listen(port, "0.0.0.0", () => {
