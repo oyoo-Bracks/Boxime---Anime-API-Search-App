@@ -1,4 +1,12 @@
 require("dotenv").config();
+
+
+const dbUrl = new URL(process.env.DATABASE_URL);
+
+console.log("Database hostname:", dbUrl.hostname);
+console.log("Database port:", dbUrl.port || "5432 (default)");
+console.log("PGPORT environment variable:", process.env.PGPORT);
+
 const pool = require("./db/pool");
 const express = require("express");
 const session = require("express-session");
