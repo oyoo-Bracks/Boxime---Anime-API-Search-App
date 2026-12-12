@@ -3,6 +3,6 @@ Anime Public Database API -   acts like a watchlist for adding  anime shows (ser
 
 ## Tech Stack: 
 1. React - FrontEnd App
-2. Tailwind CSS - Styling
+2. CSS - Styling 
 3. NodeJS + Express - BackEnd App
 4. PostgreSQL - Database 
