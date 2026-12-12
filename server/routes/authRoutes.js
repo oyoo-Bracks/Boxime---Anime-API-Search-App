@@ -77,19 +77,28 @@ router.post("/signup", async (request, response) => {
 
         const newUser = result.rows[0];
 
-        request.session.userId = newUser.id;
-        console.log("Signup session:", request.session);
-
-        request.session.save((error) => {
+        request.session.regenerate((error) => {
             if (error) {
-                console.error("Could not save signup session:", error);
+                console.error("Could not regenerate signup session:", error);
 
                 return response.status(500).json({
                     message: "Account created, but could not establish a session.",
                 });
             }
 
-            return response.status(201).json({ user: newUser });
+            request.session.userId = newUser.id;
+
+            request.session.save((error) => {
+                if (error) {
+                    console.error("Could not save signup session:", error);
+
+                    return response.status(500).json({
+                        message: "Account created, but could not establish a session.",
+                    });
+                }
+
+                return response.status(201).json({ user: newUser });
+            });
         });
 
     } catch (error) {
@@ -142,14 +151,34 @@ router.post("/login", async (request, response) => {
             });
         }
 
-        request.session.userId = user.id;
+        request.session.regenerate((error) => {
+            if (error) {
+                console.error("Could not regenerate login session:", error);
 
-        return response.status(200).json({
-            user: {
-                id: user.id,
-                username: user.username,
-                displayName: user.display_name,
-            },
+                return response.status(500).json({
+                    message: "Could not establish a login session.",
+                });
+            }
+
+            request.session.userId = user.id;
+
+            request.session.save((error) => {
+                if (error) {
+                    console.error("Could not save login session:", error);
+
+                    return response.status(500).json({
+                        message: "Could not establish a login session.",
+                    });
+                }
+
+                return response.status(200).json({
+                    user: {
+                        id: user.id,
+                        username: user.username,
+                        displayName: user.display_name,
+                    },
+                });
+            });
         });
     } catch (error) {
         console.error("User login failed:", error);

@@ -1,21 +1,22 @@
 require("dotenv").config();
 
 
-const dbUrl = new URL(process.env.DATABASE_URL);
 
-console.log("Database hostname:", dbUrl.hostname);
-console.log("Database port:", dbUrl.port || "5432 (default)");
-console.log("PGPORT environment variable:", process.env.PGPORT);
 
 const pool = require("./db/pool");
 const express = require("express");
 const session = require("express-session");
+const PgSession = require("connect-pg-simple")(session);
+const sessionStore = new PgSession({
+    pool: pool,
+    createTableIfMissing: true,
+});
 const watchlistRouter = require("./routes/watchListRoutes");
 const authRouter = require("./routes/authRoutes");
 const favoritesRouter = require("./routes/favoritesRoutes");
 const notesRouter = require("./routes/notesRoutes");
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 const cors = require("cors");
 
 app.use(
@@ -30,14 +31,19 @@ app.use(
 
 app.use(express.json());
 
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
 app.use(
     session({
+        store: sessionStore,
         secret: process.env.SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
         cookie: {
             httpOnly: true,
-            secure: false,
+            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             maxAge: 1000 * 60 * 60 * 24,
         },
@@ -73,6 +79,6 @@ app.get("/api/db-health", async (request, response) => {
     }
 });
 
-app.listen(port, () => {
-    console.log(`Server listening at http://localhost:${port}`);
+app.listen(port, "0.0.0.0", () => {
+    console.log(`Server listening on port ${port}`);
 });
