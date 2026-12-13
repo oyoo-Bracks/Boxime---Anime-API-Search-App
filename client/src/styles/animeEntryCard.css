@@ -1,0 +1,250 @@
+.anime-entry-card {
+  display: grid;
+  grid-template-columns: 1fr 5fr;
+  grid-template-rows: 1fr;
+  grid-template-areas: "poster data";
+  width: 100%;
+  gap: 5px;
+  transition: transform 180ms ease;
+  font-size: 14px;
+}
+
+.anime-entry-card.card-view .anime-entry-data {
+  padding: 10px;
+  padding-top: 0;
+}
+
+.anime-entry-card.card-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+
+
+
+
+
+
+
+
+
+ul.watchlist.three-statuses:has(.anime-entry-card.card-view)
+  .anime-entry-card.card-view {
+  height: 100%;
+}
+
+
+
+
+ul.watchlist.three-statuses:has(.anime-entry-card.card-view) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+ul.watchlist.two-statuses:has(.anime-entry-card.card-view) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.watchlist-main-content.three-statuses
+  ul.watchlist.three-statuses
+  li:has(.anime-entry-card.card-view)
+  .anime-entry-poster {
+  max-height: 500px;
+}
+
+.anime-entry-card.card-view:hover {
+  border: 1px solid var(--text);
+}
+
+.anime-entry-card.card-view .anime-entry-data {
+  height: 100%;
+  flex: 1;
+}
+
+.anime-entry-card.card-view .anime-entry-poster {
+  width: 100%;
+  /*HEYYYYYY HEYYYYYY HEYYYYYYYYY aspcect ratio, the onekeeping the poster sizing issue*/
+
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.anime-entry-card.card-view .anime-entry-poster-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.anime-entry-card.card-view .anime-entry-data {
+  border-radius: 0;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .anime-entry-card:hover {
+    transform: translateY(-1px);
+    cursor: pointer;
+  }
+}
+
+.anime-entry-poster-image.loading {
+  display: none;
+}
+
+.anime-entry-card.card-view .anime-entry-poster-image.loading {
+  display: none;
+}
+
+.anime-entry-card.list-view:hover .anime-entry-poster,
+.anime-entry-card.list-view:hover .anime-entry-data {
+  border: 1px solid var(--text);
+}
+
+.loading-state-images-text.anime-poster-loading-state.mobile {
+  display: block;
+  flex: 0 0 20px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: search-spinner-rotation 700ms linear infinite;
+}
+
+.anime-entry-poster {
+  grid-area: poster;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.anime-entry-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  align-self: center;
+  justify-self: center;
+}
+
+.anime-entry-data {
+  grid-area: data;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 1fr auto auto auto auto;
+  grid-template-areas:
+    "title title title"
+    "genres genres genres"
+    "format year airingStatus"
+    "watchlistStatus watchlistStatus progress"
+    "crudDate crudDate crudDate";
+  gap: 3px;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 3px 5px;
+  border: 1px solid var(--border);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.anime-entry-genres-and-rating {
+  grid-area: genres;
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+.entry-crud-date {
+  grid-area: crudDate;
+}
+
+.anime-entry-organize-handle {
+  justify-self: end;
+  display: flex;
+  gap: 10px;
+  color: var(--accent);
+  align-items: center;
+  padding: 3px 5px;
+}
+
+span.anime-entry-rating {
+  white-space: nowrap;
+}
+
+.anime-entry-organize-handle .remove-from-watchlist-button {
+  color: #d83a59;
+}
+
+.anime-entry-title {
+  grid-area: title;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  justify-self: center;
+  justify-content: center;
+  padding-bottom: 2px;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.anime-entry-card.card-view span.anime-entry-title {
+  padding: 5px 0;
+}
+
+.anime-entry-genres {
+  grid-area: genres;
+}
+.anime-entry-format {
+  grid-area: format;
+}
+
+.anime-entry-format::after {
+  content: " |";
+}
+
+.anime-entry-year {
+  grid-area: year;
+}
+.anime-entry-airing-status {
+  grid-area: airingStatus;
+  justify-self: end;
+}
+.anime-entry-watchlist-status {
+  grid-area: watchlistStatus;
+  letter-spacing: 1px;
+}
+.anime-entry-progress {
+  grid-area: progress;
+}
+
+.anime-entry-organize-actions-and-errors-container {
+  grid-column: 1 / span 3;
+  gap: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.entry-card-error-message {
+  flex: 1;
+  text-align: center;
+}

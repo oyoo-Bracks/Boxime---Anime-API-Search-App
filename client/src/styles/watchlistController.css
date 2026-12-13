@@ -1,0 +1,319 @@
+.watchlist-controller.watchlist-mode {
+  grid-area: watchlist-controller;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "search filters selections"
+    "sort indicators selections";
+  gap: 10px;
+}
+
+.watchlist-controller.anilist-mode {
+  grid-area: watchlist-controller;
+  display: grid;
+  grid-template-columns: auto 1fr 434.1px;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "search filters selections"
+    "sort indicators selections";
+  gap: 10px;
+}
+
+.watchlist-controller label.genre-filter-label {
+  display: flex;
+  flex-direction: row;
+}
+
+.search-section {
+  grid-area: search;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  align-self: center;
+  justify-self: center;
+  overflow: hidden;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+  width: 100%;
+  height: 100%;
+}
+
+.status-selections label.has-matching-results {
+  color: var(--accent);
+}
+.status-selections
+  label.has-matching-results
+  input[type="checkbox"]:not(:checked) {
+  background-color: var(--accent);
+}
+
+.search-section.submitted {
+  border-color: var(--accent-strong);
+}
+
+@media (min-width: 1581px) {
+  .watchlist-search-form.submitted {
+    border-right: 1px solid var(--accent-strong);
+  }
+}
+
+.watchlist-search-form.submitted button.clear-search {
+  color: var(--accent-strong);
+}
+
+@media (min-width: 1581px) {
+  .search-section:hover {
+    border-color: var(--text);
+  }
+}
+
+@media (min-width: 1581px) {
+  .search-section:not(:focus-within):hover .watchlist-search-form {
+    border-right: 1px solid var(--text);
+  }
+}
+
+.filter-controls {
+  grid-area: filters;
+  justify-content: center;
+}
+
+.sort-control {
+  grid-area: sort;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+}
+
+.watchlist-selections {
+  grid-area: selections;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  width: 100%;
+}
+
+.mode-view-selections {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-bottom: 1px solid var(--border);
+  justify-items: center;
+  padding: 0 10px;
+}
+
+.view-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: end;
+  width: auto;
+  text-align: center;
+  padding: 5px 0 5px 5px;
+}
+.mode-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: end;
+  border-left: 1px dashed var(--border);
+  width: auto;
+  text-align: center;
+  padding: 5px;
+}
+
+.status-selections {
+  display: flex;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.watchlist-indicators {
+  grid-area: indicators;
+  display: flex;
+  align-content: center;
+  justify-content: center;
+  justify-self: center;
+  height: 100%;
+  gap: 5px;
+  width: 100%;
+}
+
+.watchlist-search-form {
+  background: var(--surface);
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: 100%;
+  padding: 5px;
+  border-right: 1px solid var(--border);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.clear-search {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.watchlist-indicators:not(:has(.genre-container.is-empty))
+  .format-container::after {
+  content: " | ";
+  display: grid;
+  align-items: center;
+}
+
+.search-mode-container {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: end;
+  width: auto;
+  gap: 5px;
+  padding: 0 5px;
+}
+
+.watchlist-search-form .search-input {
+  display: block;
+  background: var(--surface);
+  border: none;
+  color: var(--text);
+  width: auto;
+  border: none;
+  outline: none;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  padding: 0;
+}
+
+@media (min-width: 1581px) {
+  .search-section:focus-within {
+    border: 1px solid var(--accent);
+  }
+}
+
+@media (min-width: 1581px) {
+  form.watchlist-search-form:focus-within {
+    border-right: 1px solid var(--accent);
+  }
+}
+
+@media (min-width: 1581px) {
+  .search-section:focus-within form.watchlist-search-form {
+    border-right: 1px solid var(--accent);
+  }
+}
+
+.watchlist-controller .watchlist-result-count-and-view-toggle-container {
+  grid-area: selections;
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  justify-content: end;
+}
+
+.watchlist-controller .view-toggle {
+  height: max-content;
+}
+
+.watchlist-sort-control-and-fav-check-container {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+label.favorite-check-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.watchlist-search-form .search-icon {
+  width: 20px;
+}
+
+.search-section label {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.watchlist-controller label {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 5px;
+}
+
+.watchlist-search-form .search-input::placeholder {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.watchlist-search-form .search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.watchlist-search-form .search-button {
+  border: none;
+  border-radius: 8px;
+  min-height: 30px;
+  min-width: 88px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  background: var(--accent);
+  color: var(--background);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.watchlist-search-form .loading-spinner {
+  display: block;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: search-spinner-rotation 700ms linear infinite;
+}
+
+.watchlist-controller .format-container,
+.watchlist-controller .genre-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.watchlist-controller .selected-container.is-empty {
+  display: none;
+}

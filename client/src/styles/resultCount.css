@@ -1,0 +1,10 @@
+.result-count {
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 16px;
+  white-space: nowrap;
+  font-family: var(--small-font);
+  height: max-content;
+}

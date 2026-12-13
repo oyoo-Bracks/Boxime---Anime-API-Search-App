@@ -1,0 +1,485 @@
+.watchlist-page {
+  width: 100%;
+  padding-inline: clamp(5px, 2vw, 10px);
+  padding-bottom: 20px;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "watchlist-controller"
+    "main-content";
+  gap: 20px;
+  margin: 0;
+  height: 100dvh;
+}
+
+.watchlist-main-content {
+  display: grid;
+  grid-area: main-content;
+  grid-template-columns: repeat(5, 1fr);
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  gap: 10px;
+}
+
+.watchlist-main-content.single-status {
+  grid-template-columns: 1fr;
+}
+
+.watchlist-main-content.two-statuses {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.watchlist-main-content.three-statuses {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.watchlist-main-content.four-statuses:has(.watchlist.four-statuses.card) {
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+}
+
+.watchlist-main-content.four-statuses:has(.watchlist.four-statuses.compact) {
+  grid-template-columns: repeat(4, 1fr);
+  justify-content: center;
+}
+
+.watchlist-anime-grid {
+  min-width: 0;
+}
+
+.watchlist-main-content.single-status h3.list-header {
+  width: 100%;
+}
+
+.empty-list-state {
+  color: var(--muted-text);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+ul.watchlist.two-statuses .empty-list-state {
+  grid-column: 1 / span 2;
+}
+
+.watchlist-anime-grid.grid-view {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 10px;
+  width: 100%;
+}
+.watchlist-anime-grid.list-view {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 20px;
+  row-gap: 10px;
+  width: 100%;
+}
+
+.watchlist-anime-grid.list-view .anime-card {
+  height: 100%;
+}
+
+.watchlist-catalog-content {
+  grid-area: main-content;
+  display: grid;
+  gap: 20px;
+  padding-top: 15px;
+  padding-bottom: 20px;
+  grid-template-rows: auto auto;
+  align-content: start;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  justify-items: center;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 5px,
+    black 18px,
+    black calc(100% - 10px),
+    transparent 100%
+  );
+}
+
+.watchlist-page-sign-in-prompt {
+  font-size: 1rem;
+  text-align: center;
+  grid-column: 1 / -1;
+  margin-top: 20px;
+}
+
+a.watchlist-page-sign-in-prompt-link {
+  display: inline-block;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--text);
+  padding: 5px 10px;
+  border-radius: 4px;
+  transform: none;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+a.watchlist-page-sign-in-prompt-link:hover {
+  background-color: var(--surface-raised);
+  transform: translateY(-2px);
+  filter: none;
+}
+
+.watchlist-catalog-content::-webkit-scrollbar {
+  width: 8px;
+}
+.watchlist-catalog-content::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 8px;
+}
+.watchlist-catalog-content::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.watchlist-main-content.anilist-mode {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: auto;
+}
+
+.watchlist-main-content .list-header {
+  font-size: 1rem;
+}
+
+.site-header {
+  grid-area: header;
+}
+
+ul.watchlist {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 10px;
+  list-style: none;
+  overscroll-behavior: contain;
+  padding: 15px 0;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 10px,
+    black 15px,
+    black calc(100% - 10px),
+    transparent 100%
+  );
+}
+
+.watchlist-main-content .watchlist-all-section,
+.watchlist-main-content.single-status
+  section.watchlist-list-section.watchlist-all-section,
+.watchlist-main-content.two-statuses
+  section.watchlist-list-section.watchlist-all-section,
+.watchlist-main-content.three-statuses
+  section.watchlist-list-section.watchlist-all-section,
+.watchlist-main-content.four-statuses
+  section.watchlist-list-section.watchlist-all-section {
+  display: none;
+}
+
+button.section-header-button {
+  background-color: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 5px 5px;
+  width: 100%;
+  letter-spacing: 2px;
+}
+
+button.section-header-button:hover {
+  transform: none;
+  transition:
+    filter 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.list-header {
+  text-align: center;
+  background-color: var(--surface);
+  width: auto;
+  border-radius: 5px;
+  letter-spacing: 2px;
+}
+
+.list-header:hover {
+  transform: translateY(-1px);
+  transition: transform 0.3s ease;
+}
+
+.list-header.watching {
+  border: 1px solid var(--watching);
+}
+
+.list-header.completed {
+  border: 1px solid var(--completed);
+}
+.list-header.planning {
+  border: 1px solid var(--planning);
+}
+.list-header.paused {
+  border: 1px solid var(--paused);
+}
+.list-header.dropped {
+  border: 1px solid var(--dropped);
+}
+
+ul.watchlist.single-status.card.five-or-more-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+ul.watchlist.single-status.compact.five-or-more-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+ul.watchlist.single-status.compact.four-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: max-content;
+}
+
+ul.watchlist.single-status.card.four-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  grid-template-rows: max-content;
+  justify-content: center;
+}
+
+ul.watchlist.single-status.card.four-entries:not(.all-statuses) li,
+ul.watchlist.single-status.card.three-entries:not(.all-statuses) li,
+ul.watchlist.single-status.card.two-entries:not(.all-statuses) li,
+ul.watchlist.single-status.card.one-entries:not(.all-statuses) li {
+  width: 350px;
+  max-width: 100%;
+}
+
+ul.watchlist.single-status.compact.three-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: max-content;
+}
+
+ul.watchlist.single-status.card.three-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-rows: max-content;
+  justify-content: center;
+}
+
+ul.watchlist.single-status.compact.two-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-rows: max-content;
+  justify-content: center;
+}
+
+ul.watchlist.single-status.card.two-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-rows: max-content;
+  justify-content: center;
+}
+
+ul.watchlist.single-status.compact.one-entries:not(.all-statuses) {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.single-status.card.one-entries:not(.all-statuses) {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.single-status.compact.one-entries:not(.all-statuses) li,
+ul.watchlist.single-status.compact.two-entries:not(.all-statuses) li {
+  width: 550px;
+  max-width: 100%;
+}
+
+ul.watchlist.single-status .anime-entry-card,
+ul.watchlist.two-statuses .anime-entry-card {
+  height: 100%;
+}
+
+ul.watchlist.single-status span.anime-entry-title,
+ul.watchlist.two-statuses span.anime-entry-title {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.four-statuses.card:not(.all-statuses) li {
+  width: 350px;
+  max-width: 100%;
+}
+
+ul.watchlist.two-statuses.card.one-entries:not(.all-statuses) {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.two-statuses.card.two-entries:not(.all-statuses) {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+}
+
+ul.watchlist.three-statuses.card.one-entries:not(.all-statuses) {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.two-statuses.card.one-entries:not(.all-statuses) li,
+ul.watchlist.two-statuses.card.two-entries:not(.all-statuses) li,
+ul.watchlist.three-statuses.card.one-entries:not(.all-statuses) li {
+  width: 350px;
+  max-width: 100%;
+}
+
+.watchlist-controller label.mobile-status-label {
+  display: none;
+}
+
+ul.watchlist.single-status:has(li.empty-list-state) {
+  display: flex;
+  align-items: center;
+}
+
+ul.watchlist.two-statuses {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+}
+
+.watchlist-main-content.single-status section.watchlist-list-section {
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+}
+
+.watchlist-main-content.single-status
+  section.watchlist-list-section
+  h3.list-header:not(.all) {
+  max-width: 300px;
+  justify-self: center;
+  align-self: center;
+}
+.watchlist-main-content.single-status
+  section.watchlist-list-section
+  ul.watchlist.single-status:not(.all-statuses) {
+  grid-column: 1 / span 5;
+  grid-row: 2;
+}
+
+/*for single status , and single entry endline*/
+
+/*for single status , and two entries*/
+
+/*for single status , and two entries endline*/
+
+.in-description-label-and-poster-container {
+  display: none;
+}
+
+/*for single status , and three entries endline*/
+
+.watchlist::-webkit-scrollbar {
+  width: 8px;
+}
+
+.watchlist::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 8px;
+}
+
+.watchlist::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.watchlist::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.watchlist-list-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.watchlist-entry {
+  min-height: 180px;
+}
+
+.watchlist-entry-open {
+  display: flex;
+  width: 100%;
+  min-height: 180px;
+  gap: 16px;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.watchlist-entry-open:hover {
+  background: rgb(255 255 255 / 4%);
+}
+
+.watchlist-entry-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.modal-error-container-mobile {
+  display: none;
+}
+
+.watchlist-poster {
+  width: 112px;
+  flex-shrink: 0;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--border);
+}
+
+.watchlist-entry-summary {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.watchlist-entry-title {
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+}

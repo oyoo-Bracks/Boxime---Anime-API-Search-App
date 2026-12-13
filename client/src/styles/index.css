@@ -1,0 +1,181 @@
+@import url("https://fonts.googleapis.com/css2?family=Gugi&family=Itim&family=Jua&family=Lilita+One&family=Nerko+One&family=Winky+Sans&display=swap");
+
+:root {
+  --main-font: "Itim", cursive;
+  --button-font: "Nerko One", cursive;
+  --kicker-font: "Gugi", sans-serif;
+  --small-font: "Winky Sans", sans-serif;
+  --title-font: "Lilita One", cursive;
+  --hero-font: "Jua", sans-serif;
+
+  --search-icon-color: #c4ccd4;
+  --add-to-watchlist-icon-color: #c2eabd;
+  --remove-from-watchlist-icon-color: #cc556d;
+  --add-to-favorites-icon-color: #c2eabd;
+  --remove-from-favorites-icon-color: #dda25e;
+  --grid-icon-color: #c2eabd;
+  --list-icon-color: #c2eabd;
+  --options-open-icon-color: #c2eabd;
+  --options-close-icon-color: #c2eabd;
+  --genre-tag-icon-color: #c2eabd;
+  --filter-icon-color: #c2eabd;
+
+  --completed: #a8ef9f;
+  --dropped: #e36a83;
+  --paused: #efdf97;
+  --planning: #8fdbca;
+  --watching: #daebd8;
+
+  font-family: var(--main-font);
+  color: var(--text);
+  background: var(--background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --image-state-bg-gradient: linear-gradient(
+    160deg,
+    #1c3552 0%,
+    #102945 55%,
+    #071e38 100%
+  );
+
+  --image-state-text-content-color: var(--muted-text);
+  --image-state-text-content-font-size: 18px;
+  --image-state-text-content-font-family: var(--main-font);
+
+  --image-state-big-text-content-color: var(--muted-text);
+  --image-state-big-text-content-font-size: 1.5rem;
+  --image-state-big-text-content-font-family: var(--main-font);
+
+  --background: #011936;
+  --surface: #465362;
+  --surface-raised: #526174;
+  --text: #d9d9d9;
+  --muted: #c4ccd4;
+  --muted-text: #a5adb4;
+  --border: #68788a;
+  --accent: #c2eabd;
+  --accent-strong: #f9dc5c;
+  --accent-muted: #465362;
+  --danger: rgb(211, 157, 147);
+
+  --darker-background: #2d3948;
+
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+
+
+[role="alert"] {
+  color: var(--danger);
+}
+
+* {
+  margin: 0;
+  box-sizing: border-box;
+ /* outline: 1px dotted rgba(255, 166, 0, 0.205);*/
+}
+
+button:hover,
+a:hover,
+summary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+label:has(input[type="checkbox"]):hover,
+label:has(input[type="radio"]):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+button,
+a {
+  transition:
+    background-color 150ms ease,
+    filter 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+/* Firefox */
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Chrome, Edge, Opera, Safari */
+html::-webkit-scrollbar {
+  width: 15px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--accent-strong);
+  border-radius: 999px;
+  border: 5px solid transparent;
+  background-clip: content-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  border: 5px solid transparent;
+  background-clip: content-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]),
+button,
+a,
+[role="button"],
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+body,
+input {
+  font-family: var(--main-font);
+}
+
+button {
+  font-family: var(--button-font);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--title-font);
+}
+
+button,
+input {
+  font-size: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: var(--background);
+  background: var(--accent);
+}

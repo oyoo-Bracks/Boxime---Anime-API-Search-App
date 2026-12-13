@@ -1,0 +1,164 @@
+.add-notes-search-card {
+  display: grid;
+  grid-template-columns: 2fr 12fr;
+  gap: 10px;
+  width: 100%;
+  height: max-content;
+  color: var(--text);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.add-notes-search-card:hover .add-notes-search-card-poster, .add-notes-search-card:hover .add-notes-search-card-details {
+  border-color: var(--muted);
+
+}
+
+/* Poster */
+
+.add-notes-search-card-poster {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.add-notes-search-card-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.add-notes-search-card-poster-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  background: linear-gradient(145deg, var(--surface-raised), var(--background));
+  color: var(--accent);
+  text-align: center;
+}
+
+/* Details */
+
+.add-notes-search-card-details {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.add-notes-anime-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.add-notes-search-card-title {
+  margin: 0;
+  font-family: var(--hero-font);
+  font-size: 1rem;
+}
+
+/* Anime information */
+
+.add-notes-search-card-info {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  grid-template-areas:
+    "rating format year genre"
+    "airingStatus airingStatus airingStatus airingStatus";
+  gap: 5px;
+  align-items: center;
+}
+
+.add-notes-search-card-info span {
+  font-family: var(--main-font);
+  font-size: 14px;
+}
+
+.add-notes-search-card-rating {
+  grid-area: rating;
+}
+
+.add-notes-search-card-format {
+  grid-area: format;
+}
+
+.add-notes-search-card-year {
+  grid-area: year;
+}
+
+.add-notes-search-card-genres {
+  grid-area: genre;
+  justify-self: center;
+}
+
+.add-notes-search-card-airing-status {
+  color: var(--muted);
+}
+
+/* Actions */
+
+.add-notes-search-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-self: center;
+}
+
+.add-notes-search-card-actions button {
+  min-width: 75px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--main-font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.add-notes-search-card-actions button:hover {
+  background: var(--accent-muted);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.add-notes-search-card-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.add-notes-search-card-actions button:active {
+  transform: scale(0.97);
+}
+
+.add-notes-search-card-status-container {
+  grid-area: airingStatus;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.add-notes-search-card-watchlist-status {
+  flex: 1;
+  text-align: center;
+}

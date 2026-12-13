@@ -1,0 +1,441 @@
+﻿.anime-grid.grid-view .card-poster-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--image-state-bg-gradient);
+  color: var(--accent);
+  text-align: center;
+  width: 100%;
+  height: 100%;
+  gap: 10px;
+}
+
+.anime-grid.grid-view .card-poster-fallback span:first-child {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  font-family: var(--title-font);
+}
+
+.anime-grid.grid-view .card-poster-fallback span:last-child {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.anime-grid.list-view .card-poster-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  padding: 5px;
+  justify-content: center;
+  background: var(--image-state-bg-gradient);
+  color: var(--accent);
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.anime-card {
+  overflow: hidden;
+  background: var(--surface);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+  cursor: pointer;
+}
+
+.anime-card span {
+  font-family: var(--main-font);
+  font-size: 14px;
+}
+
+.anime-card h3.anime-title {
+  font-family: var(--hero-font);
+  font-size: 1rem;
+}
+
+.list-view .anime-card {
+  display: grid;
+  grid-template-columns: 2fr 12fr auto;
+  grid-template-rows: 1fr;
+  gap: 10px;
+  background-color: transparent;
+  height: max-content;
+  width: 100%;
+}
+
+.list-view .anime-poster {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.list-view .anime-poster .anime-poster-image {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+.grid-view .anime-poster .anime-poster-image.loading {
+  display: none;
+}
+
+.list-view .anime-poster .anime-poster-image.loading {
+  display: none;
+}
+
+
+
+.list-view .anime-details {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  background-color: var(--surface);
+  height: max-content;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  height: 100%;
+  padding: 5px;
+}
+
+.list-view .anime-title {
+  justify-self: start;
+}
+
+.list-view .anime-info {
+  display: grid;
+  grid-template-columns: auto auto auto auto auto 1fr;
+  grid-template-rows: auto;
+  grid-template-areas: "rating format year genreTags airingStatus watchlistStatus";
+  gap: 10px;
+}
+
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.loadingsds {
+  mask: none;
+  -webkit-mask: none;
+  content: "";
+  width: 5px;
+  height: 5px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: var(--text);
+  border-right-color: var(--text);
+  border-bottom-color: var(--text);
+
+  border-radius: 50%;
+  animation: sort-spinner 0.7s linear infinite;
+}
+
+.list-view .anime-info .anime-rating {
+  grid-area: rating;
+}
+
+.list-view .anime-info .anime-format {
+  grid-area: format;
+}
+
+.list-view .anime-info .anime-year {
+  grid-area: year;
+}
+
+.list-view .anime-info .anime-genres {
+  grid-area: genreTags;
+}
+
+.list-view .anime-info .anime-airing-status {
+  grid-area: airingStatus;
+}
+.list-view .anime-info .anime-watchlist-status {
+  grid-area: watchlistStatus;
+  justify-self: end;
+}
+
+.list-view .anime-card-actions {
+  height: auto;
+  width: auto;
+}
+
+.list-view .anime-card-actions-buttons {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  gap: 5px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.list-view
+  .anime-card:hover
+  :is(.anime-poster, .anime-details, .anime-card-actions-buttons) {
+  border: 1px solid var(--muted);
+}
+
+.sign-in-prompt-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background-color: var(--accent);
+  color: var(--background);
+  font-family: var(--button-font);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.sign-in-prompt-button:hover {
+  background-color: var(--accent-strong);
+  color: var(--background);
+  transform: none;
+}
+
+.anime-card-update-state {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-top-color: var(--muted);
+  border-right-color: var(--muted);
+  border-bottom-color: var(--muted);
+
+  border-radius: 50%;
+  animation: sort-spinner 0.7s linear infinite;
+}
+
+@keyframes sort-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.card-anime-status {
+  color: var(--muted);
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .grid-view .anime-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--muted);
+    box-shadow: rgba(0, 0, 3, 0.644) 0 7px 20px 2px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list-view .anime-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--muted);
+  }
+}
+
+.anime-details:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -3px;
+}
+
+.add-to-watchlist-button,
+.remove-from-watchlist-button,
+.add-to-favorites-button,
+.remove-from-favorites-button {
+  width: 20px;
+  height: 20px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.add-to-watchlist-icon,
+.add-to-favorites-icon {
+  width: auto;
+  height: auto;
+}
+
+.remove-from-watchlist-icon,
+.remove-from-favorites-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.anime-card-watchlist-message {
+  color: var(--muted);
+  font-family: var(--small-font);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 3px 5px;
+}
+
+.grid-view .anime-card-watchlist-message {
+  text-align: center;
+  flex: 1;
+}
+
+.grid-view .anime-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  height: 100%;
+  gap: 10px;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.grid-view .anime-poster {
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 4.6;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 1px solid var(--border);
+}
+
+.anime-poster {
+  position: relative;
+}
+
+
+
+.grid-view .anime-poster .anime-poster-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.grid-view .anime-details {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: 1fr auto auto auto;
+  grid-template-areas:
+    "title title"
+    "formatAndYear rating"
+    "airingStatus watchlistStatus"
+    "genre genre";
+  gap: 6px;
+  padding: 0 5px;
+  width: 100%;
+  height: 100%;
+}
+
+.grid-view .anime-title {
+  grid-area: title;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--text);
+  padding: 5px;
+  border-radius: 6px;
+  text-align: center;
+  width: 100%;
+}
+
+.grid-view .anime-format-and-year {
+  grid-area: formatAndYear;
+}
+
+.grid-view .anime-format::after {
+  content: " | ";
+}
+
+.grid-view .anime-rating {
+  grid-area: rating;
+  justify-self: end;
+}
+
+.grid-view .anime-genres {
+  grid-area: genre;
+}
+
+.grid-view .anime-airing-status {
+  grid-area: airingStatus;
+}
+
+.grid-view .anime-watchlist-status {
+  grid-area: watchlistStatus;
+  justify-self: end;
+  text-align: end;
+}
+
+.grid-view .anime-card-actions {
+  width: 100%;
+  align-items: top;
+  justify-items: end;
+}
+
+.grid-view .anime-card-actions:has(.anime-card-error-container) {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  flex-direction: row-reverse;
+}
+
+.grid-view .anime-card-error-container {
+  flex: 1;
+  text-align: center;
+  padding-bottom: 5px;
+  padding-left: 5px;
+}
+
+.list-view .anime-title-and-error-container {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  width: 100%;
+  padding-bottom: 5px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+
+}
+
+.grid-view .anime-card-actions-buttons {
+  display: flex;
+  gap: 8px;
+  height: auto;
+  width: auto;
+  padding: 0 24px 10px 0;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .anime-details {
+    padding: 12px 10px 14px;
+  }
+}
