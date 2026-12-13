@@ -79,7 +79,7 @@ export function AnimeModal({
     useFavoritesContext();
 
   const { showNotification } = useNotificationContext();
-  const { isMobile } = useWatchlistContext();
+  const { isMobile, isTablet } = useWatchlistContext();
 
   const {
     isUpdatingWatchlist,
@@ -417,7 +417,7 @@ export function AnimeModal({
               </button>
 
               <div
-                className={`modal-poster-container ${isMobile ? "mobile" : "desktop"}`}
+                className={`modal-poster-container ${(isMobile || isTablet) ? "mobile" : "desktop"}`}
               >
                 {modalPosterFailedToLoad ||
                 (!anime.coverImage.extraLarge && !anime.coverImage.large) ? (

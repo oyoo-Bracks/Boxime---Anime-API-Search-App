@@ -171,8 +171,10 @@
   border-radius: 10px;
 }
 
-.hero-art:hover {
-  outline: 1px dashed var(--muted);
+@media (min-width: 1456px) {
+  .hero-art:hover {
+    outline: 1px dashed var(--muted);
+  }
 }
 
 .hero-art-container {
