@@ -1,8 +1,6 @@
-
 import { readApiResponse } from "./readApiResponse";
-import {baseLAN_url} from "./auth";
 
-const FAVORITES_API_URL = `${baseLAN_url}:3000/api/favorites`;
+const FAVORITES_API_URL = "/api/favorites";
 
 export type FavoriteEntry = {
   anime_id: number;
@@ -30,9 +28,9 @@ export async function getFavorites(): Promise<FavoriteEntry[]> {
     credentials: "include",
   });
 
-  const result = await readApiResponse<
-    FavoriteResponse | ApiErrorResponse
-  >(response);
+  const result = await readApiResponse<FavoriteResponse | ApiErrorResponse>(
+    response,
+  );
 
   if (!response.ok) {
     const errorResult = result as ApiErrorResponse;
@@ -71,9 +69,7 @@ export async function addAnimeToFavorites(
   return result.favorite;
 }
 
-export async function removeAnimeFromFavorites(
-  animeId: number,
-): Promise<void> {
+export async function removeAnimeFromFavorites(animeId: number): Promise<void> {
   const response = await fetch(`${FAVORITES_API_URL}/${animeId}`, {
     method: "DELETE",
     credentials: "include",
@@ -83,7 +79,9 @@ export async function removeAnimeFromFavorites(
 
   if (!response.ok) {
     throw new Error(
-      result.error ?? result.message ?? "Could not remove anime from favorites.",
+      result.error ??
+        result.message ??
+        "Could not remove anime from favorites.",
     );
   }
 }

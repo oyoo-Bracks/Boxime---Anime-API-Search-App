@@ -1,5 +1,5 @@
 import type { SubmitEvent } from "react";
-import {baseLAN_url} from "../api/auth";
+import {AUTH_API_URL} from "../api/auth";
 
 type LogInFormProps = {
   onLoginSuccess?: () => Promise<void>;
@@ -32,7 +32,7 @@ export function LogInForm({
 
     try {
       setIsSubmitting(true);
-      const response = await fetch(`${baseLAN_url}:3000/api/auth/login`, {
+      const response = await fetch(`${AUTH_API_URL}/login`, {
         method: "POST",
         credentials: "include",
         headers: {

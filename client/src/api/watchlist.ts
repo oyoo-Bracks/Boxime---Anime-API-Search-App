@@ -1,5 +1,4 @@
 import { readApiResponse } from "./readApiResponse";
-import { baseLAN_url } from "./auth";
 
 export type WatchlistEntry = {
   anime_id: number;
@@ -23,7 +22,7 @@ type ApiMessageResponse = {
   message?: string;
 };
 
-const WATCHLIST_API_URL = `${baseLAN_url}:3000/api/watchlist`;
+const WATCHLIST_API_URL = "/api/watchlist";
 
 export async function addAnimeToWatchlist(
   animeId: number,
