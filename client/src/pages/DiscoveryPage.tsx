@@ -454,7 +454,6 @@ export function DiscoveryPage({
               </Link>
             ) : (
               <div
-             
                 className={`hero-stats ${!currentUser ? "not-signed-in" : ""} ${isWatchlistPreviewLoading ? "loading" : ""}`}
                 aria-labelledby="hero-stats-title"
               >
@@ -492,43 +491,6 @@ export function DiscoveryPage({
               </div>
             )}
 
-            <Link
-              to="/watchlist"
-              className={`hero-stats ${!currentUser ? "not-signed-in" : ""} ${isWatchlistPreviewLoading ? "loading" : ""}`}
-              aria-labelledby="hero-stats-title"
-            >
-              <h2 id="hero-stats-title">My Stats</h2>
-
-              {isCheckingSession && !USE_MOCK_DATA ? (
-                <p className="hero-stats-message">Checking your account...</p>
-              ) : !currentUser && !USE_MOCK_DATA ? (
-                <p className="hero-stats-message">
-                  <Link to="/login">Sign in</Link> to see your list stats.
-                </p>
-              ) : isWatchlistPreviewLoading ? (
-                <p className="hero-stats-message">Loading your list...</p>
-              ) : (
-                <>
-                  <div className="hero-stats-total">
-                    <strong>{statEntries.length}</strong>
-                    <span>titles in your list</span>
-                  </div>
-
-                  <ul className="hero-stats-list">
-                    {watchlistStats.map(({ label, count }) => (
-                      <li key={label}>
-                        <span>{label}</span>
-                        <strong>{count}</strong>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {USE_MOCK_DATA && (
-                    <p className="hero-stats-note">Sample stats</p>
-                  )}
-                </>
-              )}
-            </Link>
           </div>
         </section>
 
