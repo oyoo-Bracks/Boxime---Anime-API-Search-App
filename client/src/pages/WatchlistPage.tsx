@@ -181,17 +181,6 @@ export function WatchlistPage({
     ? entries.find((entry) => entry.anime_id === selectedAnime.id)
     : undefined;
 
-  console.log("Selected entry in WatchlistPage:", selectedEntry);
-  console.log("Available genres in WatchlistPage:", animeData.genres);
-  console.log("anime to display in WatchlistPage:", animeToDisplay);
-  console.log("Watchlist catalog debug:", {
-    anime: animeData.anime.length,
-    formats: search.formatOptions,
-    genres: search.genreOptions,
-    sortOption: search.sortOption,
-    animeToDisplay: animeToDisplay.length,
-  });
-
   const favoriteAnimeIds = new Set(
     favorites.map((favorite) => favorite.anime_id),
   );

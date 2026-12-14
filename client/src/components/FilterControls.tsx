@@ -47,8 +47,6 @@ export function FilterControls({
       : formatOptions.filter((format) => format !== selectedFormat);
 
     onFormatChange(newFormats);
-
-    console.log("Selected formats:", newFormats);
   }
 
   function handleGenreToggle(genre: string) {

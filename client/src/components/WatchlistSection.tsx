@@ -50,8 +50,6 @@ export function WatchlistSection({
 }: WatchlistSectionProps) {
   const sectionHeaderClassName = sectionTitle.toLowerCase();
 
-  console.log("WatchlistSection rendered with animeList:", animeList);
-
   const { search, entryCardViewMode } = useWatchlistContext();
 
 

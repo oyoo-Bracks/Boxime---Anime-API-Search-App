@@ -100,7 +100,6 @@ export function useAnime(
       return;
     }
 
-    console.log("fetching specific anime for search term:", searchTerm);
     setIsLoading(true);
     setLoadingMessage(`Searching for "${searchTerm}"...`);
     setError(null);
@@ -114,7 +113,6 @@ export function useAnime(
         formats,
       });
       if (requestId !== lastRequestId.current) {
-        console.log("ignoring stale response for search term:", searchTerm);
         return;
       }
       const animeResults = resultPage.media;
@@ -180,7 +178,6 @@ export function useAnime(
       const result = await fetchInitialData();
 
       if (requestId !== lastRequestId.current) {
-        console.log("Ignoring stale initial data response");
         return;
       }
 
@@ -280,7 +277,6 @@ export function useAnime(
       const cachedCatalog = catalogCache.get(cacheKey);
 
       if (cachedCatalog) {
-        console.log("Restoring anime catalog from cache");
         manageHeroAnimeCache(cachedCatalog.anime);
 
         setAnime(cachedCatalog.anime);
@@ -318,7 +314,6 @@ export function useAnime(
         });
 
         if (requestId !== lastRequestId.current) {
-          console.log("ignoring stale response for initial anime fetch");
           return;
         }
         manageHeroAnimeCache(resultPage.media);
@@ -375,13 +370,6 @@ export function useAnime(
     }
     const requestId = ++lastRequestId.current;
 
-    console.log(
-      "loading more anime for search term:",
-      searchTerm,
-      "Sort option:",
-      requestSort,
-    );
-
     setIsLoading(true);
     setLoadingMessage(`Loading more anime for "${searchTerm}"...`);
     setError(null);
@@ -396,7 +384,6 @@ export function useAnime(
       });
 
       if (requestId !== lastRequestId.current) {
-        console.log("ignoring stale response for load more anime");
         return;
       }
       const animeResults = resultPage.media;

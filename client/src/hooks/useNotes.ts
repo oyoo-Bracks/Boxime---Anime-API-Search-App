@@ -90,24 +90,37 @@ export function useNotes(userId: number | null) {
 
   const createNote = useCallback(
     async (content: string, animeId: number | null) => {
-      setError(null);
-      setIsMutating(true);
-
       try {
-        await addNote(animeId, content);
+        const operationKey = `boxime:pending-note:${userId}:${animeId}:${content.trim()}`;
+
+        let idempotencyKey = sessionStorage.getItem(operationKey);
+
+        if (!idempotencyKey) {
+          idempotencyKey = crypto.randomUUID();
+          sessionStorage.setItem(operationKey, idempotencyKey);
+        }
+
+        setError(null);
+        setIsMutating(true);
+
+        await addNote(animeId, content, idempotencyKey);
+
+        sessionStorage.removeItem(operationKey);
+
         showNotification("Note added successfully.", "success");
         await refreshNotes();
       } catch (error) {
         setError(
           error instanceof Error ? error.message : "Failed to add note.",
         );
+
         showNotification("Failed to add note.", "error");
         throw error;
       } finally {
         setIsMutating(false);
       }
     },
-    [refreshNotes, showNotification],
+    [userId, refreshNotes, showNotification],
   );
 
   const editNote = useCallback(
