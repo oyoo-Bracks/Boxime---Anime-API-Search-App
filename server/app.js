@@ -1,7 +1,9 @@
+
 const path = require("path");
 
 
 require("dotenv").config();
+const cleanupIdempotencyKeys = require("./db/cleanupIdempotencyKeys");
 
 if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is required.");
@@ -10,9 +12,6 @@ if (!process.env.SESSION_SECRET) {
 if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required.");
 }
-
-
-
 
 const pool = require("./db/pool");
 const express = require("express");
@@ -27,6 +26,9 @@ const authRouter = require("./routes/authRoutes");
 const favoritesRouter = require("./routes/favoritesRoutes");
 const notesRouter = require("./routes/notesRoutes");
 const app = express();
+const CLEANUP_INTERVAL = 60 * 60 * 1000;
+cleanupIdempotencyKeys();
+setInterval(cleanupIdempotencyKeys, CLEANUP_INTERVAL);
 const clientDistPath = path.join(__dirname, "../client/dist");
 const port = process.env.PORT || 3000;
 
@@ -65,10 +67,6 @@ app.get("/api/health", (request, response) => {
     response.json({ status: "ok", message: "Boxime API is running" });
 });
 
-
-
-
-
 app.get("/api/db-health", async (request, response) => {
     try {
         const result = await pool.query("SELECT NOW() AS database_time");
@@ -86,6 +84,4 @@ app.get("/{*splat}", (request, response) => {
     response.sendFile(path.join(clientDistPath, "index.html"));
 });
 
-app.listen(port, "0.0.0.0", () => {
-    console.log(`Server listening on port ${port}`);
-});
+app.listen(port, "0.0.0.0");

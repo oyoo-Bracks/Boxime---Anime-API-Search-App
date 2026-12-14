@@ -50,8 +50,6 @@ export function LogInForm({
       setSuccessMessage("Logged in successfully!");
 
       await onLoginSuccess?.();
-
-      console.log("Login successful:", result.user);
     } catch (error) {
       console.error("Login failed:", error);
       setErrorMessage(

@@ -50,12 +50,27 @@ export function FavoritesProvider({
   }, [userId]);
 
   async function handleAddToFavorites(animeId: number) {
-    setFavoritesError("");
+    const storageKey = `boxime:pending-favorite:${userId}:${animeId}`;
 
     try {
-      const newFavorite = await addAnimeToFavorites(animeId);
+      let idempotencyKey = sessionStorage.getItem(storageKey);
 
-      setFavorites((previousFavorites) => [...previousFavorites, newFavorite]);
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+        sessionStorage.setItem(storageKey, idempotencyKey);
+      }
+
+      setFavoritesError("");
+
+      const newFavorite = await addAnimeToFavorites(animeId, idempotencyKey);
+
+      sessionStorage.removeItem(storageKey);
+
+      setFavorites((previousFavorites) =>
+        previousFavorites.some((favorite) => favorite.anime_id === animeId)
+          ? previousFavorites
+          : [...previousFavorites, newFavorite],
+      );
     } catch (error) {
       setFavoritesError(
         error instanceof Error

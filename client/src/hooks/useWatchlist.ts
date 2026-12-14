@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useMemo } from "react";
 import type { AniListAnime, WatchlistSortOptions } from "../types/anime";
 import { sortWatchlistAnime } from "../utils/sortAnime";
@@ -25,8 +26,22 @@ export function useWatchlist(
   const { showNotification } = useNotificationContext();
 
   async function addToWatchlist(anime: AniListAnime) {
+    const storageKey = `boxime:pending-watchlist:${userId}:${anime.id}`;
+
     try {
-      const newEntry = await addAnimeToWatchlistApi(anime.id);
+      let idempotencyKey = sessionStorage.getItem(storageKey);
+
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+        sessionStorage.setItem(storageKey, idempotencyKey);
+      }
+
+      const newEntry = await addAnimeToWatchlistApi(
+        anime.id,
+        idempotencyKey,
+      );
+
+      sessionStorage.removeItem(storageKey);
 
       setEntries((currentEntries) =>
         currentEntries.some((entry) => entry.anime_id === anime.id)
@@ -165,8 +180,6 @@ export function useWatchlist(
     () => new Map(entries.map((entry) => [entry.anime_id, entry.status])),
     [entries],
   );
-
-  console.log("useWatchlist rendered with animeWatchlist:", animeWatchlist);
 
   const watchingAnime = useMemo(
     () =>

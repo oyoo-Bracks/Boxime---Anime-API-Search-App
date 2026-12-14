@@ -44,26 +44,46 @@ export async function getFavorites(): Promise<FavoriteEntry[]> {
 
 export async function addAnimeToFavorites(
   animeId: number,
+  idempotencyKey: string,
 ): Promise<FavoriteEntry> {
   const response = await fetch(FAVORITES_API_URL, {
     method: "POST",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify({ animeId }),
   });
 
-  const result = await readApiResponse<
-    FavoriteEntryResponse | ApiErrorResponse
-  >(response);
+  const result = await readApiResponse<FavoriteEntryResponse>(response);
 
-  if (!response.ok || !("favorite" in result) || !result.favorite) {
-    throw new Error(
-      ("error" in result ? result.error : undefined) ??
-        result.message ??
-        "Could not add anime to favorites.",
-    );
+  if (response.status === 409) {
+    if (
+      result.message ===
+        "This Idempotency-Key has already been used for a different request." ||
+      result.message ===
+        "A request with this Idempotency-Key is still being processed."
+    ) {
+      throw new Error(result.message);
+    }
+
+    if (result.message === "This anime is already in your favorites.") {
+      const favorites = await getFavorites();
+      const existingFavorite = favorites.find(
+        (favorite) => favorite.anime_id === animeId,
+      );
+
+      if (existingFavorite) {
+        return existingFavorite;
+      }
+    }
+
+    throw new Error(result.message ?? "Could not update your favorites.");
+  }
+
+  if (!response.ok || !result.favorite) {
+    throw new Error(result.message ?? "Could not add anime to favorites.");
   }
 
   return result.favorite;

@@ -50,8 +50,6 @@ export function SignUpForm({
 
       setSuccessMessage("Account created successfully!");
 
-      console.log("Signup successful:", result.user);
-
       await onSignupSuccess?.();
     } catch (error) {
       console.error("Signup failed:", error);

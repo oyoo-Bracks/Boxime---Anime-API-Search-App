@@ -47,7 +47,6 @@ function App() {
       setCurrentUser(user);
       const from = location.state?.from || "/";
       navigate(from);
-      console.log("Signup successful: navigating to home page");
     } catch (error) {
       console.error("Could not load account after signup:", error);
     }
