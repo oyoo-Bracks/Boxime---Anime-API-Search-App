@@ -1,10 +1,11 @@
 const bcrypt = require("bcrypt");
 const express = require("express");
 const pool = require("../db/pool");
+const { loginLimiter, signupLimiter } = require("../middleware/rateLimiters");
 
 const router = express.Router();
 
-router.post("/signup", async (request, response) => {
+router.post("/signup", signupLimiter, async (request, response) => {
     const { username, displayName, email, password } = request.body ?? {};
 
     const normalizedUsername =
@@ -113,7 +114,7 @@ router.post("/signup", async (request, response) => {
     }
 });
 
-router.post("/login", async (request, response) => {
+router.post("/login", loginLimiter, async (request, response) => {
     const { username, password } = request.body ?? {};
 
     const normalizedUsername =
