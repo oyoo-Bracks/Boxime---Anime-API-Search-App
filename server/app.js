@@ -1,9 +1,9 @@
-const cleanupIdempotencyKeys = require("./db/cleanupIdempotencyKeys");
 
 const path = require("path");
 
 
 require("dotenv").config();
+const cleanupIdempotencyKeys = require("./db/cleanupIdempotencyKeys");
 
 if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is required.");
@@ -66,10 +66,6 @@ app.use("/api/notes", notesRouter);
 app.get("/api/health", (request, response) => {
     response.json({ status: "ok", message: "Boxime API is running" });
 });
-
-
-
-
 
 app.get("/api/db-health", async (request, response) => {
     try {

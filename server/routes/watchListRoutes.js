@@ -93,6 +93,8 @@ router.post("/", async (request, response) => {
             });
         }
 
+
+
         const result = await client.query(
             `INSERT INTO user_anime (user_id, anime_id)
              VALUES ($1, $2)
@@ -105,7 +107,7 @@ router.post("/", async (request, response) => {
 
         const responseBody =
             result.rowCount === 0
-                ? {}
+                ? { message: "Anime is already in your watchlist." }
                 : { entry: result.rows[0] };
 
         await client.query(

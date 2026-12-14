@@ -1,7 +1,7 @@
 
 const pool = require("../db/pool");
 const express = require("express");
-
+const { createHash } = require("crypto");
 const router = express.Router();
 
 
@@ -29,29 +29,146 @@ router.get("/", async (request, response) => {
 
 
 router.post("/", async (request, response) => {
-    try {
-        const userId = request.session.userId;
-        const { animeId = null, content } = request.body;
+    const userId = request.session.userId;
 
-        if (!content || typeof content !== "string" || !content.trim()) {
-            return response.status(400).json({
-                error: "Note content is required",
+    if (!userId) {
+        return response.status(401).json({
+            error: "Not signed in.",
+        });
+    }
+
+    const idempotencyKey = request.get("Idempotency-Key");
+
+    if (
+        typeof idempotencyKey !== "string" ||
+        idempotencyKey.length === 0 ||
+        idempotencyKey.length > 255
+    ) {
+        return response.status(400).json({
+            error: "A valid Idempotency-Key header is required.",
+        });
+    }
+
+    const { animeId = null, content } = request.body ?? {};
+
+    if (!content || typeof content !== "string" || !content.trim()) {
+        return response.status(400).json({
+            error: "Note content is required.",
+        });
+    }
+
+    if (
+        animeId !== null &&
+        (!Number.isInteger(animeId) || animeId <= 0)
+    ) {
+        return response.status(400).json({
+            error: "Invalid anime ID.",
+        });
+    }
+
+    const normalizedContent = content.trim();
+
+    const requestHash = createHash("sha256")
+        .update(JSON.stringify({
+            animeId,
+            content: normalizedContent,
+        }))
+        .digest("hex");
+
+    let client;
+
+    try {
+        client = await pool.connect();
+
+        await client.query("BEGIN");
+
+        const keyResult = await client.query(
+            `INSERT INTO idempotency_keys
+                (user_id, idempotency_key, request_hash)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (user_id, idempotency_key)
+             DO UPDATE SET
+                request_hash = EXCLUDED.request_hash,
+                response_status = NULL,
+                response_body = NULL,
+                created_at = CURRENT_TIMESTAMP,
+                expires_at = CURRENT_TIMESTAMP + INTERVAL '24 hours'
+             WHERE idempotency_keys.expires_at <= CURRENT_TIMESTAMP
+             RETURNING id`,
+            [userId, idempotencyKey, requestHash],
+        );
+
+        if (keyResult.rowCount === 0) {
+            const existingKeyResult = await client.query(
+                `SELECT request_hash, response_status, response_body
+                 FROM idempotency_keys
+                 WHERE user_id = $1 AND idempotency_key = $2`,
+                [userId, idempotencyKey],
+            );
+
+            const existingKey = existingKeyResult.rows[0];
+
+            if (existingKey.request_hash !== requestHash) {
+                await client.query("ROLLBACK");
+
+                return response.status(409).json({
+                    error: "This Idempotency-Key has already been used for a different request.",
+                });
+            }
+
+            if (existingKey.response_status !== null) {
+                await client.query("COMMIT");
+
+                return response
+                    .status(existingKey.response_status)
+                    .json(existingKey.response_body);
+            }
+
+            await client.query("ROLLBACK");
+
+            return response.status(409).json({
+                error: "A request with this Idempotency-Key is still being processed.",
             });
         }
 
-        const newNote = await pool.query(
+        const result = await client.query(
             `INSERT INTO user_notes (user_id, anime_id, content)
              VALUES ($1, $2, $3)
              RETURNING *`,
-            [userId, animeId, content.trim()]
+            [userId, animeId, normalizedContent],
         );
 
-        response.status(201).json(newNote.rows[0]);
+        const responseStatus = 201;
+        const responseBody = result.rows[0];
+
+        await client.query(
+            `UPDATE idempotency_keys
+             SET response_status = $3, response_body = $4
+             WHERE user_id = $1 AND idempotency_key = $2`,
+            [userId, idempotencyKey, responseStatus, responseBody],
+        );
+
+        await client.query("COMMIT");
+
+        return response.status(responseStatus).json(responseBody);
+
     } catch (error) {
+        if (client) {
+            try {
+                await client.query("ROLLBACK");
+            } catch (rollbackError) {
+                console.error("Could not roll back note transaction:", rollbackError);
+            }
+        }
+
         console.error("Error creating note:", error);
-        response.status(500).json({
+
+        return response.status(500).json({
             error: "Failed to create note",
         });
+
+    } finally {
+        client?.release();
     }
 });
 

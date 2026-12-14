@@ -1,4 +1,3 @@
-
 import { readApiResponse } from "./readApiResponse";
 
 const NOTES_API_URL = "/api/notes";
@@ -47,12 +46,14 @@ export async function getNotes(): Promise<NotesResponse> {
 export async function addNote(
   animeId: number | null,
   content: string,
+  idempotencyKey: string,
 ): Promise<Note> {
   const response = await fetch(NOTES_API_URL, {
     method: "POST",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify({ animeId, content }),
   });
@@ -65,6 +66,7 @@ export async function addNote(
       errorResult.error ?? errorResult.message ?? "Could not add note.",
     );
   }
+
 
   return result as Note;
 }
@@ -95,17 +97,15 @@ export async function updateNote(
   return result as Note;
 }
 
-export async function deleteNote(
-  noteId: number,
-): Promise<DeleteNoteResponse> {
+export async function deleteNote(noteId: number): Promise<DeleteNoteResponse> {
   const response = await fetch(`${NOTES_API_URL}/${noteId}`, {
     method: "DELETE",
     credentials: "include",
   });
 
-  const result = await readApiResponse<
-    DeleteNoteResponse | ApiMessageResponse
-  >(response);
+  const result = await readApiResponse<DeleteNoteResponse | ApiMessageResponse>(
+    response,
+  );
 
   if (!response.ok) {
     const errorResult = result as ApiMessageResponse;
