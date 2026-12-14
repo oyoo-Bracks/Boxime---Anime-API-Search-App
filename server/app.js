@@ -1,3 +1,5 @@
+const cleanupIdempotencyKeys = require("./db/cleanupIdempotencyKeys");
+
 const path = require("path");
 
 
@@ -10,9 +12,6 @@ if (!process.env.SESSION_SECRET) {
 if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required.");
 }
-
-
-
 
 const pool = require("./db/pool");
 const express = require("express");
@@ -27,6 +26,9 @@ const authRouter = require("./routes/authRoutes");
 const favoritesRouter = require("./routes/favoritesRoutes");
 const notesRouter = require("./routes/notesRoutes");
 const app = express();
+const CLEANUP_INTERVAL = 60 * 60 * 1000;
+cleanupIdempotencyKeys();
+setInterval(cleanupIdempotencyKeys, CLEANUP_INTERVAL);
 const clientDistPath = path.join(__dirname, "../client/dist");
 const port = process.env.PORT || 3000;
 

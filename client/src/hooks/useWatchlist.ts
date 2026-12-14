@@ -26,7 +26,9 @@ export function useWatchlist(
 
   async function addToWatchlist(anime: AniListAnime) {
     try {
-      const newEntry = await addAnimeToWatchlistApi(anime.id);
+      const idempotencyKey = crypto.randomUUID();
+
+      const newEntry = await addAnimeToWatchlistApi(anime.id, idempotencyKey);
 
       setEntries((currentEntries) =>
         currentEntries.some((entry) => entry.anime_id === anime.id)

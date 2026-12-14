@@ -26,12 +26,14 @@ const WATCHLIST_API_URL = "/api/watchlist";
 
 export async function addAnimeToWatchlist(
   animeId: number,
+  idempotencyKey: string,
 ): Promise<WatchlistEntry> {
   const response = await fetch(WATCHLIST_API_URL, {
     method: "POST",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify({ animeId }),
   });
