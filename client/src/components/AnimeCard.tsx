@@ -88,7 +88,6 @@ export function AnimeCard({
   function requestWatchlistRemoval() {
     setUpdateError(null);
     setWatchlistError("");
-    console.log("requestWatchlistRemoval called, errors resetting");
 
     setConfirmationAction("remove-watchlist");
     dialog.open();

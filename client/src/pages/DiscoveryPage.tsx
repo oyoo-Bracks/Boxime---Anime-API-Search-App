@@ -45,7 +45,6 @@ export function DiscoveryPage({
   isCheckingSession,
   onLogout,
 }: DiscoveryPageProps) {
-  console.log("CurrentUser in DiscoveryPage: ", currentUser);
   const animeData = useAnimeContext();
   const { relatedAnimeCache } = animeData;
   const { search, handleSearchSubmit, handleFilterSubmit } = useAnimeSearch({
@@ -109,12 +108,6 @@ export function DiscoveryPage({
     removeNote,
   } = useNotesContext();
 
-  useEffect(() => {
-    if (animeData.heroAnimeCacheVersion > 0) {
-      console.log("HeroAnimeCache populated ", animeData.heroAnimeCache);
-    }
-  }, [animeData.heroAnimeCacheVersion, animeData.heroAnimeCache]);
-
   // loads the watchlist entries
   const previewEntries = USE_MOCK_DATA
     ? mockWatchlistEntries
@@ -131,8 +124,6 @@ export function DiscoveryPage({
   const isHeroLeftLoading =
     animeData.heroAnimeLoading ||
     (!heroLeftAnime && animeData.heroAnimeCache.size > 0);
-
-  console.log("animeToDisplay Structure: ", animeToDisplay[0]);
 
   // fetch the unfiltered catalog when the page first loads, the sort changes,
   // or the search is cleared. Search results are fetched by handleSearchSubmit.
@@ -268,8 +259,6 @@ export function DiscoveryPage({
     label,
     count: statEntries.filter((entry) => entry.status === status).length,
   }));
-
-  console.log("InitialAnime: ", initialAnime);
 
   // Lock background scrolling while the modal is open.
   useEffect(() => {
@@ -849,7 +838,6 @@ export function DiscoveryPage({
                 {sideWatchlist.map(({ entry, anime: item }) => (
                   <li
                     onClick={(event) => {
-                      console.log("Selected anime: ", item);
                       handleAnimeSelect(item, event.target as HTMLElement);
                     }}
                     key={entry.anime_id}

@@ -41,7 +41,7 @@ export async function getNotes(): Promise<NotesResponse> {
   }
 
   return result as NotesResponse;
-}
+} 
 
 export async function addNote(
   animeId: number | null,

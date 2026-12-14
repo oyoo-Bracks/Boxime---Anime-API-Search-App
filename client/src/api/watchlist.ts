@@ -108,7 +108,6 @@ export async function editAnimeWatchlistEntry(
   const result = await readApiResponse<WatchlistEntryResponse>(response);
 
   if (!response.ok || !result.entry) {
-    console.log("throwinf saving error");
     throw new Error(result.message ?? "Could not update your watchlist entry.");
   }
 
